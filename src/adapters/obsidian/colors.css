@@ -1,0 +1,15 @@
+.mdf-theme-obsidian {
+	--mdf-background: var(--background-primary);
+	--mdf-foreground: var(--text-normal);
+	--mdf-surface: var(--background-secondary);
+	--mdf-surface-secondary: var(--background-secondary-alt, var(--background-secondary));
+	--mdf-primary: var(--interactive-accent);
+	--mdf-primary-foreground: var(--text-on-accent, #ffffff);
+	--mdf-muted: var(--background-secondary-alt, var(--background-secondary));
+	--mdf-muted-foreground: var(--text-muted);
+	--mdf-border: var(--background-modifier-border);
+	--mdf-input: var(--background-modifier-border);
+	--mdf-ring: var(--interactive-accent);
+	--mdf-hover-background: var(--background-modifier-hover);
+	--mdf-danger: var(--text-error, #dc2626);
+}

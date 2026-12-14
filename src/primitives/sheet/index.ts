@@ -1,0 +1,22 @@
+export {
+	Root,
+	Close,
+	Content,
+	Description,
+	Footer,
+	Header,
+	Overlay,
+	Portal,
+	Title,
+	Trigger,
+	Root as Sheet,
+	Close as SheetClose,
+	Content as SheetContent,
+	Description as SheetDescription,
+	Footer as SheetFooter,
+	Header as SheetHeader,
+	Overlay as SheetOverlay,
+	Portal as SheetPortal,
+	Title as SheetTitle,
+	Trigger as SheetTrigger
+} from '../../lib/components/ui/sheet/index.js';

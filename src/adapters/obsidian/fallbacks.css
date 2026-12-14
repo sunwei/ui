@@ -1,0 +1,6 @@
+/* Safety defaults if a community theme omits optional variables. */
+.mdf-theme-obsidian {
+	--mdf-surface-secondary: var(--background-secondary-alt, var(--background-secondary, #f5f5f5));
+	--mdf-button-radius: var(--button-radius, var(--radius-m, 0.5rem));
+	--mdf-popover-shadow: var(--shadow-s, none);
+}

@@ -1,0 +1,10 @@
+{
+  "id": "mdfriday-ui-playground",
+  "name": "MDFriday UI Playground",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "MVP playground for @mdfriday/ui inside an Obsidian workspace view.",
+  "author": "MDFriday",
+  "authorUrl": "https://mdfriday.com",
+  "isDesktopOnly": false
+}

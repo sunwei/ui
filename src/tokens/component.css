@@ -1,0 +1,19 @@
+.mdf-ui {
+	--mdf-button-radius: var(--mdf-radius);
+	--mdf-button-height: 2.25rem;
+	--mdf-button-padding-x: 0.875rem;
+
+	--mdf-input-background: var(--mdf-background);
+	--mdf-input-border: var(--mdf-border);
+	--mdf-input-height: 2.25rem;
+	--mdf-input-radius: var(--mdf-radius);
+
+	--mdf-card-background: var(--mdf-surface);
+	--mdf-card-border: var(--mdf-border);
+	--mdf-card-radius: var(--mdf-radius);
+	--mdf-card-padding: 1rem;
+
+	--mdf-hover-background: var(--mdf-surface-secondary);
+	--mdf-popover-background: var(--mdf-surface);
+	--mdf-popover-shadow: var(--mdf-shadow);
+}

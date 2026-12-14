@@ -1,0 +1,27 @@
+@import './_theme-base.css';
+
+/* shadcn-svelte / shadcn baseColor: slate (light) */
+.mdf-ui[data-theme='slate'] {
+	--mdf-background: oklch(1 0 0);
+	--mdf-foreground: oklch(0.129 0.042 264.695);
+
+	--mdf-surface: oklch(1 0 0);
+	--mdf-surface-secondary: oklch(0.968 0.007 247.896);
+
+	--mdf-primary: oklch(0.208 0.042 265.755);
+	--mdf-primary-foreground: oklch(0.984 0.003 247.858);
+
+	--mdf-muted: oklch(0.968 0.007 247.896);
+	--mdf-muted-foreground: oklch(0.554 0.046 257.417);
+
+	--mdf-border: oklch(0.929 0.013 255.508);
+	--mdf-input: oklch(0.929 0.013 255.508);
+	--mdf-ring: oklch(0.704 0.04 256.788);
+
+	--mdf-danger: oklch(0.577 0.245 27.325);
+	--mdf-hover-background: oklch(0.968 0.007 247.896);
+	--mdf-popover-background: oklch(1 0 0);
+
+	--mdf-radius: 0.625rem;
+	--mdf-shadow: 0 1px 2px oklch(0.129 0.042 264.695 / 0.06);
+}

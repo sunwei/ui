@@ -1,0 +1,4 @@
+/* Shared imports for web themes. */
+@import '../tokens/semantic.css';
+@import '../tokens/component.css';
+@import '../app.css';

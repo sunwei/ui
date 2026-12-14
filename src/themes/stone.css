@@ -1,0 +1,27 @@
+@import './_theme-base.css';
+
+/* shadcn-svelte baseColor: stone (light) */
+.mdf-ui[data-theme='stone'] {
+	--mdf-background: oklch(1 0 0);
+	--mdf-foreground: oklch(0.147 0.004 49.25);
+
+	--mdf-surface: oklch(1 0 0);
+	--mdf-surface-secondary: oklch(0.97 0.001 106.424);
+
+	--mdf-primary: oklch(0.216 0.006 56.043);
+	--mdf-primary-foreground: oklch(0.985 0.001 106.423);
+
+	--mdf-muted: oklch(0.97 0.001 106.424);
+	--mdf-muted-foreground: oklch(0.553 0.013 58.071);
+
+	--mdf-border: oklch(0.923 0.003 48.717);
+	--mdf-input: oklch(0.923 0.003 48.717);
+	--mdf-ring: oklch(0.709 0.01 56.259);
+
+	--mdf-danger: oklch(0.577 0.245 27.325);
+	--mdf-hover-background: oklch(0.97 0.001 106.424);
+	--mdf-popover-background: oklch(1 0 0);
+
+	--mdf-radius: 0.625rem;
+	--mdf-shadow: 0 1px 2px oklch(0.147 0.004 49.25 / 0.06);
+}

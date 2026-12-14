@@ -1,0 +1,4 @@
+.mdf-theme-obsidian {
+	--mdf-font-family: var(--font-interface, var(--font-text, inherit));
+	--mdf-font-size: var(--font-ui-medium, var(--font-text-size, 14px));
+}

@@ -39,6 +39,14 @@ build/Release
 
 # Dependency directories
 node_modules/
+
+# Package / app outputs
+dist/
+apps/*/dist/
+*.tsbuildinfo
+
+# Obsidian deployed plugin copy (rebuild via deploy:vault)
+apps/obsidian-plugin/vault/.obsidian/plugins/
 jspm_packages/
 
 # Snowpack dependency directory (https://snowpack.dev/)

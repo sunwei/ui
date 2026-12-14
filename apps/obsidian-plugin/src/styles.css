@@ -1,0 +1,15 @@
+@import '@mdfriday/ui/adapters/obsidian.css';
+
+/* Fill the ItemView content leaf so MdfUI / portal layer get a real height. */
+.mdf-ui-playground-view {
+	padding: 0;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.mdf-ui-playground-view > * {
+	flex: 1 1 auto;
+	min-height: 0;
+}

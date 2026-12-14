@@ -1,0 +1,13 @@
+@import '../../tokens/semantic.css';
+@import '../../tokens/component.css';
+@import '../../style.css';
+@import './colors.css';
+@import './typography.css';
+@import './components.css';
+@import './fallbacks.css';
+
+.mdf-ui.mdf-theme-obsidian,
+.mdf-ui[data-theme='obsidian'] {
+	/* Adapter mapping lives on .mdf-theme-obsidian; keep data-theme in sync. */
+	background: transparent;
+}

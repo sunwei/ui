@@ -1,0 +1,2 @@
+/* Back-compat entry: prefer themes/*.css or adapters which pull tokens + app.css. */
+@import './app.css';

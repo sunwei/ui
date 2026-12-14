@@ -1,0 +1,13 @@
+.mdf-theme-obsidian {
+	--mdf-radius: var(--radius-m, 0.5rem);
+	--mdf-button-radius: var(--button-radius, var(--radius-m, 0.5rem));
+	--mdf-button-height: var(--input-height, 2.25rem);
+	--mdf-input-height: var(--input-height, 2.25rem);
+	--mdf-input-background: var(--background-primary);
+	--mdf-input-border: var(--background-modifier-border);
+	--mdf-card-background: var(--background-secondary);
+	--mdf-card-border: var(--background-modifier-border);
+	--mdf-popover-background: var(--background-secondary);
+	--mdf-popover-shadow: var(--shadow-s, none);
+	--mdf-shadow: var(--shadow-s, none);
+}
