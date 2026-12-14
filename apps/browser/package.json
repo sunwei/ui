@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@lucide/svelte": "^1.91.0",
     "@mdfriday/ui": "workspace:*"
   },
   "devDependencies": {

@@ -1,0 +1,304 @@
+<script lang="ts">
+	/**
+	 * AppCard — pattern composed from Card / Button / Badge.
+	 * Body stack matches Netlify project card (not default CardHeader grid).
+	 * Footer keeps native CardFooter.
+	 */
+	import StarIcon from '@lucide/svelte/icons/star';
+	import GlobeIcon from '@lucide/svelte/icons/globe';
+	import PlusIcon from '@lucide/svelte/icons/plus';
+	import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
+	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+	import { Card, CardFooter } from '../../primitives/card/index.js';
+	import { Badge } from '../../primitives/badge/index.js';
+	import { Button } from '../../primitives/button/index.js';
+	import { cn } from '../../lib/utils.js';
+
+	interface Props {
+		name: string;
+		url: string;
+		published: string;
+		previewSrc?: string;
+		previewAlt?: string;
+		visibility?: string;
+		favorited?: boolean;
+		href?: string;
+		urlHref?: string;
+		newVersionHref?: string;
+		class?: string;
+		onFavorite?: () => void;
+		onOpen?: () => void;
+		onNewVersion?: () => void;
+		onMore?: () => void;
+	}
+
+	let {
+		name,
+		url,
+		published,
+		previewSrc,
+		previewAlt = '',
+		visibility = 'Public',
+		favorited = false,
+		href = '#',
+		urlHref,
+		newVersionHref,
+		class: className,
+		onFavorite,
+		onOpen,
+		onNewVersion,
+		onMore
+	}: Props = $props();
+
+	const resolvedUrlHref = $derived(urlHref ?? `https://${url}`);
+
+	function open(e: MouseEvent) {
+		if (onOpen) {
+			e.preventDefault();
+			onOpen();
+		}
+	}
+</script>
+
+<article class={cn('mdf-app-card group/app-card relative', className)} data-slot="app-card">
+	<Card class="gap-0 overflow-hidden py-0">
+		<a class="mdf-app-card__preview" {href} tabindex="-1" aria-hidden="true" onclick={open}>
+			{#if previewSrc}
+				<img src={previewSrc} alt={previewAlt} width="400" height="250" loading="lazy" />
+			{:else}
+				<div class="mdf-app-card__preview-fallback" aria-hidden="true"></div>
+			{/if}
+		</a>
+
+		<!--
+			Reference body: px-5 stack — title+star (star sits beside title, not card-end),
+			url mt-0.5, published mt-1, badge mt-2. Avoid CardHeader grid (breaks rhythm).
+		-->
+		<div class="mdf-app-card__body">
+			<div class="mdf-app-card__title-row">
+				<h3 class="mdf-app-card__title">
+					<a class="mdf-app-card__name" {href} title={name} onclick={open}>{name}</a>
+				</h3>
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon"
+					class={cn(
+						'mdf-app-card__fav',
+						favorited && 'text-amber-500 hover:text-amber-500'
+					)}
+					aria-label={favorited ? `Unfavorite ${name}` : `Favorite ${name}`}
+					aria-pressed={favorited}
+					onclick={(e) => {
+						e.preventDefault();
+						e.stopPropagation();
+						onFavorite?.();
+					}}
+				>
+					<!-- resources: --icon-width/height 1rem -->
+					<StarIcon
+						class={cn('size-4', favorited ? 'fill-current' : 'fill-transparent')}
+						aria-hidden="true"
+					/>
+				</Button>
+			</div>
+
+			<p class="mdf-app-card__url-wrap">
+				<a
+					class="mdf-app-card__url"
+					href={resolvedUrlHref}
+					target="_blank"
+					rel="noreferrer"
+					aria-label={`Open ${url} in a new tab`}
+				>
+					{url}
+				</a>
+			</p>
+
+			<p class="mdf-app-card__meta">{published}</p>
+
+			<div class="mdf-app-card__tags">
+				<Badge variant="secondary" class="mdf-app-card__badge gap-1 rounded-full px-2 font-medium">
+					<GlobeIcon class="mdf-app-card__badge-icon" aria-hidden="true" />
+					{visibility}
+				</Badge>
+			</div>
+		</div>
+
+		<CardFooter class="gap-2">
+			<Button
+				variant="outline"
+				size="lg"
+				class="rounded-full px-4 font-semibold"
+				href={newVersionHref}
+				onclick={(e) => {
+					if (onNewVersion) e.preventDefault();
+					onNewVersion?.();
+				}}
+			>
+				<PlusIcon data-icon="inline-start" class="size-3.5" aria-hidden="true" />
+				New version
+			</Button>
+
+			<Button
+				type="button"
+				variant="outline"
+				size="icon-lg"
+				class="rounded-full"
+				aria-label={`More actions for ${name}`}
+				onclick={(e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					onMore?.();
+				}}
+			>
+				<EllipsisIcon class="size-4" aria-hidden="true" />
+			</Button>
+
+			<a class="mdf-app-card__chevron" {href} aria-label={`Open ${name}`} onclick={open}>
+				<ChevronRightIcon class="size-5" aria-hidden="true" />
+			</a>
+		</CardFooter>
+	</Card>
+</article>
+
+<style>
+	.mdf-app-card :global([data-slot='card']) {
+		height: 100%;
+	}
+
+	.mdf-app-card__preview {
+		display: block;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		border-bottom: 1px solid color-mix(in oklch, var(--border, #e2e8f0) 90%, transparent);
+		background: var(--muted, #f1f5f9);
+		text-decoration: none;
+	}
+
+	.mdf-app-card__preview img,
+	.mdf-app-card__preview-fallback {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: top center;
+	}
+
+	.mdf-app-card__preview-fallback {
+		background:
+			linear-gradient(
+				135deg,
+				color-mix(in oklch, var(--primary, #0f172a) 12%, transparent),
+				transparent 55%
+			),
+			var(--muted, #f1f5f9);
+	}
+
+	/* Netlify: tw-px-5 content column */
+	.mdf-app-card__body {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		padding: 1rem 1.25rem 1rem;
+		box-sizing: border-box;
+	}
+
+	/* Title left, fav always trailing-aligned (independent of title length) */
+	.mdf-app-card__title-row {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-width: 0;
+		width: 100%;
+	}
+
+	.mdf-app-card__title {
+		margin: 0;
+		flex: 1 1 auto;
+		min-width: 0;
+		font-size: 1.125rem;
+		font-weight: 600;
+		line-height: 1.35;
+		letter-spacing: normal;
+		color: var(--foreground, #0f172a);
+	}
+
+	.mdf-app-card__name {
+		color: inherit;
+		font: inherit;
+		letter-spacing: inherit;
+		text-decoration: none;
+		overflow-wrap: anywhere;
+	}
+
+	.mdf-app-card__name:hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.mdf-app-card__fav {
+		flex-shrink: 0;
+		margin-left: auto;
+	}
+
+	.mdf-app-card__url-wrap {
+		margin: 0.125rem 0 0;
+		min-width: 0;
+	}
+
+	.mdf-app-card__url {
+		display: inline-block;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 0.875rem;
+		line-height: 1.4;
+		color: var(--muted-foreground, #64748b);
+		text-decoration: none;
+		vertical-align: bottom;
+	}
+
+	.mdf-app-card__url:hover {
+		color: var(--foreground, #0f172a);
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+
+	.mdf-app-card__meta {
+		margin: 0.25rem 0 0;
+		font-size: 0.875rem;
+		line-height: 1.4;
+		color: var(--muted-foreground, #64748b);
+	}
+
+	.mdf-app-card__tags {
+		margin-top: 0.5rem;
+	}
+
+	.mdf-app-card__badge :global(svg.mdf-app-card__badge-icon) {
+		width: 0.75rem;
+		height: 0.75rem;
+		flex-shrink: 0;
+	}
+
+	.mdf-app-card__chevron {
+		margin-left: auto;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 9999px;
+		color: var(--muted-foreground, #64748b);
+		opacity: 0.5;
+		text-decoration: none;
+		transition: opacity 0.15s ease;
+	}
+
+	.mdf-app-card:hover .mdf-app-card__chevron,
+	.mdf-app-card:focus-within .mdf-app-card__chevron {
+		opacity: 1;
+	}
+</style>
