@@ -11,13 +11,17 @@
 		railLabel?: string;
 		collapseLabel?: string;
 		expandLabel?: string;
-		leftWidth?: string;
+		/** Left pane width in px (drag-resizable) */
+		leftWidthPx?: number;
+		minLeftPx?: number;
+		maxLeftPx?: number;
 		class?: string;
 		left: Snippet;
 		right: Snippet;
 		/** Optional header above the left pane (e.g. crumbs) — only when expanded */
 		leftHeader?: Snippet;
 		onCollapsedChange?: (collapsed: boolean) => void;
+		onLeftWidthChange?: (px: number) => void;
 	}
 
 	let {
@@ -25,24 +29,90 @@
 		railLabel = 'Agent',
 		collapseLabel = 'Hide panel',
 		expandLabel = 'Show panel',
-		leftWidth = 'min(463px, 100%)',
+		leftWidthPx = $bindable(420),
+		minLeftPx = 280,
+		maxLeftPx = 720,
 		class: className,
 		left,
 		right,
 		leftHeader,
-		onCollapsedChange
+		onCollapsedChange,
+		onLeftWidthChange
 	}: Props = $props();
+
+	let rootEl = $state<HTMLDivElement | null>(null);
+	let dragging = $state(false);
 
 	function setCollapsed(next: boolean) {
 		collapsed = next;
 		onCollapsedChange?.(next);
 	}
+
+	function clampWidth(px: number) {
+		const rootW = rootEl?.clientWidth ?? 1200;
+		const maxByRoot = Math.max(minLeftPx, rootW - 320);
+		const hi = Math.min(maxLeftPx, maxByRoot);
+		return Math.round(Math.min(hi, Math.max(minLeftPx, px)));
+	}
+
+	function applyWidth(px: number) {
+		leftWidthPx = clampWidth(px);
+		onLeftWidthChange?.(leftWidthPx);
+	}
+
+	function onHandlePointerDown(e: PointerEvent) {
+		if (collapsed) return;
+		const handle = e.currentTarget as HTMLElement;
+		handle.setPointerCapture(e.pointerId);
+		dragging = true;
+		e.preventDefault();
+	}
+
+	function onHandlePointerMove(e: PointerEvent) {
+		if (!dragging || !rootEl) return;
+		const rect = rootEl.getBoundingClientRect();
+		applyWidth(e.clientX - rect.left);
+	}
+
+	function onHandlePointerUp(e: PointerEvent) {
+		if (!dragging) return;
+		dragging = false;
+		try {
+			(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+		} catch {
+			/* ignore */
+		}
+	}
+
+	function onHandleKeyDown(e: KeyboardEvent) {
+		if (collapsed) return;
+		const step = e.shiftKey ? 32 : 16;
+		if (e.key === 'ArrowLeft') {
+			e.preventDefault();
+			applyWidth(leftWidthPx - step);
+		} else if (e.key === 'ArrowRight') {
+			e.preventDefault();
+			applyWidth(leftWidthPx + step);
+		} else if (e.key === 'Home') {
+			e.preventDefault();
+			applyWidth(minLeftPx);
+		} else if (e.key === 'End') {
+			e.preventDefault();
+			applyWidth(maxLeftPx);
+		}
+	}
 </script>
 
 <div
-	class={cn('mdf-workspace-split', collapsed && 'mdf-workspace-split--collapsed', className)}
+	bind:this={rootEl}
+	class={cn(
+		'mdf-workspace-split',
+		collapsed && 'mdf-workspace-split--collapsed',
+		dragging && 'mdf-workspace-split--dragging',
+		className
+	)}
 	data-slot="workspace-split"
-	style={`--mdf-split-left: ${leftWidth}`}
+	style={`--mdf-split-left: ${leftWidthPx}px`}
 >
 	{#if !collapsed}
 		<section class="mdf-workspace-split__left" aria-label={railLabel}>
@@ -68,6 +138,25 @@
 				{@render left()}
 			</div>
 		</section>
+
+		<!-- separator is the ARIA pattern for a draggable split gutter -->
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions a11y_no_noninteractive_tabindex -->
+		<div
+			role="separator"
+			tabindex="0"
+			class="mdf-workspace-split__handle"
+			aria-label="Resize panels"
+			aria-orientation="vertical"
+			aria-valuemin={minLeftPx}
+			aria-valuemax={maxLeftPx}
+			aria-valuenow={leftWidthPx}
+			title="Drag to resize. Arrow keys adjust width."
+			onpointerdown={onHandlePointerDown}
+			onpointermove={onHandlePointerMove}
+			onpointerup={onHandlePointerUp}
+			onpointercancel={onHandlePointerUp}
+			onkeydown={onHandleKeyDown}
+		></div>
 	{:else}
 		<aside class="mdf-workspace-split__rail" aria-label={`${railLabel} collapsed`}>
 			<Button
@@ -99,11 +188,21 @@
 		height: 100%;
 	}
 
+	.mdf-workspace-split--dragging {
+		cursor: col-resize;
+		user-select: none;
+	}
+
+	.mdf-workspace-split--dragging * {
+		cursor: col-resize !important;
+	}
+
 	.mdf-workspace-split__left {
 		display: flex;
 		flex-direction: column;
-		width: var(--mdf-split-left, min(463px, 100%));
-		min-width: 280px;
+		width: var(--mdf-split-left, 420px);
+		min-width: 0;
+		flex-shrink: 0;
 		border-right: 1px solid var(--border, #e2e8f0);
 		background: var(--background, #fff);
 	}
@@ -131,6 +230,26 @@
 		flex-direction: column;
 		flex: 1;
 		min-height: 0;
+	}
+
+	.mdf-workspace-split__handle {
+		position: relative;
+		width: 0.5rem;
+		flex-shrink: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-left: 2px solid transparent;
+		background: transparent;
+		cursor: col-resize;
+		align-self: stretch;
+	}
+
+	.mdf-workspace-split__handle:hover,
+	.mdf-workspace-split__handle:focus-visible,
+	.mdf-workspace-split--dragging .mdf-workspace-split__handle {
+		border-left-color: color-mix(in oklch, #0d9488 75%, transparent);
+		outline: none;
 	}
 
 	.mdf-workspace-split__rail {
@@ -161,6 +280,8 @@
 		min-height: 0;
 		display: flex;
 		flex-direction: column;
+		/* Same stage wash as StudioCanvas so panel swaps stay visually continuous */
+		background: #f4f6f8;
 	}
 
 	@media (max-width: 960px) {
@@ -169,11 +290,15 @@
 		}
 
 		.mdf-workspace-split:not(.mdf-workspace-split--collapsed) .mdf-workspace-split__left {
-			width: 100%;
+			width: 100% !important;
 			min-width: 0;
 			max-height: 55vh;
 			border-right: 0;
 			border-bottom: 1px solid var(--border, #e2e8f0);
+		}
+
+		.mdf-workspace-split__handle {
+			display: none;
 		}
 	}
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { AppCard } from '@mdfriday/ui/app-card';
+	import { AppCard, type AppCardStatus } from '@mdfriday/ui/app-card';
 
 	export type AppsListItem = {
 		id: string;
@@ -8,7 +8,7 @@
 		published: string;
 		previewSrc?: string;
 		favorited: boolean;
-		visibility: string;
+		status: AppCardStatus;
 	};
 
 	interface Props {
@@ -35,7 +35,7 @@
 						url={app.url}
 						published={app.published}
 						previewSrc={app.previewSrc}
-						visibility={app.visibility}
+						status={app.status}
 						favorited={app.favorited}
 						href={`#/apps/${app.id}/new-version`}
 						newVersionHref={`#/apps/${app.id}/new-version`}

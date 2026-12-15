@@ -5,16 +5,16 @@
 	import {
 		DropdownMenu,
 		DropdownMenuContent,
-		DropdownMenuGroup,
-		DropdownMenuItem,
-		DropdownMenuLabel,
-		DropdownMenuSeparator,
 		DropdownMenuTrigger
 	} from '../../primitives/dropdown-menu/index.js';
+	import {
+		ProfileMenu,
+		type ProfileAppearance
+	} from '../profile-menu/index.js';
 	import { cn } from '../../lib/utils.js';
 
 	export type StudioTopbarNav = 'apps' | 'domains';
-	export type StudioTopbarTheme = { id: string; label: string };
+	export type StudioTopbarAuth = 'guest' | 'authenticated';
 
 	interface Props {
 		brandName?: string;
@@ -24,36 +24,30 @@
 		/** Compact padding / logo for project workspace */
 		dense?: boolean;
 		activeNav?: StudioTopbarNav;
+		authStatus?: StudioTopbarAuth;
+		userName?: string;
 		userEmail?: string;
 		userInitials?: string;
-		themes?: StudioTopbarTheme[];
-		theme?: string;
+		appearance?: ProfileAppearance;
 		class?: string;
 		onBrandClick?: () => void;
 		onNavigate?: (nav: StudioTopbarNav) => void;
-		onThemeChange?: (theme: string) => void;
 		onUpgrade?: () => void;
+		onLogin?: () => void;
+		onLogout?: () => void;
+		onAppearanceChange?: (value: ProfileAppearance) => void;
 		/**
 		 * After brand: default = Apps/Domains nav.
 		 * Project pages pass switcher / favorite / version here.
 		 */
 		start?: Snippet;
 		/**
-		 * Before shared Upgrade + profile (Manage / Publish / …).
+		 * Before shared Upgrade + profile (Manage / Publish / ⌘K / Activity…).
 		 */
 		end?: Snippet;
-		/** Extra items in the profile menu (above Sign out) */
+		/** Extra items inserted into ProfileMenu after settings group */
 		profileMenu?: Snippet;
 	}
-
-	const DEFAULT_THEMES: StudioTopbarTheme[] = [
-		{ id: 'default', label: 'Default' },
-		{ id: 'slate', label: 'Slate' },
-		{ id: 'zinc', label: 'Zinc' },
-		{ id: 'stone', label: 'Stone' },
-		{ id: 'neutral', label: 'Neutral' },
-		{ id: 'glass', label: 'Glass' }
-	];
 
 	let {
 		brandName = 'MDFriday',
@@ -61,15 +55,18 @@
 		showBrandName = true,
 		dense = false,
 		activeNav = 'apps',
-		userEmail,
-		userInitials = 'WS',
-		themes = DEFAULT_THEMES,
-		theme,
+		authStatus = 'authenticated',
+		userName = 'User',
+		userEmail = '',
+		userInitials = 'U',
+		appearance = $bindable<ProfileAppearance>('system'),
 		class: className,
 		onBrandClick,
 		onNavigate,
-		onThemeChange,
 		onUpgrade,
+		onLogin,
+		onLogout,
+		onAppearanceChange,
 		start,
 		end,
 		profileMenu
@@ -139,61 +136,57 @@
 				</div>
 			{/if}
 
-			<!-- Shared chrome: same Upgrade + profile across shell & project -->
+			<!-- Shared chrome: Upgrade + auth across shell & project -->
 			<Button size="lg" class="upgrade-btn rounded-full px-4 font-semibold" onclick={onUpgrade}>
 				Upgrade
 			</Button>
 
-			<DropdownMenu>
-				<DropdownMenuTrigger>
-					{#snippet child({ props })}
-						<Button
-							{...props}
-							variant="ghost"
-							size="icon"
-							class="profile-trigger rounded-full"
-							aria-label="User profile"
+			{#if authStatus === 'guest'}
+				<Button
+					variant="outline"
+					size="lg"
+					class="rounded-full px-4 font-semibold"
+					onclick={onLogin}
+				>
+					Log in
+				</Button>
+			{:else}
+				<DropdownMenu>
+					<DropdownMenuTrigger>
+						{#snippet child({ props })}
+							<Button
+								{...props}
+								variant="ghost"
+								size="icon"
+								class="profile-trigger rounded-full"
+								aria-label="User profile"
+							>
+								<Avatar size="sm" class="bg-amber-300 text-amber-950 ring-2 ring-teal-500/70">
+									<AvatarFallback class="bg-amber-300 text-amber-950 text-xs font-semibold">
+										{userInitials}
+									</AvatarFallback>
+								</Avatar>
+							</Button>
+						{/snippet}
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="end" class="w-72 p-0">
+						<ProfileMenu
+							{userName}
+							{userEmail}
+							{userInitials}
+							bind:appearance
+							onAppearanceChange={onAppearanceChange}
+							onLogout={onLogout}
 						>
-							<Avatar size="sm" class="bg-amber-300 text-amber-950">
-								<AvatarFallback class="bg-amber-300 text-amber-950 text-xs font-semibold">
-									{userInitials}
-								</AvatarFallback>
-							</Avatar>
-						</Button>
-					{/snippet}
-				</DropdownMenuTrigger>
-				<DropdownMenuContent align="end" class="w-56">
-					{#if userEmail}
-						<DropdownMenuLabel>{userEmail}</DropdownMenuLabel>
-						<DropdownMenuSeparator />
-					{/if}
-					{#if profileMenu}
-						{@render profileMenu()}
-						<DropdownMenuSeparator />
-					{:else}
-						<DropdownMenuGroup>
-							<DropdownMenuItem>Profile</DropdownMenuItem>
-							<DropdownMenuItem>Settings</DropdownMenuItem>
-						</DropdownMenuGroup>
-						<DropdownMenuSeparator />
-					{/if}
-					{#if themes.length}
-						<DropdownMenuLabel>Theme</DropdownMenuLabel>
-						<DropdownMenuGroup>
-							{#each themes as t (t.id)}
-								<DropdownMenuItem
-									onclick={() => onThemeChange?.(t.id)}
-									class={theme === t.id ? 'font-medium' : undefined}
-								>
-									{t.label}{theme === t.id ? ' ✓' : ''}
-								</DropdownMenuItem>
-							{/each}
-						</DropdownMenuGroup>
-						<DropdownMenuSeparator />
-					{/if}
-					<DropdownMenuItem>Sign out</DropdownMenuItem>
-				</DropdownMenuContent>
-			</DropdownMenu>
+							{#snippet extra()}
+								{#if profileMenu}
+									{@render profileMenu()}
+								{/if}
+							{/snippet}
+						</ProfileMenu>
+					</DropdownMenuContent>
+				</DropdownMenu>
+			{/if}
 		</div>
 	</div>
 </header>
@@ -278,6 +271,35 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.35rem;
+	}
+
+	/**
+	 * Project chrome nav (Manage / Activity / Analytics):
+	 * icon + label when spaceful; icon-only ≤ tablet.
+	 * Publish / Upgrade / profile stay outside this class and never collapse.
+	 */
+	.topbar__end :global(.mdf-chrome-nav) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.375rem;
+	}
+
+	.topbar__end :global(.mdf-chrome-label) {
+		display: inline;
+	}
+
+	@media (max-width: 1023px) {
+		.topbar__end :global(.mdf-chrome-label) {
+			display: none;
+		}
+
+		.topbar__end :global(button.mdf-chrome-nav) {
+			width: 2.25rem;
+			min-width: 2.25rem;
+			padding-left: 0;
+			padding-right: 0;
+		}
 	}
 
 	.topbar :global(.profile-trigger) {

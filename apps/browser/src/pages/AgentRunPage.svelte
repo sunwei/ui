@@ -7,9 +7,7 @@
 	import TrendingUpIcon from '@lucide/svelte/icons/trending-up';
 	import ShareIcon from '@lucide/svelte/icons/share';
 	import UploadIcon from '@lucide/svelte/icons/upload';
-	import InfoIcon from '@lucide/svelte/icons/info';
 	import { Button } from '@mdfriday/ui/button';
-	import { ButtonGroup, ButtonGroupSeparator } from '@mdfriday/ui/button-group';
 	import {
 		DropdownMenu,
 		DropdownMenuContent,
@@ -18,7 +16,10 @@
 		DropdownMenuSeparator,
 		DropdownMenuTrigger
 	} from '@mdfriday/ui/dropdown-menu';
-	import { StudioTopbar, type StudioTopbarTheme } from '@mdfriday/ui/studio-topbar';
+	import type { Snippet } from 'svelte';
+	import { StudioTopbar } from '@mdfriday/ui/studio-topbar';
+	import type { ProfileAppearance } from '@mdfriday/ui/profile-menu';
+	import { SplitActionButton } from '@mdfriday/ui/split-action-button';
 	import { WorkspaceSplit } from '@mdfriday/ui/workspace-split';
 	import { DroppedFilesStatus } from '@mdfriday/ui/dropped-files-status';
 	import { LiveSiteCard } from '@mdfriday/ui/live-site-card';
@@ -43,10 +44,10 @@
 		creditsLabel?: string;
 		versionLabel?: string;
 		droppedFilesMeta?: string;
+		userName?: string;
 		userEmail?: string;
 		userInitials?: string;
-		themes?: StudioTopbarTheme[];
-		theme?: string;
+		appearance?: ProfileAppearance;
 		prompt?: string;
 		showCallout?: boolean;
 		chatCollapsed?: boolean;
@@ -57,8 +58,22 @@
 		onVisit?: () => void;
 		onPublish?: () => void;
 		onPromptSubmit?: (value: string) => void;
-		onThemeChange?: (theme: string) => void;
+		onAppearanceChange?: (value: ProfileAppearance) => void;
+		onLogout?: () => void;
 		onUpgrade?: () => void;
+		onManage?: () => void;
+		onActivity?: () => void;
+		onAnalytics?: () => void;
+		/** When true, right pane shows managePanel instead of deploy preview */
+		manageOpen?: boolean;
+		activityOpen?: boolean;
+		/** When true, right pane shows analyticsPanel */
+		analyticsOpen?: boolean;
+		/** Manage UI assembled by the runtime page */
+		managePanel?: Snippet;
+		activityPanel?: Snippet;
+		/** Analytics UI assembled by the runtime page */
+		analyticsPanel?: Snippet;
 	}
 
 	let {
@@ -73,10 +88,10 @@
 		creditsLabel = '285 credits',
 		versionLabel = 'New version',
 		droppedFilesMeta = 'You · Dec 12, 9:24 am · Latest',
+		userName = 'sun wayde',
 		userEmail = 'wayde.sun@gmail.com',
 		userInitials = 'WS',
-		themes = [],
-		theme,
+		appearance = $bindable<ProfileAppearance>('system'),
 		prompt = $bindable('Add a contact form'),
 		showCallout = $bindable(true),
 		chatCollapsed = $bindable(false),
@@ -87,9 +102,22 @@
 		onVisit,
 		onPublish,
 		onPromptSubmit,
-		onThemeChange,
-		onUpgrade
+		onAppearanceChange,
+		onLogout,
+		onUpgrade,
+		onManage,
+		onActivity,
+		onAnalytics,
+		manageOpen = false,
+		activityOpen = false,
+		analyticsOpen = false,
+		managePanel,
+		activityPanel,
+		analyticsPanel
 	}: Props = $props();
+
+	/** Top chrome tabs: label collapses ≤ tablet via StudioTopbar `.mdf-chrome-label` */
+	const chromeTabClass = 'mdf-chrome-nav rounded-full gap-1.5 px-3.5 font-medium h-9';
 
 	const projectList = $derived(
 		projects.length ? projects : [{ id: projectId, name: projectName }]
@@ -101,12 +129,14 @@
 	<StudioTopbar
 		dense
 		showBrandName={false}
+		authStatus="authenticated"
+		{userName}
 		{userEmail}
 		{userInitials}
-		{themes}
-		{theme}
+		bind:appearance
 		onBrandClick={onBack}
-		onThemeChange={onThemeChange}
+		onAppearanceChange={onAppearanceChange}
+		onLogout={onLogout}
 		onUpgrade={onUpgrade}
 	>
 		{#snippet start()}
@@ -161,48 +191,54 @@
 		{/snippet}
 
 		{#snippet end()}
-			<Button variant="ghost" size="sm" class="rounded-full gap-1.5 px-3 font-medium">
+			<Button
+				variant={manageOpen ? 'secondary' : 'ghost'}
+				size="lg"
+				class={chromeTabClass}
+				aria-pressed={manageOpen}
+				aria-label="Manage"
+				title="Manage"
+				onclick={() => onManage?.()}
+			>
 				<SlidersHorizontalIcon class="size-4" aria-hidden="true" />
-				Manage
+				<span class="mdf-chrome-label">Manage</span>
 			</Button>
-			<Button variant="ghost" size="sm" class="rounded-full gap-1.5 px-3 font-medium">
+			<Button
+				variant={activityOpen ? 'secondary' : 'ghost'}
+				size="lg"
+				class={chromeTabClass}
+				aria-pressed={activityOpen}
+				aria-label="Activity"
+				title="Activity"
+				onclick={() => onActivity?.()}
+			>
 				<ActivityIcon class="size-4" aria-hidden="true" />
-				Activity
+				<span class="mdf-chrome-label">Activity</span>
 			</Button>
-			<Button variant="ghost" size="sm" class="rounded-full gap-1.5 px-3 font-medium">
+			<Button
+				variant={analyticsOpen ? 'secondary' : 'ghost'}
+				size="lg"
+				class={chromeTabClass}
+				aria-pressed={analyticsOpen}
+				aria-label="Analytics"
+				title="Analytics"
+				onclick={() => onAnalytics?.()}
+			>
 				<TrendingUpIcon class="size-4" aria-hidden="true" />
-				Analytics
+				<span class="mdf-chrome-label">Analytics</span>
 			</Button>
-			<Button variant="ghost" size="icon" class="rounded-full" aria-label="Share" title="Share">
+			<Button variant="ghost" size="icon" class="rounded-full size-9" aria-label="Share" title="Share">
 				<ShareIcon class="size-4" aria-hidden="true" />
 			</Button>
 
-			<span title={publishHint}>
-				<ButtonGroup class="[--radius:9999rem] rounded-full overflow-hidden" aria-label="Publish">
-					<Button
-						size="sm"
-						class="gap-1.5 font-semibold h-9 px-3 rounded-full"
-						disabled={!publishEnabled}
-						onclick={onPublish}
-					>
-						<UploadIcon class="size-4" aria-hidden="true" />
-						Publish
-					</Button>
-					<ButtonGroupSeparator class="bg-background/40" />
-					<Button
-						size="icon-sm"
-						class="h-9 w-9 rounded-full"
-						aria-label={publishEnabled ? 'Publish options' : 'Why Publish is off'}
-						disabled={!publishEnabled}
-					>
-						{#if publishEnabled}
-							<ChevronDownIcon class="size-3.5" aria-hidden="true" />
-						{:else}
-							<InfoIcon class="size-3.5" aria-hidden="true" />
-						{/if}
-					</Button>
-				</ButtonGroup>
-			</span>
+			<SplitActionButton
+				label="Publish"
+				icon={UploadIcon}
+				disabled={!publishEnabled}
+				trailing={publishEnabled ? 'menu' : 'info'}
+				hint={publishHint}
+				onclick={onPublish}
+			/>
 		{/snippet}
 
 		{#snippet profileMenu()}
@@ -248,7 +284,15 @@
 		{/snippet}
 
 		{#snippet right()}
-			<DeployPreviewPanel displayUrl={previewUrl} previewSrc={previewUrl} onCopyLink={onCopyLink} />
+			{#if manageOpen && managePanel}
+				{@render managePanel()}
+			{:else if activityOpen && activityPanel}
+				{@render activityPanel()}
+			{:else if analyticsOpen && analyticsPanel}
+				{@render analyticsPanel()}
+			{:else}
+				<DeployPreviewPanel displayUrl={previewUrl} previewSrc={previewUrl} />
+			{/if}
 		{/snippet}
 	</WorkspaceSplit>
 </div>

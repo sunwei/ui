@@ -11,7 +11,7 @@ export const APPS_FIXTURES: Record<AppsFixtureKey, AppsListItem[]> = {
 			published: 'Published Dec 12',
 			previewSrc: '/previews/genuine-nasturtium.webp',
 			favorited: true,
-			visibility: 'Public'
+			status: 'live'
 		},
 		{
 			id: 'mdfriday-docs',
@@ -19,15 +19,15 @@ export const APPS_FIXTURES: Record<AppsFixtureKey, AppsListItem[]> = {
 			url: 'docs.mdfriday.com',
 			published: 'Published Dec 8',
 			favorited: false,
-			visibility: 'Public'
+			status: 'live'
 		},
 		{
 			id: 'garden-preview',
 			name: 'garden-preview',
 			url: 'garden-preview.mdfriday.app',
-			published: 'Published Nov 30',
+			published: 'Draft · not published',
 			favorited: false,
-			visibility: 'Public'
+			status: 'local'
 		}
 	],
 	empty: [],
@@ -39,7 +39,7 @@ export const APPS_FIXTURES: Record<AppsFixtureKey, AppsListItem[]> = {
 			published: 'Published Dec 12',
 			previewSrc: '/previews/genuine-nasturtium.webp',
 			favorited: true,
-			visibility: 'Public'
+			status: 'live'
 		}
 	]
 };

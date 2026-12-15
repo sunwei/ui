@@ -6,6 +6,7 @@
 	 */
 	import StarIcon from '@lucide/svelte/icons/star';
 	import GlobeIcon from '@lucide/svelte/icons/globe';
+	import HardDriveIcon from '@lucide/svelte/icons/hard-drive';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
@@ -14,13 +15,16 @@
 	import { Button } from '../../primitives/button/index.js';
 	import { cn } from '../../lib/utils.js';
 
+	export type AppCardStatus = 'live' | 'local';
+
 	interface Props {
 		name: string;
 		url: string;
 		published: string;
 		previewSrc?: string;
 		previewAlt?: string;
-		visibility?: string;
+		/** Live (published) vs Local (unpublished draft) */
+		status?: AppCardStatus;
 		favorited?: boolean;
 		href?: string;
 		urlHref?: string;
@@ -38,7 +42,7 @@
 		published,
 		previewSrc,
 		previewAlt = '',
-		visibility = 'Public',
+		status = 'live',
 		favorited = false,
 		href = '#',
 		urlHref,
@@ -118,10 +122,24 @@
 			<p class="mdf-app-card__meta">{published}</p>
 
 			<div class="mdf-app-card__tags">
-				<Badge variant="secondary" class="mdf-app-card__badge gap-1 rounded-full px-2 font-medium">
-					<GlobeIcon class="mdf-app-card__badge-icon" aria-hidden="true" />
-					{visibility}
-				</Badge>
+				{#if status === 'live'}
+					<Badge
+						variant="secondary"
+						class="mdf-app-card__badge mdf-app-card__badge--live gap-1 rounded-full px-2 font-medium"
+					>
+						<span class="mdf-app-card__live-dot" aria-hidden="true"></span>
+						<GlobeIcon class="mdf-app-card__badge-icon" aria-hidden="true" />
+						Live
+					</Badge>
+				{:else}
+					<Badge
+						variant="secondary"
+						class="mdf-app-card__badge mdf-app-card__badge--local gap-1 rounded-full px-2 font-medium"
+					>
+						<HardDriveIcon class="mdf-app-card__badge-icon" aria-hidden="true" />
+						Local
+					</Badge>
+				{/if}
 			</div>
 		</div>
 
@@ -281,6 +299,23 @@
 		width: 0.75rem;
 		height: 0.75rem;
 		flex-shrink: 0;
+	}
+
+	.mdf-app-card__live-dot {
+		width: 0.4rem;
+		height: 0.4rem;
+		border-radius: 9999px;
+		background: #22c55e;
+		flex-shrink: 0;
+	}
+
+	.mdf-app-card__badge--live {
+		color: color-mix(in oklch, #166534 80%, var(--foreground, #0f172a));
+		background: color-mix(in oklch, #22c55e 12%, var(--secondary, #f1f5f9));
+	}
+
+	.mdf-app-card__badge--local {
+		color: var(--muted-foreground, #64748b);
 	}
 
 	.mdf-app-card__chevron {

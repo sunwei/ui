@@ -98,13 +98,33 @@
       "types": "./dist/patterns/agent-prompt-composer/index.d.ts",
       "svelte": "./dist/patterns/agent-prompt-composer/index.js"
     },
+    "./browser-frame": {
+      "types": "./dist/patterns/browser-frame/index.d.ts",
+      "svelte": "./dist/patterns/browser-frame/index.js"
+    },
+    "./phone-frame": {
+      "types": "./dist/patterns/phone-frame/index.d.ts",
+      "svelte": "./dist/patterns/phone-frame/index.js"
+    },
     "./deploy-preview-panel": {
       "types": "./dist/patterns/deploy-preview-panel/index.d.ts",
       "svelte": "./dist/patterns/deploy-preview-panel/index.js"
     },
+    "./studio-canvas": {
+      "types": "./dist/patterns/studio-canvas/index.d.ts",
+      "svelte": "./dist/patterns/studio-canvas/index.js"
+    },
     "./studio-topbar": {
       "types": "./dist/patterns/studio-topbar/index.d.ts",
       "svelte": "./dist/patterns/studio-topbar/index.js"
+    },
+    "./profile-menu": {
+      "types": "./dist/patterns/profile-menu/index.d.ts",
+      "svelte": "./dist/patterns/profile-menu/index.js"
+    },
+    "./split-action-button": {
+      "types": "./dist/patterns/split-action-button/index.d.ts",
+      "svelte": "./dist/patterns/split-action-button/index.js"
     },
     "./workspace-split": {
       "types": "./dist/patterns/workspace-split/index.d.ts",
@@ -114,7 +134,74 @@
       "types": "./dist/patterns/domains-shared/index.d.ts",
       "svelte": "./dist/patterns/domains-shared/index.js"
     },
-
+    "./manage-panel": {
+      "types": "./dist/patterns/manage-panel/index.d.ts",
+      "svelte": "./dist/patterns/manage-panel/index.js"
+    },
+    "./favorite-thumb": {
+      "types": "./dist/patterns/favorite-thumb/index.d.ts",
+      "svelte": "./dist/patterns/favorite-thumb/index.js"
+    },
+    "./project-summary": {
+      "types": "./dist/patterns/project-summary/index.d.ts",
+      "svelte": "./dist/patterns/project-summary/index.js"
+    },
+    "./settings-nav-card": {
+      "types": "./dist/patterns/settings-nav-card/index.d.ts",
+      "svelte": "./dist/patterns/settings-nav-card/index.js"
+    },
+    "./settings-section": {
+      "types": "./dist/patterns/settings-section/index.d.ts",
+      "svelte": "./dist/patterns/settings-section/index.js"
+    },
+    "./settings-item": {
+      "types": "./dist/patterns/settings-item/index.d.ts",
+      "svelte": "./dist/patterns/settings-item/index.js"
+    },
+    "./settings-card": {
+      "types": "./dist/patterns/settings-card/index.d.ts",
+      "svelte": "./dist/patterns/settings-card/index.js"
+    },
+    "./settings-image-field": {
+      "types": "./dist/patterns/settings-image-field/index.d.ts",
+      "svelte": "./dist/patterns/settings-image-field/index.js"
+    },
+    "./sortable-nav-links": {
+      "types": "./dist/patterns/sortable-nav-links/index.d.ts",
+      "svelte": "./dist/patterns/sortable-nav-links/index.js"
+    },
+    "./metric-tile": {
+      "types": "./dist/patterns/metric-tile/index.d.ts",
+      "svelte": "./dist/patterns/metric-tile/index.js"
+    },
+    "./insight-card": {
+      "types": "./dist/patterns/insight-card/index.d.ts",
+      "svelte": "./dist/patterns/insight-card/index.js"
+    },
+    "./ranked-bar-list": {
+      "types": "./dist/patterns/ranked-bar-list/index.d.ts",
+      "svelte": "./dist/patterns/ranked-bar-list/index.js"
+    },
+    "./chart-frame": {
+      "types": "./dist/patterns/chart-frame/index.d.ts",
+      "svelte": "./dist/patterns/chart-frame/index.js"
+    },
+    "./activity-event-card": {
+      "types": "./dist/patterns/activity-event-card/index.d.ts",
+      "svelte": "./dist/patterns/activity-event-card/index.js"
+    },
+    "./activity-week-group": {
+      "types": "./dist/patterns/activity-week-group/index.d.ts",
+      "svelte": "./dist/patterns/activity-week-group/index.js"
+    },
+    "./activity-live-card": {
+      "types": "./dist/patterns/activity-live-card/index.d.ts",
+      "svelte": "./dist/patterns/activity-live-card/index.js"
+    },
+    "./build-log-steps": {
+      "types": "./dist/patterns/build-log-steps/index.d.ts",
+      "svelte": "./dist/patterns/build-log-steps/index.js"
+    },
     "./style.css": "./dist/style.css",
     "./themes/default.css": "./dist/themes/default.css",
     "./themes/glass.css": "./dist/themes/glass.css",
@@ -175,6 +262,7 @@
     "bits-ui": "^2.24.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
+    "svelte-dnd-action": "^0.9.82",
     "tailwind-merge": "^3.7.3"
   }
 }

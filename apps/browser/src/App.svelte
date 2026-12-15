@@ -1,12 +1,23 @@
 <script lang="ts">
+	import ActivityIcon from '@lucide/svelte/icons/activity';
 	import { MdfUI } from '@mdfriday/ui/root';
-	import { StudioTopbar } from '@mdfriday/ui/studio-topbar';
+	import { Button } from '@mdfriday/ui/button';
+	import { StudioTopbar, type StudioTopbarAuth } from '@mdfriday/ui/studio-topbar';
+	import type { ProfileAppearance } from '@mdfriday/ui/profile-menu';
 	import { DEFAULT_NAMESERVERS, type DomainItem } from '@mdfriday/ui/domains-shared';
 	import AppsListPage from './pages/AppsListPage.svelte';
 	import DomainsListPage from './pages/DomainsListPage.svelte';
 	import DomainSetupPage from './pages/DomainSetupPage.svelte';
 	import DomainDetailsPage from './pages/DomainDetailsPage.svelte';
 	import AgentRunPage from './pages/AgentRunPage.svelte';
+	import ManageHubPage from './pages/manage/ManageHubPage.svelte';
+	import ManageNameAddressPage from './pages/manage/ManageNameAddressPage.svelte';
+	import ManageGeneralPage from './pages/manage/ManageGeneralPage.svelte';
+	import ManageNotificationsPage from './pages/manage/ManageNotificationsPage.svelte';
+	import ManageBrandingPage from './pages/manage/ManageBrandingPage.svelte';
+	import AnalyticsPage from './pages/AnalyticsPage.svelte';
+	import ActivityPage from './pages/ActivityPage.svelte';
+	import RenameProjectDialog from './pages/manage/RenameProjectDialog.svelte';
 	import {
 		APPS_FIXTURES,
 		APPS_FIXTURE_LABELS,
@@ -14,9 +25,13 @@
 		DOMAINS_FIXTURE_LABELS,
 		AGENT_RUN_FIXTURES,
 		AGENT_RUN_FIXTURE_LABELS,
+		MANAGE_PROJECT,
+		ANALYTICS_FIXTURE,
+		ACTIVITY_FIXTURE,
 		type AppsFixtureKey,
 		type DomainsFixtureKey,
-		type AgentRunFixtureKey
+		type AgentRunFixtureKey,
+		type ManagePageKey
 	} from './fixtures/index.js';
 
 	const webThemes = ['default', 'slate', 'zinc', 'stone', 'neutral', 'glass'] as const;
@@ -31,6 +46,8 @@
 		| { name: 'details'; domainId: string };
 
 	let theme = $state<WebTheme>('slate');
+	let appearance = $state<ProfileAppearance>('system');
+	let authStatus = $state<StudioTopbarAuth>('authenticated');
 	let nav = $state<NavKey>('apps');
 	let appsView = $state<AppsView>({ name: 'list' });
 	let domainsView = $state<DomainsView>({ name: 'list' });
@@ -47,10 +64,16 @@
 	let showCallout = $state(AGENT_RUN_FIXTURES.publishOff.showCallout);
 	let chatCollapsed = $state(AGENT_RUN_FIXTURES.publishOff.chatCollapsed);
 
-	const themeOptions = webThemes.map((id) => ({
-		id,
-		label: id[0].toUpperCase() + id.slice(1)
-	}));
+	let manageOpen = $state(false);
+	let activityOpen = $state(false);
+	let analyticsOpen = $state(false);
+	let managePage = $state<ManagePageKey>('hub');
+	let manageProject = $state(structuredClone(MANAGE_PROJECT));
+	let renameOpen = $state(false);
+
+	const userName = 'sun wayde';
+	const userEmail = 'wayde.sun@gmail.com';
+	const userInitials = 'WS';
 
 	const activeApp = $derived(
 		appsView.name === 'agent-run' ? apps.find((a) => a.id === appsView.appId) : undefined
@@ -131,6 +154,63 @@
 		prompt = fx.prompt;
 		showCallout = fx.showCallout;
 		chatCollapsed = fx.chatCollapsed;
+		manageOpen = false;
+		activityOpen = false;
+		analyticsOpen = false;
+		managePage = 'hub';
+		const app = apps.find((a) => a.id === appId);
+		if (app) {
+			manageProject = {
+				...structuredClone(MANAGE_PROJECT),
+				name: app.name,
+				primaryDomain: app.url
+			};
+		}
+	}
+
+	function closeSidePanels() {
+		manageOpen = false;
+		activityOpen = false;
+		analyticsOpen = false;
+		managePage = 'hub';
+	}
+
+	function openManage(page: ManagePageKey = 'hub') {
+		closeSidePanels();
+		manageOpen = true;
+		managePage = page;
+	}
+
+	function closeManage() {
+		manageOpen = false;
+		managePage = 'hub';
+	}
+
+	function openActivity() {
+		closeSidePanels();
+		activityOpen = true;
+	}
+
+	function closeActivity() {
+		activityOpen = false;
+	}
+
+	function openAnalytics() {
+		closeSidePanels();
+		analyticsOpen = true;
+	}
+
+	function closeAnalytics() {
+		analyticsOpen = false;
+	}
+
+	function renameProject(next: string) {
+		manageProject = { ...manageProject, name: next };
+		if (activeApp) {
+			apps = apps.map((a) =>
+				a.id === activeApp.id ? { ...a, name: next } : a
+			);
+		}
 	}
 
 	function addDomainFromSetup(name: string) {
@@ -206,6 +286,30 @@
 					{/each}
 				</select>
 			</label>
+			<label>
+				Auth
+				<select
+					value={authStatus}
+					onchange={(e) => (authStatus = e.currentTarget.value as StudioTopbarAuth)}
+				>
+					<option value="authenticated">Authenticated</option>
+					<option value="guest">Guest</option>
+				</select>
+			</label>
+			<label>
+				Palette
+				<select
+					value={theme}
+					onchange={(e) => {
+						const next = e.currentTarget.value as WebTheme;
+						if ((webThemes as readonly string[]).includes(next)) theme = next;
+					}}
+				>
+					{#each webThemes as id}
+						<option value={id}>{id[0].toUpperCase() + id.slice(1)}</option>
+					{/each}
+				</select>
+			</label>
 		</div>
 	{/if}
 
@@ -220,8 +324,10 @@
 			publishEnabled={agentUi.publishEnabled}
 			publishHint={agentUi.publishHint}
 			creditsLabel={agentUi.creditsLabel}
-			themes={themeOptions}
-			theme={theme}
+			{userName}
+			{userEmail}
+			{userInitials}
+			bind:appearance
 			bind:prompt
 			bind:showCallout
 			bind:chatCollapsed
@@ -232,22 +338,111 @@
 			onVisit={() => window.open(`https://${activeApp.url}/`, '_blank', 'noreferrer')}
 			onPublish={() => {}}
 			onPromptSubmit={() => {}}
-			onThemeChange={(id) => {
-				if ((webThemes as readonly string[]).includes(id)) theme = id as WebTheme;
-			}}
+			manageOpen={manageOpen}
+			activityOpen={activityOpen}
+			analyticsOpen={analyticsOpen}
+			onManage={() => openManage('hub')}
+			onActivity={openActivity}
+			onAnalytics={openAnalytics}
+			onLogout={() => (authStatus = 'guest')}
+			onAppearanceChange={(v) => (appearance = v)}
+		>
+			{#snippet managePanel()}
+				{#if managePage === 'hub'}
+					<ManageHubPage
+						project={manageProject}
+						favorited={activeApp.favorited}
+						onClose={closeManage}
+						onOpen={openManage}
+						onFavorite={() => toggleFavorite(activeApp.id)}
+					/>
+				{:else if managePage === 'name-address'}
+					<ManageNameAddressPage
+						project={manageProject}
+						onClose={closeManage}
+						onBackToHub={() => openManage('hub')}
+						onRenameSave={renameProject}
+						onAddDomain={() => {}}
+					/>
+				{:else if managePage === 'general'}
+					<ManageGeneralPage
+						project={manageProject}
+						onClose={closeManage}
+						onBackToHub={() => openManage('hub')}
+						onRename={() => (renameOpen = true)}
+						onVisibilitySave={(next) => {
+							manageProject = { ...manageProject, ...next };
+						}}
+					/>
+				{:else if managePage === 'notifications'}
+					<ManageNotificationsPage
+						onClose={closeManage}
+						onBackToHub={() => openManage('hub')}
+					/>
+				{:else if managePage === 'branding'}
+					<ManageBrandingPage
+						onClose={closeManage}
+						onBackToHub={() => openManage('hub')}
+					/>
+				{/if}
+			{/snippet}
+			{#snippet activityPanel()}
+				<ActivityPage
+					host={activeApp.url}
+					data={ACTIVITY_FIXTURE}
+					onClose={closeActivity}
+				/>
+			{/snippet}
+			{#snippet analyticsPanel()}
+				<AnalyticsPage
+					host={activeApp.url}
+					data={ANALYTICS_FIXTURE}
+					onClose={closeAnalytics}
+				/>
+			{/snippet}
+		</AgentRunPage>
+
+		<!-- Simple field: dialog. Complex multi-field: SettingsCard view/edit on the page. -->
+		<RenameProjectDialog
+			bind:open={renameOpen}
+			name={manageProject.name}
+			onSave={renameProject}
 		/>
 	{:else}
 		<StudioTopbar
 			activeNav={nav}
-			theme={theme}
-			themes={themeOptions}
-			userEmail="wayde.sun@gmail.com"
-			userInitials="WS"
+			{authStatus}
+			{userName}
+			{userEmail}
+			{userInitials}
+			bind:appearance
 			onNavigate={(key) => (key === 'domains' ? goDomains() : goApps())}
-			onThemeChange={(id) => {
-				if ((webThemes as readonly string[]).includes(id)) theme = id as WebTheme;
-			}}
-		/>
+			onLogin={() => (authStatus = 'authenticated')}
+			onLogout={() => (authStatus = 'guest')}
+			onAppearanceChange={(v) => (appearance = v)}
+		>
+			{#snippet end()}
+				<Button
+					variant="outline"
+					size="sm"
+					class="rounded-full h-9 gap-1 px-3 font-medium tabular-nums"
+					aria-label="Search"
+					title="Search"
+				>
+					<span aria-hidden="true">⌘</span>K
+				</Button>
+				<Button
+					variant="ghost"
+					size="lg"
+					class="rounded-full gap-1.5 px-3.5 font-medium h-9"
+					aria-label="Activity"
+					title="Activity"
+				>
+					<ActivityIcon class="size-4" aria-hidden="true" />
+					<span>Activity</span>
+				</Button>
+			{/snippet}
+		</StudioTopbar>
 
 		<main class="main">
 			{#if nav === 'apps'}
