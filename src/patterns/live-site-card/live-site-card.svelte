@@ -14,6 +14,7 @@
 		artSrc?: string;
 		visibilityLabel?: string;
 		visibilityHint?: string;
+		showVisibility?: boolean;
 		class?: string;
 		onVisit?: () => void;
 		onCopyLink?: () => void;
@@ -28,6 +29,7 @@
 		artSrc = '/previews/studio-live-art.svg',
 		visibilityLabel = 'Public',
 		visibilityHint = 'Anyone with the address',
+		showVisibility = true,
 		class: className,
 		onVisit,
 		onCopyLink,
@@ -111,6 +113,7 @@
 		</Button>
 	</CardContent>
 
+	{#if showVisibility}
 	<div class="px-3.5 pb-3.5">
 		<div class="mdf-live-site__visibility">
 			<span class="mdf-live-site__visibility-icon" aria-hidden="true">
@@ -132,6 +135,7 @@
 			</Button>
 		</div>
 	</div>
+	{/if}
 </Card>
 
 <style>

@@ -281,7 +281,7 @@
 		display: flex;
 		flex-direction: column;
 		/* Same stage wash as StudioCanvas so panel swaps stay visually continuous */
-		background: #f4f6f8;
+		background: var(--mdf-studio-canvas-bg, var(--muted, var(--mdf-muted, #f4f6f8)));
 	}
 
 	@media (max-width: 960px) {

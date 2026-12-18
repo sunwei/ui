@@ -32,6 +32,8 @@
 		/** Mobile frame CSS width (drag-resized); 0 = use selected device width */
 		mobileFrameWidthPx?: number;
 		class?: string;
+		/** Edit / Drop / Version-Live controls. Compact toolbars keep only desktop/mobile. */
+		showToolbarExtras?: boolean;
 		onEditPage?: () => void;
 		onDropFiles?: () => void;
 	}
@@ -46,6 +48,7 @@
 		deviceId = $bindable('iphone-17'),
 		mobileFrameWidthPx = $bindable(0),
 		class: className,
+		showToolbarExtras = true,
 		onEditPage,
 		onDropFiles
 	}: Props = $props();
@@ -116,24 +119,26 @@
 		{#snippet toolbar()}
 			<h2 class="mdf-deploy-preview__title">{title}</h2>
 			<div class="mdf-deploy-preview__actions">
-				<Button
-					variant="outline"
-					size="sm"
-					class="rounded-full h-[30px] gap-1.5 px-3 font-medium bg-background"
-					onclick={onEditPage}
-				>
-					<PencilIcon class="size-3.5" aria-hidden="true" />
-					Edit page
-				</Button>
-				<Button
-					variant="outline"
-					size="sm"
-					class="rounded-full h-[30px] gap-1.5 px-3 font-medium bg-background"
-					onclick={onDropFiles}
-				>
-					<FileUpIcon class="size-3.5" aria-hidden="true" />
-					Drop new files
-				</Button>
+				{#if showToolbarExtras}
+					<Button
+						variant="outline"
+						size="sm"
+						class="rounded-full h-[30px] gap-1.5 px-3 font-medium bg-background"
+						onclick={onEditPage}
+					>
+						<PencilIcon class="size-3.5" aria-hidden="true" />
+						Edit page
+					</Button>
+					<Button
+						variant="outline"
+						size="sm"
+						class="rounded-full h-[30px] gap-1.5 px-3 font-medium bg-background"
+						onclick={onDropFiles}
+					>
+						<FileUpIcon class="size-3.5" aria-hidden="true" />
+						Drop new files
+					</Button>
+				{/if}
 
 				<SegmentedControl
 					options={previewOptions}
@@ -142,11 +147,13 @@
 					ariaLabel="Preview panel views"
 				/>
 
-				<SegmentedControl
-					options={sourceOptions}
-					bind:value={sourceMode}
-					ariaLabel="What the preview shows"
-				/>
+				{#if showToolbarExtras}
+					<SegmentedControl
+						options={sourceOptions}
+						bind:value={sourceMode}
+						ariaLabel="What the preview shows"
+					/>
+				{/if}
 			</div>
 		{/snippet}
 

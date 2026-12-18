@@ -68,8 +68,22 @@
 }
 
 /*
- * Obsidian applies unlayered / high-specificity button chrome.
- * Strip host background/border defaults; colored variants come from utilities (!important).
+ * Obsidian applies unlayered button chrome to every <button>:
+ *   display: inline-flex; height: var(--input-height); white-space: nowrap;
+ * Pattern buttons that omit height/wrapping inherit that box and overflow.
+ * Reset the host box inside .mdf-ui; primitive Button still wins via
+ * important utilities such as h-8 and whitespace-nowrap.
+ */
+.mdf-ui button {
+	height: auto;
+	min-height: 0;
+	white-space: normal;
+	justify-content: flex-start;
+}
+
+/*
+ * Strip host background/border defaults on the Button primitive;
+ * colored variants come from utilities (!important).
  */
 .mdf-ui button[data-slot='button'] {
 	appearance: none;

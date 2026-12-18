@@ -16,4 +16,7 @@
 	--mdf-hover-background: var(--mdf-surface-secondary);
 	--mdf-popover-background: var(--mdf-surface);
 	--mdf-popover-shadow: var(--mdf-shadow);
+
+	/* Studio right-pane stage wash; follow muted/secondary so host themes apply. */
+	--mdf-studio-canvas-bg: var(--mdf-muted);
 }

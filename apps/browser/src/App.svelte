@@ -2,7 +2,11 @@
 	import ActivityIcon from '@lucide/svelte/icons/activity';
 	import { MdfUI } from '@mdfriday/ui/root';
 	import { Button } from '@mdfriday/ui/button';
-	import { StudioTopbar, type StudioTopbarAuth } from '@mdfriday/ui/studio-topbar';
+	import {
+		StudioTopbar,
+		type StudioTopbarAuth,
+		type StudioTopbarNav
+	} from '@mdfriday/ui/studio-topbar';
 	import type { ProfileAppearance } from '@mdfriday/ui/profile-menu';
 	import { DEFAULT_NAMESERVERS, type DomainItem } from '@mdfriday/ui/domains-shared';
 	import AppsListPage from './pages/AppsListPage.svelte';
@@ -36,8 +40,13 @@
 
 	const webThemes = ['default', 'slate', 'zinc', 'stone', 'neutral', 'glass'] as const;
 	type WebTheme = (typeof webThemes)[number];
-	type NavKey = 'apps' | 'domains';
 	type AppsView = { name: 'list' } | { name: 'agent-run'; appId: string };
+	const BUSINESS_TITLES: Record<string, string> = {
+		audience: 'Audience',
+		campaigns: 'Campaigns',
+		store: 'Store',
+		access: 'Access'
+	};
 	type DomainsView =
 		| { name: 'list' }
 		| { name: 'setup' }
@@ -48,7 +57,7 @@
 	let theme = $state<WebTheme>('slate');
 	let appearance = $state<ProfileAppearance>('system');
 	let authStatus = $state<StudioTopbarAuth>('authenticated');
-	let nav = $state<NavKey>('apps');
+	let nav = $state<StudioTopbarNav>('apps');
 	let appsView = $state<AppsView>({ name: 'list' });
 	let domainsView = $state<DomainsView>({ name: 'list' });
 
@@ -71,9 +80,12 @@
 	let manageProject = $state(structuredClone(MANAGE_PROJECT));
 	let renameOpen = $state(false);
 
-	const userName = 'sun wayde';
-	const userEmail = 'wayde.sun@gmail.com';
-	const userInitials = 'WS';
+	const signedInName = 'sun wayde';
+	const signedInEmail = 'wayde.sun@gmail.com';
+	const signedInInitials = 'WS';
+	const userName = $derived(authStatus === 'guest' ? 'Guest' : signedInName);
+	const userEmail = $derived(authStatus === 'guest' ? '' : signedInEmail);
+	const userInitials = $derived(authStatus === 'guest' ? 'G' : signedInInitials);
 
 	const activeApp = $derived(
 		appsView.name === 'agent-run' ? apps.find((a) => a.id === appsView.appId) : undefined
@@ -416,7 +428,11 @@
 			{userEmail}
 			{userInitials}
 			bind:appearance
-			onNavigate={(key) => (key === 'domains' ? goDomains() : goApps())}
+			onNavigate={(key) => {
+				if (key === 'domains') goDomains();
+				else if (key === 'apps') goApps();
+				else nav = key;
+			}}
 			onLogin={() => (authStatus = 'authenticated')}
 			onLogout={() => (authStatus = 'guest')}
 			onAppearanceChange={(v) => (appearance = v)}
@@ -453,6 +469,13 @@
 					onOpen={openAgentRun}
 					onNewVersion={openAgentRun}
 				/>
+			{:else if nav in BUSINESS_TITLES}
+				<section aria-label={BUSINESS_TITLES[nav]}>
+					<h1 style="margin:0 0 0.45rem;font-size:1.75rem;font-weight:600;letter-spacing:-0.03em">
+						{BUSINESS_TITLES[nav]}
+					</h1>
+					<p style="margin:0;color:var(--muted-foreground,#64748b)">Coming soon — UI wiring only for now.</p>
+				</section>
 			{:else if domainsView.name === 'list'}
 				<DomainsListPage
 					{domains}

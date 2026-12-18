@@ -62,6 +62,14 @@
       "types": "./dist/primitives/skeleton/index.d.ts",
       "svelte": "./dist/primitives/skeleton/index.js"
     },
+    "./empty": {
+      "types": "./dist/primitives/empty/index.d.ts",
+      "svelte": "./dist/primitives/empty/index.js"
+    },
+    "./project-empty": {
+      "types": "./dist/patterns/project-empty/index.d.ts",
+      "svelte": "./dist/patterns/project-empty/index.js"
+    },
     "./setup-steps": {
       "types": "./dist/patterns/setup-steps/index.d.ts",
       "svelte": "./dist/patterns/setup-steps/index.js"
@@ -126,6 +134,22 @@
       "types": "./dist/patterns/split-action-button/index.d.ts",
       "svelte": "./dist/patterns/split-action-button/index.js"
     },
+    "./project-switcher": {
+      "types": "./dist/patterns/project-switcher/index.d.ts",
+      "svelte": "./dist/patterns/project-switcher/index.js"
+    },
+    "./build-progress": {
+      "types": "./dist/patterns/build-progress/index.d.ts",
+      "svelte": "./dist/patterns/build-progress/index.js"
+    },
+    "./publish-action-button": {
+      "types": "./dist/patterns/publish-action-button/index.d.ts",
+      "svelte": "./dist/patterns/publish-action-button/index.js"
+    },
+    "./agent-chrome-tabs": {
+      "types": "./dist/patterns/agent-chrome-tabs/index.d.ts",
+      "svelte": "./dist/patterns/agent-chrome-tabs/index.js"
+    },
     "./workspace-split": {
       "types": "./dist/patterns/workspace-split/index.d.ts",
       "svelte": "./dist/patterns/workspace-split/index.js"
@@ -134,9 +158,115 @@
       "types": "./dist/patterns/domains-shared/index.d.ts",
       "svelte": "./dist/patterns/domains-shared/index.js"
     },
+    "./add-domain-flow": {
+      "types": "./dist/patterns/add-domain-flow/index.d.ts",
+      "svelte": "./dist/patterns/add-domain-flow/index.js"
+    },
+    "./checklist-group": {
+      "types": "./dist/patterns/checklist-group/index.d.ts",
+      "svelte": "./dist/patterns/checklist-group/index.js"
+    },
+    "./audience-shared": {
+      "types": "./dist/patterns/audience-shared/index.d.ts",
+      "svelte": "./dist/patterns/audience-shared/index.js"
+    },
+    "./audience-people-table": {
+      "types": "./dist/patterns/audience-people-table/index.d.ts",
+      "svelte": "./dist/patterns/audience-people-table/index.js"
+    },
+    "./audience-home": {
+      "types": "./dist/patterns/audience-home/index.d.ts",
+      "svelte": "./dist/patterns/audience-home/index.js"
+    },
+    "./audience-person": {
+      "types": "./dist/patterns/audience-person/index.d.ts",
+      "svelte": "./dist/patterns/audience-person/index.js"
+    },
+    "./campaigns-shared": {
+      "types": "./dist/patterns/campaigns-shared/index.d.ts",
+      "svelte": "./dist/patterns/campaigns-shared/index.js"
+    },
+    "./campaigns-home": {
+      "types": "./dist/patterns/campaigns-home/index.d.ts",
+      "svelte": "./dist/patterns/campaigns-home/index.js"
+    },
+    "./campaign-composer": {
+      "types": "./dist/patterns/campaign-composer/index.d.ts",
+      "svelte": "./dist/patterns/campaign-composer/index.js"
+    },
+    "./campaign-send-progress": {
+      "types": "./dist/patterns/campaign-send-progress/index.d.ts",
+      "svelte": "./dist/patterns/campaign-send-progress/index.js"
+    },
+    "./campaign-progress-sheet": {
+      "types": "./dist/patterns/campaign-progress-sheet/index.d.ts",
+      "svelte": "./dist/patterns/campaign-progress-sheet/index.js"
+    },
+    "./list-search-dialog": {
+      "types": "./dist/patterns/list-search-dialog/index.d.ts",
+      "svelte": "./dist/patterns/list-search-dialog/index.js"
+    },
+    "./email-preview-panel": {
+      "types": "./dist/patterns/email-preview-panel/index.d.ts",
+      "svelte": "./dist/patterns/email-preview-panel/index.js"
+    },
+    "./add-sending-address-dialog": {
+      "types": "./dist/patterns/add-sending-address-dialog/index.d.ts",
+      "svelte": "./dist/patterns/add-sending-address-dialog/index.js"
+    },
+    "./store-shared": {
+      "types": "./dist/patterns/store-shared/index.d.ts",
+      "svelte": "./dist/patterns/store-shared/index.js"
+    },
+    "./store-home": {
+      "types": "./dist/patterns/store-home/index.d.ts",
+      "svelte": "./dist/patterns/store-home/index.js"
+    },
+    "./store-product-card": {
+      "types": "./dist/patterns/store-product-card/index.d.ts",
+      "svelte": "./dist/patterns/store-product-card/index.js"
+    },
+    "./create-product-flow": {
+      "types": "./dist/patterns/create-product-flow/index.d.ts",
+      "svelte": "./dist/patterns/create-product-flow/index.js"
+    },
+    "./store-product-sheet": {
+      "types": "./dist/patterns/store-product-sheet/index.d.ts",
+      "svelte": "./dist/patterns/store-product-sheet/index.js"
+    },
+    "./access-shared": {
+      "types": "./dist/patterns/access-shared/index.d.ts",
+      "svelte": "./dist/patterns/access-shared/index.js"
+    },
+    "./access-home": {
+      "types": "./dist/patterns/access-home/index.d.ts",
+      "svelte": "./dist/patterns/access-home/index.js"
+    },
+    "./grant-access-flow": {
+      "types": "./dist/patterns/grant-access-flow/index.d.ts",
+      "svelte": "./dist/patterns/grant-access-flow/index.js"
+    },
+    "./access-key-editor": {
+      "types": "./dist/patterns/access-key-editor/index.d.ts",
+      "svelte": "./dist/patterns/access-key-editor/index.js"
+    },
+    "./access-key-editor-sheet": {
+      "types": "./dist/patterns/access-key-editor-sheet/index.d.ts",
+      "svelte": "./dist/patterns/access-key-editor-sheet/index.js"
+    },
+    "./product-resource-checklist": {
+      "types": "./dist/patterns/product-resource-checklist/index.d.ts",
+      "svelte": "./dist/patterns/product-resource-checklist/index.js"
+    },
+
+
     "./manage-panel": {
       "types": "./dist/patterns/manage-panel/index.d.ts",
       "svelte": "./dist/patterns/manage-panel/index.js"
+    },
+    "./manage-hub": {
+      "types": "./dist/patterns/manage-hub/index.d.ts",
+      "svelte": "./dist/patterns/manage-hub/index.js"
     },
     "./favorite-thumb": {
       "types": "./dist/patterns/favorite-thumb/index.d.ts",
@@ -165,6 +295,26 @@
     "./settings-image-field": {
       "types": "./dist/patterns/settings-image-field/index.d.ts",
       "svelte": "./dist/patterns/settings-image-field/index.js"
+    },
+    "./settings-image-picker": {
+      "types": "./dist/patterns/settings-image-picker/index.d.ts",
+      "svelte": "./dist/patterns/settings-image-picker/index.js"
+    },
+    "./image-search-dialog": {
+      "types": "./dist/patterns/image-search-dialog/index.d.ts",
+      "svelte": "./dist/patterns/image-search-dialog/index.js"
+    },
+    "./manage-branding": {
+      "types": "./dist/patterns/manage-branding/index.d.ts",
+      "svelte": "./dist/patterns/manage-branding/index.js"
+    },
+    "./manage-theme": {
+      "types": "./dist/patterns/manage-theme/index.d.ts",
+      "svelte": "./dist/patterns/manage-theme/index.js"
+    },
+    "./manage-forms": {
+      "types": "./dist/patterns/manage-forms/index.d.ts",
+      "svelte": "./dist/patterns/manage-forms/index.js"
     },
     "./sortable-nav-links": {
       "types": "./dist/patterns/sortable-nav-links/index.d.ts",
@@ -245,7 +395,7 @@
     "publint": "^0.3.12",
     "svelte": "^5.55.2",
     "svelte-check": "^4.3.3",
-    "tailwind-variants": "^4.1.0",
+    "tailwind-variants": "^3.3.1",
     "tailwindcss": "^4.3.5",
     "tw-animate-css": "^1.4.0",
     "typescript": "^5.9.3",

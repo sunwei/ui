@@ -66,13 +66,14 @@
 
 <article class={cn('mdf-app-card group/app-card relative', className)} data-slot="app-card">
 	<Card class="gap-0 overflow-hidden py-0">
-		<a class="mdf-app-card__preview" {href} tabindex="-1" aria-hidden="true" onclick={open}>
+		<!-- Decorative hit target: a nested/hidden <a> can still take focus on click. -->
+		<div class="mdf-app-card__preview" aria-hidden="true" onclick={open}>
 			{#if previewSrc}
-				<img src={previewSrc} alt={previewAlt} width="400" height="250" loading="lazy" />
+				<img src={previewSrc} alt="" width="400" height="250" loading="lazy" />
 			{:else}
-				<div class="mdf-app-card__preview-fallback" aria-hidden="true"></div>
+				<div class="mdf-app-card__preview-fallback"></div>
 			{/if}
-		</a>
+		</div>
 
 		<!--
 			Reference body: px-5 stack — title+star (star sits beside title, not card-end),
@@ -192,6 +193,7 @@
 		border-bottom: 1px solid color-mix(in oklch, var(--border, #e2e8f0) 90%, transparent);
 		background: var(--muted, #f1f5f9);
 		text-decoration: none;
+		cursor: pointer;
 	}
 
 	.mdf-app-card__preview img,

@@ -26,6 +26,8 @@ export function mdfUiSrcAliases() {
 		'@mdfriday/ui/dropdown-menu': path.join(uiRoot, 'src/primitives/dropdown-menu/index.ts'),
 		'@mdfriday/ui/app-card': path.join(uiRoot, 'src/patterns/app-card/index.ts'),
 		'@mdfriday/ui/skeleton': path.join(uiRoot, 'src/primitives/skeleton/index.ts'),
+		'@mdfriday/ui/empty': path.join(uiRoot, 'src/primitives/empty/index.ts'),
+		'@mdfriday/ui/project-empty': path.join(uiRoot, 'src/patterns/project-empty/index.ts'),
 		'@mdfriday/ui/setup-steps': path.join(uiRoot, 'src/patterns/setup-steps/index.ts'),
 		'@mdfriday/ui/nameserver-list': path.join(uiRoot, 'src/patterns/nameserver-list/index.ts'),
 		'@mdfriday/ui/domain-table': path.join(uiRoot, 'src/patterns/domain-table/index.ts'),
@@ -42,9 +44,72 @@ export function mdfUiSrcAliases() {
 		'@mdfriday/ui/studio-topbar': path.join(uiRoot, 'src/patterns/studio-topbar/index.ts'),
 		'@mdfriday/ui/profile-menu': path.join(uiRoot, 'src/patterns/profile-menu/index.ts'),
 		'@mdfriday/ui/split-action-button': path.join(uiRoot, 'src/patterns/split-action-button/index.ts'),
+		'@mdfriday/ui/project-switcher': path.join(uiRoot, 'src/patterns/project-switcher/index.ts'),
+		'@mdfriday/ui/build-progress': path.join(uiRoot, 'src/patterns/build-progress/index.ts'),
+		'@mdfriday/ui/publish-action-button': path.join(uiRoot, 'src/patterns/publish-action-button/index.ts'),
+		'@mdfriday/ui/agent-chrome-tabs': path.join(uiRoot, 'src/patterns/agent-chrome-tabs/index.ts'),
 		'@mdfriday/ui/workspace-split': path.join(uiRoot, 'src/patterns/workspace-split/index.ts'),
 		'@mdfriday/ui/domains-shared': path.join(uiRoot, 'src/patterns/domains-shared/index.ts'),
+		'@mdfriday/ui/add-domain-flow': path.join(uiRoot, 'src/patterns/add-domain-flow/index.ts'),
+		'@mdfriday/ui/checklist-group': path.join(uiRoot, 'src/patterns/checklist-group/index.ts'),
+		'@mdfriday/ui/audience-shared': path.join(uiRoot, 'src/patterns/audience-shared/index.ts'),
+		'@mdfriday/ui/audience-people-table': path.join(uiRoot, 'src/patterns/audience-people-table/index.ts'),
+		'@mdfriday/ui/audience-home': path.join(uiRoot, 'src/patterns/audience-home/index.ts'),
+		'@mdfriday/ui/audience-person': path.join(uiRoot, 'src/patterns/audience-person/index.ts'),
+		'@mdfriday/ui/campaigns-shared': path.join(uiRoot, 'src/patterns/campaigns-shared/index.ts'),
+		'@mdfriday/ui/campaigns-home': path.join(uiRoot, 'src/patterns/campaigns-home/index.ts'),
+		'@mdfriday/ui/campaign-composer': path.join(uiRoot, 'src/patterns/campaign-composer/index.ts'),
+		'@mdfriday/ui/campaign-send-progress': path.join(
+			uiRoot,
+			'src/patterns/campaign-send-progress/index.ts'
+		),
+		'@mdfriday/ui/campaign-progress-sheet': path.join(
+			uiRoot,
+			'src/patterns/campaign-progress-sheet/index.ts'
+		),
+		'@mdfriday/ui/list-search-dialog': path.join(uiRoot, 'src/patterns/list-search-dialog/index.ts'),
+		'@mdfriday/ui/sheet': path.join(uiRoot, 'src/primitives/sheet/index.ts'),
+		'@mdfriday/ui/email-preview-panel': path.join(uiRoot, 'src/patterns/email-preview-panel/index.ts'),
+		'@mdfriday/ui/add-sending-address-dialog': path.join(
+			uiRoot,
+			'src/patterns/add-sending-address-dialog/index.ts'
+		),
+		'@mdfriday/ui/store-shared': path.join(uiRoot, 'src/patterns/store-shared/index.ts'),
+		'@mdfriday/ui/store-home': path.join(uiRoot, 'src/patterns/store-home/index.ts'),
+		'@mdfriday/ui/store-product-card': path.join(
+			uiRoot,
+			'src/patterns/store-product-card/index.ts'
+		),
+		'@mdfriday/ui/create-product-flow': path.join(
+			uiRoot,
+			'src/patterns/create-product-flow/index.ts'
+		),
+		'@mdfriday/ui/store-product-sheet': path.join(
+			uiRoot,
+			'src/patterns/store-product-sheet/index.ts'
+		),
+		'@mdfriday/ui/access-shared': path.join(uiRoot, 'src/patterns/access-shared/index.ts'),
+		'@mdfriday/ui/access-home': path.join(uiRoot, 'src/patterns/access-home/index.ts'),
+		'@mdfriday/ui/grant-access-flow': path.join(
+			uiRoot,
+			'src/patterns/grant-access-flow/index.ts'
+		),
+		'@mdfriday/ui/access-key-editor': path.join(
+			uiRoot,
+			'src/patterns/access-key-editor/index.ts'
+		),
+		'@mdfriday/ui/access-key-editor-sheet': path.join(
+			uiRoot,
+			'src/patterns/access-key-editor-sheet/index.ts'
+		),
+		'@mdfriday/ui/product-resource-checklist': path.join(
+			uiRoot,
+			'src/patterns/product-resource-checklist/index.ts'
+		),
+		'@mdfriday/ui/badge': path.join(uiRoot, 'src/primitives/badge/index.ts'),
+		'@mdfriday/ui/avatar': path.join(uiRoot, 'src/primitives/avatar/index.ts'),
 		'@mdfriday/ui/manage-panel': path.join(uiRoot, 'src/patterns/manage-panel/index.ts'),
+		'@mdfriday/ui/manage-hub': path.join(uiRoot, 'src/patterns/manage-hub/index.ts'),
 		'@mdfriday/ui/favorite-thumb': path.join(uiRoot, 'src/patterns/favorite-thumb/index.ts'),
 		'@mdfriday/ui/project-summary': path.join(uiRoot, 'src/patterns/project-summary/index.ts'),
 		'@mdfriday/ui/settings-nav-card': path.join(uiRoot, 'src/patterns/settings-nav-card/index.ts'),
@@ -52,6 +117,11 @@ export function mdfUiSrcAliases() {
 		'@mdfriday/ui/settings-item': path.join(uiRoot, 'src/patterns/settings-item/index.ts'),
 		'@mdfriday/ui/settings-card': path.join(uiRoot, 'src/patterns/settings-card/index.ts'),
 		'@mdfriday/ui/settings-image-field': path.join(uiRoot, 'src/patterns/settings-image-field/index.ts'),
+		'@mdfriday/ui/settings-image-picker': path.join(uiRoot, 'src/patterns/settings-image-picker/index.ts'),
+		'@mdfriday/ui/image-search-dialog': path.join(uiRoot, 'src/patterns/image-search-dialog/index.ts'),
+		'@mdfriday/ui/manage-branding': path.join(uiRoot, 'src/patterns/manage-branding/index.ts'),
+		'@mdfriday/ui/manage-theme': path.join(uiRoot, 'src/patterns/manage-theme/index.ts'),
+		'@mdfriday/ui/manage-forms': path.join(uiRoot, 'src/patterns/manage-forms/index.ts'),
 		'@mdfriday/ui/sortable-nav-links': path.join(uiRoot, 'src/patterns/sortable-nav-links/index.ts'),
 		'@mdfriday/ui/metric-tile': path.join(uiRoot, 'src/patterns/metric-tile/index.ts'),
 		'@mdfriday/ui/insight-card': path.join(uiRoot, 'src/patterns/insight-card/index.ts'),

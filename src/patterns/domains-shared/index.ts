@@ -1,7 +1,23 @@
 export {
 	DEFAULT_NAMESERVERS,
 	SETUP_STEPS,
+	DOMAIN_DNS_PROVIDERS,
+	automaticPhasesFor,
+	credentialFieldsFor,
+	credentialsComplete,
+	emptyCredentialDraft,
+	manualStepsFor,
+	providerHint,
+	providerLabel,
+	type DomainAutoPhase,
+	type DomainAutoPhaseId,
+	type DomainCredentialDraft,
+	type DomainCredentialField,
+	type DomainDnsProvider,
+	type DomainDnsRecord,
 	type DomainItem,
+	type DomainPurpose,
+	type DomainSetupMethod,
 	type DomainSetupPhase,
 	type DomainType
 } from './types.js';
