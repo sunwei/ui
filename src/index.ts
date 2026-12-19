@@ -173,6 +173,21 @@ export type {
 	ManageFormScope
 } from './patterns/manage-forms/index.js';
 
+export { ManageResources } from './patterns/manage-resources/index.js';
+export type {
+	ManageResourceDraft,
+	ManageResourceItem
+} from './patterns/manage-resources/index.js';
+
+export { ManageAccess } from './patterns/manage-access/index.js';
+export type { ManageAccessKeyItem } from './patterns/manage-access/index.js';
+
+export { ManageStore } from './patterns/manage-store/index.js';
+export type { ManageStoreProductItem } from './patterns/manage-store/index.js';
+
+
+
+
 export { FavoriteThumb } from './patterns/favorite-thumb/index.js';
 export { ProjectSummary } from './patterns/project-summary/index.js';
 export { SettingsNavCard } from './patterns/settings-nav-card/index.js';
@@ -246,6 +261,7 @@ export type {
 	AudienceOrderRow,
 	AudienceOverview,
 	AudiencePersonDetail,
+	AudiencePersonDraft,
 	AudiencePersonRow,
 	AudiencePersonTag,
 	AudienceResourceKind,
@@ -254,6 +270,7 @@ export type {
 export { AudiencePeopleTable } from './patterns/audience-people-table/index.js';
 export { AudienceHome } from './patterns/audience-home/index.js';
 export { AudiencePerson } from './patterns/audience-person/index.js';
+export { AudienceCreateSheet } from './patterns/audience-create-sheet/index.js';
 
 export {
 	campaignSendPhases,

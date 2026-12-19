@@ -22,6 +22,12 @@ export type AudiencePersonRow = {
 	sourceLabel?: string;
 };
 
+/** Create a Business Audience contact (email required). */
+export type AudiencePersonDraft = {
+	email: string;
+	name?: string;
+};
+
 export type AudienceOrderRow = {
 	id: string;
 	title: string;

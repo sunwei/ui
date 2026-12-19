@@ -40,6 +40,10 @@
 		onSubmit?: (draft: AccessKeyEditorDraft) => void | Promise<void>;
 		onCopySecret?: (secret: string) => void | Promise<void>;
 		onDone?: () => void;
+		/** Open Business Audience create (owned by audience UI). */
+		onCreatePerson?: () => void;
+		/** After a new audience is created, parent assigns them here. */
+		assignPerson?: AccessPersonSuggestion | null;
 	}
 
 	let {
@@ -56,13 +60,16 @@
 		onBack,
 		onSubmit,
 		onCopySecret,
-		onDone
+		onDone,
+		onCreatePerson,
+		assignPerson = null
 	}: Props = $props();
 
 	let draft = $state<AccessKeyEditorDraft>(emptyAccessKeyEditorDraft());
 	let copied = $state(false);
 	let personPickerOpen = $state(false);
 	let seedKey = $state('');
+	let assignedEmail = $state('');
 
 	$effect(() => {
 		if (result) return;
@@ -71,6 +78,7 @@
 		seedKey = nextSeed;
 		copied = false;
 		personPickerOpen = false;
+		assignedEmail = '';
 
 		if (mode === 'create') {
 			draft = emptyAccessKeyEditorDraft(initial ?? undefined);
@@ -103,6 +111,17 @@
 						: []
 			});
 		}
+	});
+
+	$effect(() => {
+		const email = assignPerson?.email?.trim().toLowerCase() ?? '';
+		if (!email || email === assignedEmail) return;
+		assignedEmail = email;
+		draft = {
+			...draft,
+			personEmail: email,
+			personName: assignPerson?.name ?? ''
+		};
 	});
 
 	const isCreate = $derived(mode === 'create');
@@ -309,6 +328,16 @@
 						>
 							{draft.personEmail ? 'Change' : 'Choose person'}
 						</Button>
+						{#if onCreatePerson}
+							<Button
+								type="button"
+								variant="outline"
+								class="rounded-full shrink-0"
+								onclick={() => onCreatePerson?.()}
+							>
+								New person
+							</Button>
+						{/if}
 					</div>
 				{/if}
 			</div>

@@ -182,6 +182,11 @@
       "types": "./dist/patterns/audience-person/index.d.ts",
       "svelte": "./dist/patterns/audience-person/index.js"
     },
+    "./audience-create-sheet": {
+      "types": "./dist/patterns/audience-create-sheet/index.d.ts",
+      "svelte": "./dist/patterns/audience-create-sheet/index.js"
+    },
+
     "./campaigns-shared": {
       "types": "./dist/patterns/campaigns-shared/index.d.ts",
       "svelte": "./dist/patterns/campaigns-shared/index.js"
@@ -316,6 +321,21 @@
       "types": "./dist/patterns/manage-forms/index.d.ts",
       "svelte": "./dist/patterns/manage-forms/index.js"
     },
+    "./manage-resources": {
+      "types": "./dist/patterns/manage-resources/index.d.ts",
+      "svelte": "./dist/patterns/manage-resources/index.js"
+    },
+    "./manage-access": {
+      "types": "./dist/patterns/manage-access/index.d.ts",
+      "svelte": "./dist/patterns/manage-access/index.js"
+    },
+    "./manage-store": {
+      "types": "./dist/patterns/manage-store/index.d.ts",
+      "svelte": "./dist/patterns/manage-store/index.js"
+    },
+
+
+
     "./sortable-nav-links": {
       "types": "./dist/patterns/sortable-nav-links/index.d.ts",
       "svelte": "./dist/patterns/sortable-nav-links/index.js"

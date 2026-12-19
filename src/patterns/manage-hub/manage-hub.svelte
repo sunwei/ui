@@ -3,7 +3,8 @@
 	import PaletteIcon from '@lucide/svelte/icons/palette';
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import ClipboardListIcon from '@lucide/svelte/icons/clipboard-list';
-	import UsersIcon from '@lucide/svelte/icons/users';
+	import LayersIcon from '@lucide/svelte/icons/layers';
+	import KeyRoundIcon from '@lucide/svelte/icons/key-round';
 	import StoreIcon from '@lucide/svelte/icons/store';
 	import { ManagePanel } from '../manage-panel/index.js';
 	import { ProjectSummary } from '../project-summary/index.js';
@@ -12,7 +13,13 @@
 
 	type IconComponent = Component<{ class?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>;
 
-	export type ManageHubCardId = 'branding' | 'theme' | 'forms' | 'membership' | 'store';
+	export type ManageHubCardId =
+		| 'branding'
+		| 'theme'
+		| 'forms'
+		| 'resources'
+		| 'access'
+		| 'store';
 
 	export type ManageHubCard = {
 		id: ManageHubCardId;
@@ -53,9 +60,15 @@
 			status: 'Off'
 		},
 		{
-			id: 'membership',
-			title: 'Membership',
-			description: 'Protect pages and issue visitor access',
+			id: 'resources',
+			title: 'Resources',
+			description: 'Named access groups for protected pages and products',
+			status: 'Off'
+		},
+		{
+			id: 'access',
+			title: 'Access',
+			description: 'Create keys, choose resources, and assign optional Audience contacts',
 			status: 'Off'
 		},
 		{
@@ -70,7 +83,8 @@
 		branding: ImageIcon,
 		theme: PaletteIcon,
 		forms: ClipboardListIcon,
-		membership: UsersIcon,
+		resources: LayersIcon,
+		access: KeyRoundIcon,
 		store: StoreIcon
 	};
 
@@ -101,7 +115,7 @@
 
 		<SettingsSection
 			title="Your app"
-			description="Branding, theme, forms, membership, and store settings for this site."
+			description="Branding, theme, forms, resources, access, and store settings for this site."
 		>
 			<div class="mdf-manage-hub__grid">
 				{#each items as card (card.id)}

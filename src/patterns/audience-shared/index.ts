@@ -9,6 +9,7 @@ export {
 	type AudienceOrderRow,
 	type AudienceOverview,
 	type AudiencePersonDetail,
+	type AudiencePersonDraft,
 	type AudiencePersonRow,
 	type AudiencePersonTag,
 	type AudienceResourceKind,

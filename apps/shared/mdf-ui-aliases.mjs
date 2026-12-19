@@ -55,6 +55,10 @@ export function mdfUiSrcAliases() {
 		'@mdfriday/ui/audience-shared': path.join(uiRoot, 'src/patterns/audience-shared/index.ts'),
 		'@mdfriday/ui/audience-people-table': path.join(uiRoot, 'src/patterns/audience-people-table/index.ts'),
 		'@mdfriday/ui/audience-home': path.join(uiRoot, 'src/patterns/audience-home/index.ts'),
+		'@mdfriday/ui/audience-create-sheet': path.join(
+			uiRoot,
+			'src/patterns/audience-create-sheet/index.ts'
+		),
 		'@mdfriday/ui/audience-person': path.join(uiRoot, 'src/patterns/audience-person/index.ts'),
 		'@mdfriday/ui/campaigns-shared': path.join(uiRoot, 'src/patterns/campaigns-shared/index.ts'),
 		'@mdfriday/ui/campaigns-home': path.join(uiRoot, 'src/patterns/campaigns-home/index.ts'),
@@ -122,6 +126,11 @@ export function mdfUiSrcAliases() {
 		'@mdfriday/ui/manage-branding': path.join(uiRoot, 'src/patterns/manage-branding/index.ts'),
 		'@mdfriday/ui/manage-theme': path.join(uiRoot, 'src/patterns/manage-theme/index.ts'),
 		'@mdfriday/ui/manage-forms': path.join(uiRoot, 'src/patterns/manage-forms/index.ts'),
+		'@mdfriday/ui/manage-resources': path.join(uiRoot, 'src/patterns/manage-resources/index.ts'),
+		'@mdfriday/ui/manage-access': path.join(uiRoot, 'src/patterns/manage-access/index.ts'),
+		'@mdfriday/ui/manage-store': path.join(uiRoot, 'src/patterns/manage-store/index.ts'),
+
+
 		'@mdfriday/ui/sortable-nav-links': path.join(uiRoot, 'src/patterns/sortable-nav-links/index.ts'),
 		'@mdfriday/ui/metric-tile': path.join(uiRoot, 'src/patterns/metric-tile/index.ts'),
 		'@mdfriday/ui/insight-card': path.join(uiRoot, 'src/patterns/insight-card/index.ts'),
