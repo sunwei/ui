@@ -116,9 +116,9 @@
 	.mdf-prompt-composer {
 		display: flex;
 		flex-direction: column;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 1rem;
-		background: var(--card, #fff);
+		background: var(--mdf-surface);
 		overflow: hidden;
 	}
 
@@ -128,7 +128,7 @@
 		justify-content: space-between;
 		gap: 0.5rem;
 		padding: 0.4rem 0.5rem 0.55rem;
-		border-top: 1px solid color-mix(in oklch, var(--border, #e2e8f0) 80%, transparent);
+		border-top: 1px solid color-mix(in oklch, var(--mdf-border) 80%, transparent);
 	}
 
 	.mdf-prompt-composer__left,

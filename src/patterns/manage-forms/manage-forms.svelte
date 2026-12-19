@@ -1,7 +1,6 @@
 <script lang="ts">
 	import CopyIcon from '@lucide/svelte/icons/copy';
 	import PlusIcon from '@lucide/svelte/icons/plus';
-	import { ManagePanel } from '../manage-panel/index.js';
 	import { SettingsSection } from '../settings-section/index.js';
 	import { Button } from '../../primitives/button/index.js';
 	import { Input } from '../../primitives/input/index.js';
@@ -37,10 +36,99 @@
 		pages: string[];
 	};
 
+	export type ManageFormsCopy = {
+		title: string;
+		manage: string;
+		breadcrumb: string;
+		closeLabel: string;
+		searchPlaceholder: string;
+		sectionTitle: string;
+		sectionDescription: string;
+		newForm: string;
+		loading: string;
+		empty: string;
+		colTitle: string;
+		colContacts: string;
+		colId: string;
+		colPlacement: string;
+		colPages: string;
+		untitled: string;
+		copyId: string;
+		placementSidebar: string;
+		placementBelow: string;
+		pagesOne: string;
+		pagesMany: string;
+		allPages: string;
+		editForm: string;
+		newFormTitle: string;
+		editDescription: string;
+		createDescription: string;
+		idLabel: string;
+		copy: string;
+		titleLabel: string;
+		titleAria: string;
+		descriptionLabel: string;
+		descriptionAria: string;
+		pagesLabel: string;
+		specifiedPages: string;
+		pagesPlaceholder: string;
+		specifiedPagesAria: string;
+		placementLabel: string;
+		cancel: string;
+		saving: string;
+		save: string;
+		createForm: string;
+	};
+
+	const DEFAULT_COPY: ManageFormsCopy = {
+		title: 'Forms',
+		manage: 'Manage',
+		breadcrumb: 'Forms',
+		closeLabel: 'Back to the preview',
+		searchPlaceholder: 'Find a setting',
+		sectionTitle: 'Forms',
+		sectionDescription: 'Create forms that collect visitor contacts on this site.',
+		newForm: 'New Form',
+		loading: 'Loading forms…',
+		empty: 'No forms yet. Create one to start collecting contacts.',
+		colTitle: 'Title',
+		colContacts: 'Contacts',
+		colId: 'ID',
+		colPlacement: 'Placement',
+		colPages: 'Pages',
+		untitled: 'Untitled form',
+		copyId: 'Copy {{id}}',
+		placementSidebar: 'Right sidebar',
+		placementBelow: 'Below content',
+		pagesOne: '1 page',
+		pagesMany: '{{count}} pages',
+		allPages: 'All pages',
+		editForm: 'Edit form',
+		newFormTitle: 'New form',
+		editDescription: 'Update the form copy, page range, and placement.',
+		createDescription: 'Set the form copy, page range, and where it appears.',
+		idLabel: 'ID',
+		copy: 'Copy',
+		titleLabel: 'Title',
+		titleAria: 'Form title',
+		descriptionLabel: 'Description',
+		descriptionAria: 'Form description',
+		pagesLabel: 'Pages',
+		specifiedPages: 'Specified pages',
+		pagesPlaceholder: 'One page path per line',
+		specifiedPagesAria: 'Specified pages',
+		placementLabel: 'Placement',
+		cancel: 'Cancel',
+		saving: 'Saving…',
+		save: 'Save',
+		createForm: 'Create form'
+	};
+
 	interface Props {
 		forms?: ManageFormItem[];
 		loading?: boolean;
 		saving?: boolean;
+		copy?: Partial<ManageFormsCopy>;
 		onClose?: () => void;
 		onBackToHub?: () => void;
 		onSave?: (draft: ManageFormDraft) => boolean | void | Promise<boolean | void>;
@@ -51,11 +139,14 @@
 		forms = [],
 		loading = false,
 		saving = false,
+		copy,
 		onClose,
 		onBackToHub,
 		onSave,
 		onCopyId
 	}: Props = $props();
+
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
 
 	let sheetOpen = $state(false);
 	let editingId = $state<string | null>(null);
@@ -68,15 +159,15 @@
 	const isEditing = $derived(Boolean(editingId));
 
 	function placementLabel(value: ManageFormPlacement): string {
-		return value === 'sidebar' ? 'Right sidebar' : 'Below content';
+		return value === 'sidebar' ? labels.placementSidebar : labels.placementBelow;
 	}
 
 	function scopeLabel(form: ManageFormItem): string {
 		if (form.scope === 'pages') {
 			const count = form.pages.length;
-			return count === 1 ? '1 page' : `${count} pages`;
+			return count === 1 ? labels.pagesOne : labels.pagesMany.replace('{{count}}', String(count));
 		}
-		return 'All pages';
+		return labels.allPages;
 	}
 
 	function pagesFromText(value: string): string[] {
@@ -127,41 +218,28 @@
 </script>
 
 <div class="mdf-manage-forms">
-	<ManagePanel
-		title="Forms"
-		showIntro={false}
-		showSearch={false}
-		breadcrumbs={[
-			{ label: 'Manage', onclick: onBackToHub },
-			{ label: 'Forms' }
-		]}
-		{onClose}
-	>
-		<SettingsSection
-			title="Forms"
-			description="Create forms that collect visitor contacts on this site."
-		>
+			<SettingsSection title={labels.sectionTitle} description={labels.sectionDescription}>
 			{#snippet headerEnd()}
 				<Button type="button" size="sm" class="rounded-full" onclick={openCreate}>
 					<PlusIcon class="size-3.5" aria-hidden="true" />
-					New Form
+					{labels.newForm}
 				</Button>
 			{/snippet}
 
 			{#if loading}
-				<p class="mdf-forms-status">Loading forms…</p>
+				<p class="mdf-forms-status">{labels.loading}</p>
 			{:else if forms.length === 0}
-				<p class="mdf-forms-status">No forms yet. Create one to start collecting contacts.</p>
+				<p class="mdf-forms-status">{labels.empty}</p>
 			{:else}
 				<div class="mdf-forms-table-wrap">
 					<table class="mdf-forms-table">
 						<thead>
 							<tr>
-								<th>Title</th>
-								<th>Contacts</th>
-								<th>ID</th>
-								<th>Placement</th>
-								<th>Pages</th>
+								<th>{labels.colTitle}</th>
+								<th>{labels.colContacts}</th>
+								<th>{labels.colId}</th>
+								<th>{labels.colPlacement}</th>
+								<th>{labels.colPages}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -176,7 +254,7 @@
 										}
 									}}
 								>
-									<td class="mdf-forms-table__title">{form.title || 'Untitled form'}</td>
+									<td class="mdf-forms-table__title">{form.title || labels.untitled}</td>
 									<td>{form.contactCount}</td>
 									<td>
 										<span class="mdf-forms-id">
@@ -184,7 +262,7 @@
 											<button
 												type="button"
 												class="mdf-forms-id__copy"
-												aria-label={`Copy ${form.id}`}
+												aria-label={labels.copyId.replace('{{id}}', form.id)}
 												onclick={(event) => copyId(form.id, event)}
 											>
 												<CopyIcon class="size-3.5" aria-hidden="true" />
@@ -200,24 +278,22 @@
 				</div>
 			{/if}
 		</SettingsSection>
-	</ManagePanel>
+	
 </div>
 
 <Sheet bind:open={sheetOpen}>
 	<SheetContent side="right" class="mdf-form-sheet sm:max-w-md gap-0 p-0">
 		<SheetHeader class="border-b border-border px-5 py-4 text-left">
-			<SheetTitle>{isEditing ? 'Edit form' : 'New form'}</SheetTitle>
+			<SheetTitle>{isEditing ? labels.editForm : labels.newFormTitle}</SheetTitle>
 			<SheetDescription>
-				{isEditing
-					? 'Update the form copy, page range, and placement.'
-					: 'Set the form copy, page range, and where it appears.'}
+				{isEditing ? labels.editDescription : labels.createDescription}
 			</SheetDescription>
 		</SheetHeader>
 
 		<div class="mdf-form-sheet__body">
 			{#if isEditing && editingId}
 				<div class="mdf-form-field">
-					<p class="mdf-form-field__label">ID</p>
+					<p class="mdf-form-field__label">{labels.idLabel}</p>
 					<div class="mdf-form-id">
 						<code>{editingId}</code>
 						<Button
@@ -230,24 +306,24 @@
 							}}
 						>
 							<CopyIcon class="size-3.5" aria-hidden="true" />
-							Copy
+							{labels.copy}
 						</Button>
 					</div>
 				</div>
 			{/if}
 
 			<label class="mdf-form-field">
-				<span class="mdf-form-field__label">Title</span>
-				<Input class="h-9" bind:value={title} aria-label="Form title" />
+				<span class="mdf-form-field__label">{labels.titleLabel}</span>
+				<Input class="h-9" bind:value={title} aria-label={labels.titleAria} />
 			</label>
 
 			<label class="mdf-form-field">
-				<span class="mdf-form-field__label">Description</span>
-				<Textarea bind:value={description} rows={3} aria-label="Form description" />
+				<span class="mdf-form-field__label">{labels.descriptionLabel}</span>
+				<Textarea bind:value={description} rows={3} aria-label={labels.descriptionAria} />
 			</label>
 
 			<div class="mdf-form-field">
-				<p class="mdf-form-field__label">Pages</p>
+				<p class="mdf-form-field__label">{labels.pagesLabel}</p>
 				<div class="mdf-form-choices">
 					<button
 						type="button"
@@ -255,7 +331,7 @@
 						class:is-selected={scope === 'all'}
 						onclick={() => (scope = 'all')}
 					>
-						All pages
+						{labels.allPages}
 					</button>
 					<button
 						type="button"
@@ -263,7 +339,7 @@
 						class:is-selected={scope === 'pages'}
 						onclick={() => (scope = 'pages')}
 					>
-						Specified pages
+						{labels.specifiedPages}
 					</button>
 				</div>
 				{#if scope === 'pages'}
@@ -271,14 +347,14 @@
 						class="mt-2"
 						bind:value={pagesText}
 						rows={4}
-						placeholder="One page path per line"
-						aria-label="Specified pages"
+						placeholder={labels.pagesPlaceholder}
+						aria-label={labels.specifiedPagesAria}
 					/>
 				{/if}
 			</div>
 
 			<div class="mdf-form-field">
-				<p class="mdf-form-field__label">Placement</p>
+				<p class="mdf-form-field__label">{labels.placementLabel}</p>
 				<div class="mdf-form-placements">
 					<button
 						type="button"
@@ -292,7 +368,7 @@
 								<span class="mdf-form-sketch__form"></span>
 							</span>
 						</span>
-						<span>Below content</span>
+						<span>{labels.placementBelow}</span>
 					</button>
 					<button
 						type="button"
@@ -306,7 +382,7 @@
 								<span class="mdf-form-sketch__form mdf-form-sketch__form--side"></span>
 							</span>
 						</span>
-						<span>Right sidebar</span>
+						<span>{labels.placementSidebar}</span>
 					</button>
 				</div>
 			</div>
@@ -314,10 +390,10 @@
 
 		<SheetFooter class="border-t border-border px-5 py-4">
 			<Button type="button" variant="outline" class="rounded-full" onclick={() => (sheetOpen = false)}>
-				Cancel
+				{labels.cancel}
 			</Button>
 			<Button type="button" class="rounded-full" disabled={saving || !title.trim()} onclick={() => void save()}>
-				{saving ? 'Saving…' : isEditing ? 'Save' : 'Create form'}
+				{saving ? labels.saving : isEditing ? labels.save : labels.createForm}
 			</Button>
 		</SheetFooter>
 	</SheetContent>
@@ -334,12 +410,12 @@
 	.mdf-forms-status {
 		margin: 0;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-forms-table-wrap {
 		overflow: auto;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.75rem;
 	}
 
@@ -352,7 +428,7 @@
 	.mdf-forms-table th,
 	.mdf-forms-table td {
 		padding: 0.7rem 0.8rem;
-		border-bottom: 1px solid var(--border, #e2e8f0);
+		border-bottom: 1px solid var(--mdf-border);
 		text-align: left;
 		vertical-align: middle;
 	}
@@ -360,8 +436,8 @@
 	.mdf-forms-table th {
 		font-size: 0.72rem;
 		font-weight: 600;
-		color: var(--muted-foreground, #64748b);
-		background: var(--muted, #f8fafc);
+		color: var(--mdf-muted-foreground);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-forms-table tbody tr {
@@ -370,7 +446,7 @@
 
 	.mdf-forms-table tbody tr:hover,
 	.mdf-forms-table tbody tr:focus-visible {
-		background: var(--muted, #f8fafc);
+		background: var(--mdf-muted);
 		outline: none;
 	}
 
@@ -380,7 +456,7 @@
 
 	.mdf-forms-table__title {
 		font-weight: 600;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-forms-id {
@@ -408,7 +484,7 @@
 		border: 0;
 		border-radius: 9999px;
 		background: transparent;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		cursor: pointer;
 	}
 
@@ -432,7 +508,7 @@
 		margin: 0;
 		font-size: 0.8rem;
 		font-weight: 600;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-form-id {
@@ -441,9 +517,9 @@
 		justify-content: space-between;
 		gap: 0.6rem;
 		padding: 0.45rem 0.55rem;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.6rem;
-		background: var(--muted, #f8fafc);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-form-choices,
@@ -461,10 +537,10 @@
 		gap: 0.45rem;
 		margin: 0;
 		padding: 0.65rem;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.7rem;
-		background: var(--background, #fff);
-		color: var(--foreground, #0f172a);
+		background: var(--mdf-background);
+		color: var(--mdf-foreground);
 		font: inherit;
 		font-size: 0.8rem;
 		text-align: left;
@@ -473,8 +549,8 @@
 
 	.mdf-form-choice.is-selected,
 	.mdf-form-placement.is-selected {
-		border-color: var(--primary, #2563eb);
-		box-shadow: 0 0 0 2px color-mix(in oklch, var(--primary, #2563eb) 18%, transparent);
+		border-color: var(--mdf-primary);
+		box-shadow: 0 0 0 2px color-mix(in oklch, var(--mdf-primary) 18%, transparent);
 	}
 
 	.mdf-form-sketch {
@@ -482,7 +558,7 @@
 		height: 4.4rem;
 		padding: 0.4rem;
 		border-radius: 0.45rem;
-		background: var(--muted, #f8fafc);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-form-sketch__page {
@@ -499,13 +575,13 @@
 	.mdf-form-sketch__block {
 		flex: 1;
 		border-radius: 0.25rem;
-		background: color-mix(in oklch, var(--foreground, #0f172a) 10%, transparent);
+		background: color-mix(in oklch, var(--mdf-foreground) 10%, transparent);
 	}
 
 	.mdf-form-sketch__form {
 		height: 0.85rem;
 		border-radius: 0.25rem;
-		background: color-mix(in oklch, var(--primary, #2563eb) 55%, white);
+		background: color-mix(in oklch, var(--mdf-primary) 55%, var(--mdf-background));
 	}
 
 	.mdf-form-sketch__form--side {

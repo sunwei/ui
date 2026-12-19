@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { AccessKeyEditor } from '../access-key-editor/index.js';
+	import { AccessKeyEditor, type AccessKeyEditorCopy } from '../access-key-editor/index.js';
+	import type { ProductResourceChecklistCopy } from '../product-resource-checklist/index.js';
 	import type {
 		AccessKeyEditorDraft,
 		AccessPersonSuggestion,
@@ -14,6 +15,8 @@
 		error?: string;
 		result?: GrantAccessResult | null;
 		class?: string;
+		copy?: Partial<AccessKeyEditorCopy>;
+		checklistCopy?: Partial<ProductResourceChecklistCopy>;
 		onBack?: () => void;
 		onGrant?: (draft: AccessKeyEditorDraft) => void | Promise<void>;
 		onCopySecret?: (secret: string) => void | Promise<void>;
@@ -27,6 +30,8 @@
 		error = '',
 		result = null,
 		class: className,
+		copy,
+		checklistCopy,
 		onBack,
 		onGrant,
 		onCopySecret,
@@ -43,6 +48,8 @@
 	{error}
 	{result}
 	class={className}
+	{copy}
+	{checklistCopy}
 	{onBack}
 	onSubmit={onGrant}
 	{onCopySecret}

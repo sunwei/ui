@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { ManagePanel } from '../manage-panel/index.js';
 	import { SettingsSection } from '../settings-section/index.js';
 	import { SettingsCard } from '../settings-card/index.js';
 	import { SettingsImagePicker } from '../settings-image-picker/index.js';
@@ -17,6 +16,86 @@
 		navLinks: NavLinkItem[];
 	};
 
+	export type ManageBrandingCopy = {
+		title: string;
+		manage: string;
+		breadcrumb: string;
+		closeLabel: string;
+		searchPlaceholder: string;
+		sectionTitle: string;
+		sectionDescription: string;
+		cardTitle: string;
+		editLabel: string;
+		saveLabel: string;
+		cancelLabel: string;
+		titleLabel: string;
+		logoLabel: string;
+		faviconLabel: string;
+		logoName: string;
+		faviconName: string;
+		navLinksLabel: string;
+		notSet: string;
+		colLabel: string;
+		colUrl: string;
+		siteTitleAria: string;
+		navHint: string;
+		changeImage: string;
+		clear: string;
+		chooseImage: string;
+		dialogDescription: string;
+		dialogPlaceholder: string;
+		dialogEmpty: string;
+		dialogNoMatch: string;
+		dragToReorder: string;
+		linkLabel: string;
+		linkUrl: string;
+		linkLabelAria: string;
+		linkUrlAria: string;
+		removeLink: string;
+		addLink: string;
+		newLink: string;
+	};
+
+	const DEFAULT_COPY: ManageBrandingCopy = {
+		title: 'Branding',
+		manage: 'Manage',
+		breadcrumb: 'Branding',
+		closeLabel: 'Back to the preview',
+		searchPlaceholder: 'Find a setting',
+		sectionTitle: 'Site identity',
+		sectionDescription: 'Title, logo, favicon, and navigation links shown on the published site.',
+		cardTitle: 'Branding',
+		editLabel: 'Edit settings',
+		saveLabel: 'Save',
+		cancelLabel: 'Cancel',
+		titleLabel: 'Title:',
+		logoLabel: 'Logo:',
+		faviconLabel: 'Favicon:',
+		logoName: 'Logo',
+		faviconName: 'Favicon',
+		navLinksLabel: 'Nav links:',
+		notSet: 'Not set',
+		colLabel: 'Label',
+		colUrl: 'URL',
+		siteTitleAria: 'Site title',
+		navHint: 'Drag the handle to reorder. Labels and URLs edit in place.',
+		changeImage: 'Change image',
+		clear: 'Clear',
+		chooseImage: 'Choose {{label}}',
+		dialogDescription: 'Search vault images by path.',
+		dialogPlaceholder: 'Search images',
+		dialogEmpty: 'No images in this vault yet.',
+		dialogNoMatch: 'No images match that search.',
+		dragToReorder: 'Drag to reorder',
+		linkLabel: 'Label',
+		linkUrl: 'URL',
+		linkLabelAria: 'Link label',
+		linkUrlAria: 'Link URL',
+		removeLink: 'Remove {{label}}',
+		addLink: 'Add link',
+		newLink: 'New link'
+	};
+
 	interface Props {
 		title?: string;
 		logoPath?: string;
@@ -26,6 +105,7 @@
 		navLinks?: NavLinkItem[];
 		images?: ImageSearchItem[];
 		saving?: boolean;
+		copy?: Partial<ManageBrandingCopy>;
 		onClose?: () => void;
 		onBackToHub?: () => void;
 		onSave?: (value: ManageBrandingValue) => boolean | void | Promise<boolean | void>;
@@ -41,11 +121,14 @@
 		navLinks = [],
 		images = [],
 		saving = false,
+		copy,
 		onClose,
 		onBackToHub,
 		onSave,
 		resolveSrc
 	}: Props = $props();
+
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
 
 	let mode = $state<'view' | 'edit'>('view');
 	let draftTitle = $state('');
@@ -96,23 +179,12 @@
 </script>
 
 <div class="mdf-manage-branding">
-	<ManagePanel
-		title="Branding"
-		showIntro={false}
-		showSearch={false}
-		breadcrumbs={[
-			{ label: 'Manage', onclick: onBackToHub },
-			{ label: 'Branding' }
-		]}
-		{onClose}
-	>
-		<SettingsSection
-			title="Site identity"
-			description="Title, logo, favicon, and navigation links shown on the published site."
-		>
+			<SettingsSection title={labels.sectionTitle} description={labels.sectionDescription}>
 			<SettingsCard
-				title="Branding"
-				editLabel="Edit settings"
+				title={labels.cardTitle}
+				editLabel={labels.editLabel}
+				saveLabel={labels.saveLabel}
+				cancelLabel={labels.cancelLabel}
 				bind:mode
 				onEdit={beginEdit}
 				onSave={save}
@@ -121,40 +193,40 @@
 				{#snippet view()}
 					<div class="mdf-brand-rows">
 						<div class="mdf-brand-row">
-							<p class="mdf-brand-row__label">Title:</p>
-							<p class="mdf-brand-row__value">{title || 'Not set'}</p>
+							<p class="mdf-brand-row__label">{labels.titleLabel}</p>
+							<p class="mdf-brand-row__value">{title || labels.notSet}</p>
 						</div>
 						<div class="mdf-brand-row">
-							<p class="mdf-brand-row__label">Logo:</p>
+							<p class="mdf-brand-row__label">{labels.logoLabel}</p>
 							<div class="mdf-brand-row__media">
 								<span class="mdf-brand-row__thumb" class:is-empty={!viewLogoSrc}>
 									{#if viewLogoSrc}
 										<img src={viewLogoSrc} alt="" />
 									{/if}
 								</span>
-								<span class="mdf-brand-row__value">{logoPath || 'Not set'}</span>
+								<span class="mdf-brand-row__value">{logoPath || labels.notSet}</span>
 							</div>
 						</div>
 						<div class="mdf-brand-row">
-							<p class="mdf-brand-row__label">Favicon:</p>
+							<p class="mdf-brand-row__label">{labels.faviconLabel}</p>
 							<div class="mdf-brand-row__media">
 								<span class="mdf-brand-row__thumb mdf-brand-row__thumb--sm" class:is-empty={!viewFaviconSrc}>
 									{#if viewFaviconSrc}
 										<img src={viewFaviconSrc} alt="" />
 									{/if}
 								</span>
-								<span class="mdf-brand-row__value">{faviconPath || 'Not set'}</span>
+								<span class="mdf-brand-row__value">{faviconPath || labels.notSet}</span>
 							</div>
 						</div>
 						<div class="mdf-brand-row mdf-brand-row--stack">
-							<p class="mdf-brand-row__label">Nav links:</p>
+							<p class="mdf-brand-row__label">{labels.navLinksLabel}</p>
 							<div class="mdf-brand-row__stack">
 								{#if navLinks.length}
 									<table class="mdf-brand-nav">
 										<thead>
 											<tr>
-												<th>Label</th>
-												<th>URL</th>
+												<th>{labels.colLabel}</th>
+												<th>{labels.colUrl}</th>
 											</tr>
 										</thead>
 										<tbody>
@@ -167,7 +239,7 @@
 										</tbody>
 									</table>
 								{:else}
-									<p class="mdf-brand-row__muted">Not set</p>
+									<p class="mdf-brand-row__muted">{labels.notSet}</p>
 								{/if}
 							</div>
 						</div>
@@ -177,41 +249,73 @@
 				{#snippet edit()}
 					<div class="mdf-brand-rows">
 						<div class="mdf-brand-row mdf-brand-row--edit">
-							<p class="mdf-brand-row__label">Title:</p>
-							<Input class="h-9" bind:value={draftTitle} aria-label="Site title" />
+							<p class="mdf-brand-row__label">{labels.titleLabel}</p>
+							<Input class="h-9" bind:value={draftTitle} aria-label={labels.siteTitleAria} />
 						</div>
 						<div class="mdf-brand-row mdf-brand-row--edit">
-							<p class="mdf-brand-row__label">Logo:</p>
+							<p class="mdf-brand-row__label">{labels.logoLabel}</p>
 							<SettingsImagePicker
-								label="Logo"
+								label={labels.logoName}
 								path={draftLogoPath}
 								src={draftLogoSrc}
 								{images}
+								chooseLabel={labels.changeImage}
+								clearLabel={labels.clear}
+								emptyLabel={labels.notSet}
+								dialogTitle={labels.chooseImage.replace('{{label}}', labels.logoName.toLowerCase())}
+								copy={{
+									dialogDescription: labels.dialogDescription,
+									dialogPlaceholder: labels.dialogPlaceholder,
+									dialogEmpty: labels.dialogEmpty,
+									dialogNoMatch: labels.dialogNoMatch
+								}}
 								onChange={(path) => (draftLogoPath = path)}
 							/>
 						</div>
 						<div class="mdf-brand-row mdf-brand-row--edit">
-							<p class="mdf-brand-row__label">Favicon:</p>
+							<p class="mdf-brand-row__label">{labels.faviconLabel}</p>
 							<SettingsImagePicker
-								label="Favicon"
+								label={labels.faviconName}
 								path={draftFaviconPath}
 								src={draftFaviconSrc}
 								{images}
+								chooseLabel={labels.changeImage}
+								clearLabel={labels.clear}
+								emptyLabel={labels.notSet}
+								dialogTitle={labels.chooseImage.replace('{{label}}', labels.faviconName.toLowerCase())}
+								copy={{
+									dialogDescription: labels.dialogDescription,
+									dialogPlaceholder: labels.dialogPlaceholder,
+									dialogEmpty: labels.dialogEmpty,
+									dialogNoMatch: labels.dialogNoMatch
+								}}
 								onChange={(path) => (draftFaviconPath = path)}
 							/>
 						</div>
 						<div class="mdf-brand-row mdf-brand-row--stack">
-							<p class="mdf-brand-row__label">Nav links:</p>
+							<p class="mdf-brand-row__label">{labels.navLinksLabel}</p>
 							<div class="mdf-brand-row__stack">
-								<p class="mdf-brand-row__hint">Drag the handle to reorder. Labels and URLs edit in place.</p>
-								<SortableNavLinks bind:items={draftLinks} />
+								<p class="mdf-brand-row__hint">{labels.navHint}</p>
+								<SortableNavLinks
+									bind:items={draftLinks}
+									copy={{
+										dragToReorder: labels.dragToReorder,
+										label: labels.linkLabel,
+										url: labels.linkUrl,
+										linkLabel: labels.linkLabelAria,
+										linkUrl: labels.linkUrlAria,
+										remove: labels.removeLink,
+										addLink: labels.addLink,
+										newLink: labels.newLink
+									}}
+								/>
 							</div>
 						</div>
 					</div>
 				{/snippet}
 			</SettingsCard>
 		</SettingsSection>
-	</ManagePanel>
+	
 </div>
 
 <style>
@@ -233,7 +337,7 @@
 		gap: 0.75rem 1rem;
 		align-items: center;
 		padding: 0.85rem 0;
-		border-bottom: 1px solid var(--border, #e2e8f0);
+		border-bottom: 1px solid var(--mdf-border);
 	}
 
 	.mdf-brand-row:last-child {
@@ -248,14 +352,14 @@
 	.mdf-brand-row__label {
 		margin: 0;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-brand-row__value {
 		margin: 0;
 		font-size: 0.9375rem;
 		font-weight: 600;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 		word-break: break-all;
 	}
 
@@ -263,7 +367,7 @@
 	.mdf-brand-row__hint {
 		margin: 0;
 		font-size: 0.8125rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-brand-row__hint {
@@ -290,8 +394,8 @@
 		flex-shrink: 0;
 		overflow: hidden;
 		border-radius: 9999px;
-		border: 1px solid var(--border, #e2e8f0);
-		background: var(--muted, #f8fafc);
+		border: 1px solid var(--mdf-border);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-brand-row__thumb--sm {
@@ -314,18 +418,18 @@
 	.mdf-brand-nav th,
 	.mdf-brand-nav td {
 		padding: 0.45rem 0.55rem;
-		border-bottom: 1px solid var(--border, #e2e8f0);
+		border-bottom: 1px solid var(--mdf-border);
 		text-align: left;
 	}
 
 	.mdf-brand-nav th {
 		font-size: 0.75rem;
 		font-weight: 600;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-brand-nav td:last-child {
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		word-break: break-all;
 	}
 

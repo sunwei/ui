@@ -51,9 +51,9 @@
 		margin: 0;
 		padding: 1rem 1rem 1.05rem;
 		white-space: normal;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.75rem;
-		background: var(--card, #fff);
+		background: var(--mdf-surface);
 		text-align: left;
 		font: inherit;
 		color: inherit;
@@ -65,12 +65,12 @@
 	}
 
 	.mdf-settings-nav-card:hover {
-		border-color: color-mix(in oklch, var(--foreground, #0f172a) 18%, var(--border, #e2e8f0));
-		box-shadow: 0 1px 3px color-mix(in oklch, var(--foreground, #0f172a) 8%, transparent);
+		border-color: color-mix(in oklch, var(--mdf-foreground) 18%, var(--mdf-border));
+		box-shadow: 0 1px 3px color-mix(in oklch, var(--mdf-foreground) 8%, transparent);
 	}
 
 	.mdf-settings-nav-card:focus-visible {
-		outline: 2px solid var(--ring, #94a3b8);
+		outline: 2px solid var(--mdf-ring);
 		outline-offset: 2px;
 	}
 
@@ -82,8 +82,8 @@
 		width: 2rem;
 		height: 2rem;
 		border-radius: 0.45rem;
-		background: var(--muted, #f1f5f9);
-		color: var(--muted-foreground, #64748b);
+		background: var(--mdf-muted);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-settings-nav-card__main {
@@ -100,13 +100,13 @@
 		font-size: 0.9375rem;
 		font-weight: 600;
 		line-height: 1.3;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-settings-nav-card__desc {
 		font-size: 0.8125rem;
 		line-height: 1.4;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-settings-nav-card__chevron {
@@ -116,7 +116,7 @@
 		align-items: center;
 		justify-content: center;
 		margin-top: 0.35rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		opacity: 0.7;
 	}
 
@@ -127,7 +127,7 @@
 		font-size: 0.875rem;
 		font-weight: 500;
 		line-height: 1.35;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;

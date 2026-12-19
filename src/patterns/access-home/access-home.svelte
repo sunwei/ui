@@ -29,6 +29,106 @@
 	} from '../access-shared/index.js';
 	import { cn } from '../../lib/utils.js';
 
+	export type AccessHomeCopy = {
+		title: string;
+		description: string;
+		grantAccess: string;
+		views: string;
+		tabGrants: string;
+		tabKeys: string;
+		grants: string;
+		grantsDescription: string;
+		grantsSearch: string;
+		grantsSearchPlaceholder: string;
+		grantsLoading: string;
+		grantsEmpty: string;
+		grantsNoMatch: string;
+		keys: string;
+		keysDescription: string;
+		keysSearch: string;
+		keysSearchPlaceholder: string;
+		keysLoading: string;
+		keysEmpty: string;
+		keysNoMatch: string;
+		person: string;
+		resources: string;
+		keysCol: string;
+		source: string;
+		granted: string;
+		open: string;
+		key: string;
+		assigned: string;
+		status: string;
+		scopes: string;
+		expires: string;
+		actions: string;
+		unassigned: string;
+		copy: string;
+		editGrants: string;
+		never: string;
+		pause: string;
+		resume: string;
+		extend: string;
+		reissue: string;
+		assign: string;
+		revoke: string;
+		keysOne: string;
+		keysMany: string;
+		openGrant: string;
+		more: string;
+	};
+
+	const DEFAULT_COPY: AccessHomeCopy = {
+		title: 'Access',
+		description: 'Manage access permissions and keys across all your Apps.',
+		grantAccess: '+ Grant Access',
+		views: 'Access views',
+		tabGrants: 'Grants',
+		tabKeys: 'Keys',
+		grants: 'Grants',
+		grantsDescription:
+			'People-first view: who can reach which resources, and how many keys they hold.',
+		grantsSearch: 'Search grants by email or name',
+		grantsSearchPlaceholder: 'Search by email or name…',
+		grantsLoading: 'Loading grants',
+		grantsEmpty: 'No grants yet. Grant access to get started.',
+		grantsNoMatch: 'No grants match that search.',
+		keys: 'Access keys',
+		keysDescription:
+			'Key-first view: see whether each key is assigned to a person (best practice) or still unassigned.',
+		keysSearch: 'Search access keys',
+		keysSearchPlaceholder: 'Search by key, hint, or assignee…',
+		keysLoading: 'Loading keys',
+		keysEmpty: 'No access keys yet. Create or grant access to issue a key.',
+		keysNoMatch: 'No keys match that search.',
+		person: 'Person',
+		resources: 'Resources',
+		keysCol: 'Keys',
+		source: 'Source',
+		granted: 'Granted',
+		open: 'Open',
+		key: 'Key',
+		assigned: 'Assigned to',
+		status: 'Status',
+		scopes: 'Scopes',
+		expires: 'Expires',
+		actions: 'Actions',
+		unassigned: 'Unassigned',
+		copy: 'Copy',
+		editGrants: 'Edit grants',
+		never: 'Never',
+		pause: 'Pause',
+		resume: 'Resume',
+		extend: 'Extend +30 days',
+		reissue: 'Reissue',
+		assign: 'Assign person',
+		revoke: 'Revoke',
+		keysOne: '1 key',
+		keysMany: '{{count}} keys',
+		openGrant: 'Open grant for {{name}}',
+		more: 'More actions for {{name}}'
+	};
+
 	interface Props {
 		metrics?: AccessMetric[];
 		grants?: AccessGrantRow[];
@@ -36,6 +136,8 @@
 		loading?: boolean;
 		tab?: AccessViewTab;
 		class?: string;
+		copy?: Partial<AccessHomeCopy>;
+		showIntro?: boolean;
 		onTabChange?: (tab: AccessViewTab) => void;
 		onGrantAccess?: () => void;
 		onSelectGrant?: (grant: AccessGrantRow) => void;
@@ -50,12 +152,16 @@
 		loading = false,
 		tab = $bindable<AccessViewTab>('grants'),
 		class: className,
+		copy,
+		showIntro = true,
 		onTabChange,
 		onGrantAccess,
 		onSelectGrant,
 		onSelectKey,
 		onKeyAction
 	}: Props = $props();
+
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
 
 	let grantQuery = $state('');
 	let keyQuery = $state('');
@@ -102,19 +208,19 @@
 	aria-labelledby="access-heading"
 	data-slot="access-home"
 >
-	<header class="mdf-access__header">
-		<div class="mdf-access__intro">
-			<h1 id="access-heading" class="mdf-access__title">Access</h1>
-			<p class="mdf-access__desc">
-				Manage access permissions and keys across all your Apps.
-			</p>
-		</div>
-		<div class="mdf-access__actions">
-			<Button size="lg" class="rounded-full px-4 font-semibold" onclick={onGrantAccess}>
-				+ Grant Access
-			</Button>
-		</div>
-	</header>
+	{#if showIntro}
+		<header class="mdf-access__header">
+			<div class="mdf-access__intro">
+				<h1 id="access-heading" class="mdf-access__title">{labels.title}</h1>
+				<p class="mdf-access__desc">{labels.description}</p>
+			</div>
+			<div class="mdf-access__actions">
+				<Button size="lg" class="rounded-full px-4 font-semibold" onclick={onGrantAccess}>
+					{labels.grantAccess}
+				</Button>
+			</div>
+		</header>
+	{/if}
 
 	<div class="mdf-access__kpis">
 		{#each metrics as metric (metric.id)}
@@ -130,10 +236,10 @@
 	<div class="mdf-access__toolbar">
 		<SegmentedControl
 			bind:value={tab}
-			ariaLabel="Access views"
+			ariaLabel={labels.views}
 			options={[
-				{ value: 'grants', label: 'Grants' },
-				{ value: 'keys', label: 'Keys' }
+				{ value: 'grants', label: labels.tabGrants },
+				{ value: 'keys', label: labels.tabKeys }
 			]}
 			onValueChange={setTab}
 		/>
@@ -141,17 +247,17 @@
 
 	{#if tab === 'grants'}
 		<SettingsSection
-			title="Grants"
-			description="People-first view: who can reach which resources, and how many keys they hold."
+			title={labels.grants}
+			description={labels.grantsDescription}
 			gap="0.85rem"
 		>
 			<div class="mdf-access__search">
 				<Input
 					class="h-9 max-w-md w-full"
 					type="search"
-					placeholder="Search by email or name…"
+					placeholder={labels.grantsSearchPlaceholder}
 					value={grantQuery}
-					aria-label="Search grants by email or name"
+					aria-label={labels.grantsSearch}
 					disabled={loading}
 					oninput={(e) => {
 						grantQuery = e.currentTarget.value;
@@ -161,7 +267,7 @@
 
 			<div class="mdf-access__table-wrap">
 				{#if loading}
-					<div class="flex flex-col gap-3 p-4" aria-busy="true" aria-label="Loading grants">
+					<div class="flex flex-col gap-3 p-4" aria-busy="true" aria-label={labels.grantsLoading}>
 						{#each { length: 4 } as _, i (i)}
 							<Skeleton class="h-14 w-full" />
 						{/each}
@@ -170,12 +276,12 @@
 					<table class="mdf-access__table">
 						<thead>
 							<tr>
-								<th scope="col">Person</th>
-								<th scope="col">Resources</th>
-								<th scope="col">Keys</th>
-								<th scope="col">Source</th>
-								<th scope="col">Granted</th>
-								<th scope="col"><span class="sr-only">Open</span></th>
+								<th scope="col">{labels.person}</th>
+								<th scope="col">{labels.resources}</th>
+								<th scope="col">{labels.keysCol}</th>
+								<th scope="col">{labels.source}</th>
+								<th scope="col">{labels.granted}</th>
+								<th scope="col"><span class="sr-only">{labels.open}</span></th>
 							</tr>
 						</thead>
 						<tbody>
@@ -212,7 +318,9 @@
 										<p class="mdf-access__muted">{grant.resourcesDetail}</p>
 									</td>
 									<td>
-										{grant.keyCount === 1 ? '1 key' : `${grant.keyCount} keys`}
+										{grant.keyCount === 1
+											? labels.keysOne
+											: labels.keysMany.replace('{{count}}', String(grant.keyCount))}
 									</td>
 									<td class="mdf-access__muted">{grant.sourceLabel}</td>
 									<td class="mdf-access__muted">{grant.grantedAtLabel}</td>
@@ -220,7 +328,7 @@
 										<button
 											type="button"
 											class="mdf-access__chevron"
-											aria-label={`Open grant for ${accessPersonPrimary(grant)}`}
+											aria-label={labels.openGrant.replace('{{name}}', accessPersonPrimary(grant))}
 											onclick={() => onSelectGrant?.(grant)}
 										>
 											<ChevronRightIcon class="size-5" aria-hidden="true" />
@@ -230,9 +338,7 @@
 							{:else}
 								<tr>
 									<td colspan="6" class="mdf-access__empty">
-										{grants.length === 0
-											? 'No grants yet. Grant access to get started.'
-											: 'No grants match that search.'}
+										{grants.length === 0 ? labels.grantsEmpty : labels.grantsNoMatch}
 									</td>
 								</tr>
 							{/each}
@@ -243,17 +349,17 @@
 		</SettingsSection>
 	{:else}
 		<SettingsSection
-			title="Access keys"
-			description="Key-first view: see whether each key is assigned to a person (best practice) or still unassigned."
+			title={labels.keys}
+			description={labels.keysDescription}
 			gap="0.85rem"
 		>
 			<div class="mdf-access__search">
 				<Input
 					class="h-9 max-w-md w-full"
 					type="search"
-					placeholder="Search by key, hint, or assignee…"
+					placeholder={labels.keysSearchPlaceholder}
 					value={keyQuery}
-					aria-label="Search access keys"
+					aria-label={labels.keysSearch}
 					disabled={loading}
 					oninput={(e) => {
 						keyQuery = e.currentTarget.value;
@@ -263,7 +369,7 @@
 
 			<div class="mdf-access__table-wrap">
 				{#if loading}
-					<div class="flex flex-col gap-3 p-4" aria-busy="true" aria-label="Loading keys">
+					<div class="flex flex-col gap-3 p-4" aria-busy="true" aria-label={labels.keysLoading}>
 						{#each { length: 4 } as _, i (i)}
 							<Skeleton class="h-12 w-full" />
 						{/each}
@@ -272,12 +378,12 @@
 					<table class="mdf-access__table">
 						<thead>
 							<tr>
-								<th scope="col">Key</th>
-								<th scope="col">Assigned to</th>
-								<th scope="col">Status</th>
-								<th scope="col">Scopes</th>
-								<th scope="col">Expires</th>
-								<th scope="col">Actions</th>
+								<th scope="col">{labels.key}</th>
+								<th scope="col">{labels.assigned}</th>
+								<th scope="col">{labels.status}</th>
+								<th scope="col">{labels.scopes}</th>
+								<th scope="col">{labels.expires}</th>
+								<th scope="col">{labels.actions}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -306,7 +412,7 @@
 											{/if}
 										{:else}
 											<Badge variant="secondary" class="rounded-full px-2 font-medium">
-												Unassigned
+												{labels.unassigned}
 											</Badge>
 										{/if}
 									</td>
@@ -328,7 +434,7 @@
 											? key.grantsSummary.join(' · ')
 											: '—'}
 									</td>
-									<td class="mdf-access__muted">{key.expiresAtLabel || 'Never'}</td>
+									<td class="mdf-access__muted">{key.expiresAtLabel || labels.never}</td>
 									<td>
 										<div class="mdf-access__key-actions">
 											<Button
@@ -339,7 +445,7 @@
 												disabled={key.status === 'revoked'}
 												onclick={(e) => keyAction('copy', key, e)}
 											>
-												Copy
+												{labels.copy}
 											</Button>
 											<Button
 												type="button"
@@ -349,7 +455,7 @@
 												disabled={key.status === 'revoked'}
 												onclick={(e) => keyAction('edit-grants', key, e)}
 											>
-												Edit grants
+												{labels.editGrants}
 											</Button>
 											<DropdownMenu>
 												<DropdownMenuTrigger>
@@ -360,7 +466,7 @@
 															variant="outline"
 															size="icon-sm"
 															class="rounded-full size-8"
-															aria-label={`More actions for ${key.label}`}
+															aria-label={labels.more.replace('{{name}}', key.label)}
 															onclick={(e) => e.stopPropagation()}
 														>
 															<EllipsisIcon class="size-4" aria-hidden="true" />
@@ -372,33 +478,33 @@
 														<DropdownMenuItem
 															onclick={() => keyAction('pause', key)}
 														>
-															Pause
+															{labels.pause}
 														</DropdownMenuItem>
 													{:else if key.status === 'paused'}
 														<DropdownMenuItem
 															onclick={() => keyAction('resume', key)}
 														>
-															Resume
+															{labels.resume}
 														</DropdownMenuItem>
 													{/if}
 													<DropdownMenuItem
 														disabled={key.status === 'revoked'}
 														onclick={() => keyAction('extend', key)}
 													>
-														Extend +30 days
+														{labels.extend}
 													</DropdownMenuItem>
 													<DropdownMenuItem
 														disabled={key.status === 'revoked'}
 														onclick={() => keyAction('reissue', key)}
 													>
-														Reissue
+														{labels.reissue}
 													</DropdownMenuItem>
 													{#if !assigned}
 														<DropdownMenuItem
 															disabled={key.status === 'revoked'}
 															onclick={() => keyAction('assign', key)}
 														>
-															Assign person
+															{labels.assign}
 														</DropdownMenuItem>
 													{/if}
 													<DropdownMenuSeparator />
@@ -407,7 +513,7 @@
 														disabled={key.status === 'revoked'}
 														onclick={() => keyAction('revoke', key)}
 													>
-														Revoke
+														{labels.revoke}
 													</DropdownMenuItem>
 												</DropdownMenuContent>
 											</DropdownMenu>
@@ -417,9 +523,7 @@
 							{:else}
 								<tr>
 									<td colspan="6" class="mdf-access__empty">
-										{keys.length === 0
-											? 'No access keys yet. Create or grant access to issue a key.'
-											: 'No keys match that search.'}
+										{keys.length === 0 ? labels.keysEmpty : labels.keysNoMatch}
 									</td>
 								</tr>
 							{/each}
@@ -453,14 +557,14 @@
 		font-size: 1.75rem;
 		font-weight: 600;
 		letter-spacing: -0.03em;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-access__desc {
 		margin: 0;
 		max-width: 36rem;
 		font-size: 0.9375rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-access__actions {
@@ -488,9 +592,9 @@
 
 	.mdf-access__table-wrap {
 		overflow: auto;
-		border: 1px solid var(--border);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.875rem;
-		background: var(--card);
+		background: var(--mdf-surface);
 	}
 
 	.mdf-access__table {
@@ -503,13 +607,13 @@
 	.mdf-access__table td {
 		padding: 0.85rem 1rem;
 		text-align: left;
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid var(--mdf-border);
 		vertical-align: middle;
 	}
 
 	.mdf-access__table thead th {
 		font-weight: 500;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 		white-space: nowrap;
 	}
 
@@ -523,7 +627,7 @@
 	}
 
 	.mdf-access__row:hover {
-		background: color-mix(in oklch, var(--muted) 55%, transparent);
+		background: color-mix(in oklch, var(--mdf-muted) 55%, transparent);
 	}
 
 	.mdf-access__person {
@@ -543,14 +647,14 @@
 
 	.mdf-access__person-name {
 		font-weight: 650;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-access__person-email,
 	.mdf-access__muted {
 		font-size: 0.8125rem;
 		font-weight: 500;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-access__block {
@@ -561,7 +665,7 @@
 	.mdf-access__res-title {
 		margin: 0;
 		font-weight: 600;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-access__res-title + .mdf-access__muted {
@@ -570,7 +674,7 @@
 
 	.mdf-access__assignee {
 		font-weight: 600;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-access__chevron-cell {
@@ -586,7 +690,7 @@
 		border: 0;
 		border-radius: 9999px;
 		background: transparent;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 		opacity: 0.55;
 		cursor: pointer;
 	}
@@ -604,22 +708,22 @@
 
 	.mdf-access__empty {
 		text-align: center;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 		height: 5rem;
 	}
 
 	:global(.mdf-access__badge--ok) {
-		color: color-mix(in oklch, var(--primary) 75%, var(--foreground));
-		background: color-mix(in oklch, var(--primary) 12%, var(--secondary));
+		color: color-mix(in oklch, var(--mdf-primary) 75%, var(--mdf-foreground));
+		background: color-mix(in oklch, var(--mdf-primary) 12%, var(--secondary));
 	}
 
 	:global(.mdf-access__badge--warn) {
-		color: color-mix(in oklch, var(--foreground) 70%, var(--destructive));
-		background: color-mix(in oklch, var(--destructive) 10%, var(--secondary));
+		color: color-mix(in oklch, var(--mdf-foreground) 70%, var(--mdf-danger));
+		background: color-mix(in oklch, var(--mdf-danger) 10%, var(--secondary));
 	}
 
 	:global(.mdf-access__badge--bad) {
-		color: var(--destructive);
-		background: color-mix(in oklch, var(--destructive) 12%, var(--secondary));
+		color: var(--mdf-danger);
+		background: color-mix(in oklch, var(--mdf-danger) 12%, var(--secondary));
 	}
 </style>

@@ -13,12 +13,13 @@
 		current: number;
 		class?: string;
 		onStepClick?: (step: SetupStep, index: number) => void;
+		ariaLabel?: string;
 	}
 
-	let { steps, current, class: className, onStepClick }: Props = $props();
+	let { steps, current, class: className, onStepClick, ariaLabel = 'Steps' }: Props = $props();
 </script>
 
-<ol class={cn('mdf-setup-steps', className)} aria-label="Steps">
+<ol class={cn('mdf-setup-steps', className)} aria-label={ariaLabel}>
 	{#each steps as step, i (step.id)}
 		{@const done = i < current}
 		{@const active = i === current}
@@ -73,12 +74,12 @@
 		display: block;
 		height: 0.25rem;
 		border-radius: 9999px;
-		background: var(--muted, #e2e8f0);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-setup-steps__item--done::before,
 	.mdf-setup-steps__item--current::before {
-		background: var(--primary, #0f172a);
+		background: var(--mdf-primary);
 	}
 
 	.mdf-setup-steps__label {
@@ -87,13 +88,13 @@
 		padding: 0.25rem 0;
 		font-size: 0.75rem;
 		font-weight: 600;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		text-decoration: none;
 	}
 
 	.mdf-setup-steps__item--current .mdf-setup-steps__label,
 	.mdf-setup-steps__item--done .mdf-setup-steps__label {
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-setup-steps__label::before {

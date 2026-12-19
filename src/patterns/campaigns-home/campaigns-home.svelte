@@ -11,11 +11,46 @@
 	import { cn } from '../../lib/utils.js';
 	import { Badge } from '../../primitives/badge/index.js';
 
+	export type CampaignsHomeCopy = {
+		title: string;
+		description: string;
+		newCampaign: string;
+		all: string;
+		allDescription: string;
+		name: string;
+		status: string;
+		source: string;
+		sent: string;
+		recipients: string;
+		loading: string;
+		empty: string;
+		failed: string;
+	};
+
+	const DEFAULT_COPY: CampaignsHomeCopy = {
+		title: 'Campaigns',
+		description:
+			'Compose newsletters from vault notes, send to subscribe-form audiences, and track delivery.',
+		newCampaign: '+ New Campaign',
+		all: 'All Campaigns',
+		allDescription: 'Name, audience source, send time, and recipient count.',
+		name: 'Name',
+		status: 'Status',
+		source: 'Recipients source',
+		sent: 'Sent',
+		recipients: 'Recipients',
+		loading: 'Loading campaigns',
+		empty: 'No campaigns yet. Create one to send your first issue.',
+		failed: '{{count}} failed'
+	};
+
 	interface Props {
 		metrics?: CampaignMetric[];
 		campaigns?: CampaignRow[];
 		loading?: boolean;
 		class?: string;
+		copy?: Partial<CampaignsHomeCopy>;
+		showIntro?: boolean;
 		onNew?: () => void;
 		onSelect?: (campaign: CampaignRow) => void;
 	}
@@ -25,9 +60,13 @@
 		campaigns = [],
 		loading = false,
 		class: className,
+		copy,
+		showIntro = true,
 		onNew,
 		onSelect
 	}: Props = $props();
+
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
 </script>
 
 <section
@@ -35,20 +74,19 @@
 	aria-labelledby="campaigns-heading"
 	data-slot="campaigns-home"
 >
-	<header class="mdf-campaigns__header">
-		<div class="mdf-campaigns__intro">
-			<h1 id="campaigns-heading" class="mdf-campaigns__title">Campaigns</h1>
-			<p class="mdf-campaigns__desc">
-				Compose newsletters from vault notes, send to subscribe-form audiences, and track
-				delivery.
-			</p>
-		</div>
-		<div class="mdf-campaigns__actions">
-			<Button size="lg" class="rounded-full px-4 font-semibold" onclick={onNew}>
-				+ New Campaign
-			</Button>
-		</div>
-	</header>
+	{#if showIntro}
+		<header class="mdf-campaigns__header">
+			<div class="mdf-campaigns__intro">
+				<h1 id="campaigns-heading" class="mdf-campaigns__title">{labels.title}</h1>
+				<p class="mdf-campaigns__desc">{labels.description}</p>
+			</div>
+			<div class="mdf-campaigns__actions">
+				<Button size="lg" class="rounded-full px-4 font-semibold" onclick={onNew}>
+					{labels.newCampaign}
+				</Button>
+			</div>
+		</header>
+	{/if}
 
 	<div class="mdf-campaigns__kpis">
 		{#each metrics as metric (metric.id)}
@@ -61,13 +99,10 @@
 		{/each}
 	</div>
 
-	<SettingsSection
-		title="All Campaigns"
-		description="Name, audience source, send time, and recipient count."
-	>
+	<SettingsSection title={labels.all} description={labels.allDescription}>
 		<div class="mdf-campaigns__table-wrap">
 			{#if loading}
-				<div class="flex flex-col gap-3 p-4" aria-busy="true" aria-label="Loading campaigns">
+				<div class="flex flex-col gap-3 p-4" aria-busy="true" aria-label={labels.loading}>
 					{#each { length: 4 } as _, i (i)}
 						<Skeleton class="h-10 w-full" />
 					{/each}
@@ -76,11 +111,11 @@
 				<table class="mdf-campaigns__table">
 					<thead>
 						<tr>
-							<th scope="col">Name</th>
-							<th scope="col">Status</th>
-							<th scope="col">Recipients source</th>
-							<th scope="col">Sent</th>
-							<th scope="col">Recipients</th>
+							<th scope="col">{labels.name}</th>
+							<th scope="col">{labels.status}</th>
+							<th scope="col">{labels.source}</th>
+							<th scope="col">{labels.sent}</th>
+							<th scope="col">{labels.recipients}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -109,7 +144,7 @@
 									{#if campaign.status === 'sending' && campaign.delivery}
 										<span class="mdf-campaigns__live">
 											{campaign.delivery.sent}/{campaign.delivery.total}
-											· {campaign.delivery.failed} failed
+											· {labels.failed.replace('{{count}}', String(campaign.delivery.failed))}
 										</span>
 									{/if}
 								</td>
@@ -120,7 +155,7 @@
 						{:else}
 							<tr>
 								<td colspan="5" class="mdf-campaigns__empty">
-									No campaigns yet. Create one to send your first issue.
+									{labels.empty}
 								</td>
 							</tr>
 						{/each}
@@ -158,7 +193,7 @@
 		margin: 0;
 		max-width: 36rem;
 		font-size: 0.9375rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-campaigns__actions {
@@ -175,9 +210,9 @@
 
 	.mdf-campaigns__table-wrap {
 		overflow: hidden;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.875rem;
-		background: var(--card, #fff);
+		background: var(--mdf-surface);
 	}
 
 	.mdf-campaigns__table {
@@ -190,13 +225,13 @@
 	.mdf-campaigns__table td {
 		padding: 0.75rem 1rem;
 		text-align: left;
-		border-bottom: 1px solid var(--border, #e2e8f0);
+		border-bottom: 1px solid var(--mdf-border);
 		vertical-align: middle;
 	}
 
 	.mdf-campaigns__table thead th {
 		font-weight: 500;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-campaigns__table tbody th {
@@ -213,7 +248,7 @@
 	}
 
 	.mdf-campaigns__row:hover {
-		background: var(--muted, #f8fafc);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-campaigns__link {
@@ -233,12 +268,12 @@
 
 	.mdf-campaigns__empty {
 		text-align: center;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		height: 5rem;
 	}
 
 	.mdf-campaigns__row.is-sending {
-		background: color-mix(in oklch, var(--primary, #2563eb) 4%, transparent);
+		background: color-mix(in oklch, var(--mdf-primary) 4%, transparent);
 	}
 
 	.mdf-campaigns__live {
@@ -246,6 +281,6 @@
 		margin-top: 0.25rem;
 		font-size: 0.75rem;
 		font-weight: 500;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 </style>

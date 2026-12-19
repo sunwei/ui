@@ -7,11 +7,33 @@
 	import type { StoreMetric, StoreProductCard as StoreProduct } from '../store-shared/index.js';
 	import { cn } from '../../lib/utils.js';
 
+	export type StoreHomeCopy = {
+		title: string;
+		description: string;
+		newProduct: string;
+		products: string;
+		productsDescription: string;
+		loading: string;
+		empty: string;
+	};
+
+	const DEFAULT_COPY: StoreHomeCopy = {
+		title: 'Store',
+		description: 'Manage products, pricing and sales.',
+		newProduct: '+ New Product',
+		products: 'Products',
+		productsDescription: 'Each product unlocks vault resources for buyers.',
+		loading: 'Loading products',
+		empty: 'No products yet. Create one to start selling.'
+	};
+
 	interface Props {
 		metrics?: StoreMetric[];
 		products?: StoreProduct[];
 		loading?: boolean;
 		class?: string;
+		copy?: Partial<StoreHomeCopy>;
+		showIntro?: boolean;
 		onNew?: () => void;
 		onSelect?: (product: StoreProduct) => void;
 	}
@@ -21,9 +43,13 @@
 		products = [],
 		loading = false,
 		class: className,
+		copy,
+		showIntro = true,
 		onNew,
 		onSelect
 	}: Props = $props();
+
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
 </script>
 
 <section
@@ -31,17 +57,19 @@
 	aria-labelledby="store-heading"
 	data-slot="store-home"
 >
-	<header class="mdf-store__header">
-		<div class="mdf-store__intro">
-			<h1 id="store-heading" class="mdf-store__title">Store</h1>
-			<p class="mdf-store__desc">Manage products, pricing and sales.</p>
-		</div>
-		<div class="mdf-store__actions">
-			<Button size="lg" class="rounded-full px-4 font-semibold" onclick={onNew}>
-				+ New Product
-			</Button>
-		</div>
-	</header>
+	{#if showIntro}
+		<header class="mdf-store__header">
+			<div class="mdf-store__intro">
+				<h1 id="store-heading" class="mdf-store__title">{labels.title}</h1>
+				<p class="mdf-store__desc">{labels.description}</p>
+			</div>
+			<div class="mdf-store__actions">
+				<Button size="lg" class="rounded-full px-4 font-semibold" onclick={onNew}>
+					{labels.newProduct}
+				</Button>
+			</div>
+		</header>
+	{/if}
 
 	<div class="mdf-store__kpis">
 		{#each metrics as metric (metric.id)}
@@ -55,12 +83,12 @@
 	</div>
 
 	<SettingsSection
-		title="Products"
-		description="Each product unlocks vault resources for buyers."
+		title={labels.products}
+		description={labels.productsDescription}
 		gap="1rem"
 	>
 		{#if loading}
-			<div class="mdf-store__grid" aria-busy="true" aria-label="Loading products">
+			<div class="mdf-store__grid" aria-busy="true" aria-label={labels.loading}>
 				{#each { length: 6 } as _, i (i)}
 					<div class="mdf-store__skel">
 						<Skeleton class="mdf-store__skel-cover" />
@@ -73,7 +101,7 @@
 				{/each}
 			</div>
 		{:else if products.length === 0}
-			<p class="mdf-store__empty">No products yet. Create one to start selling.</p>
+			<p class="mdf-store__empty">{labels.empty}</p>
 		{:else}
 			<ul class="mdf-store__grid">
 				{#each products as product (product.id)}
@@ -118,14 +146,14 @@
 		font-size: 1.75rem;
 		font-weight: 600;
 		letter-spacing: -0.03em;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-store__desc {
 		margin: 0;
 		max-width: 36rem;
 		font-size: 0.9375rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-store__actions {
@@ -158,9 +186,9 @@
 
 	.mdf-store__skel {
 		overflow: hidden;
-		border: 1px solid var(--border);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.85rem;
-		background: var(--card);
+		background: var(--mdf-surface);
 	}
 
 	.mdf-store__skel-cover {
@@ -182,8 +210,8 @@
 		padding: 2rem 1rem;
 		text-align: center;
 		font-size: 0.875rem;
-		color: var(--muted-foreground);
-		border: 1px dashed var(--border);
+		color: var(--mdf-muted-foreground);
+		border: 1px dashed var(--mdf-border);
 		border-radius: 0.85rem;
 	}
 </style>

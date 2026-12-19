@@ -81,7 +81,7 @@
 		margin: 0;
 		max-width: 40rem;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-settings-section__docs {

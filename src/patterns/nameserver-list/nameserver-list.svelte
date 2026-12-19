@@ -77,7 +77,7 @@
 <style>
 	.mdf-nameserver-list__header {
 		padding: 1rem 1.25rem 0.75rem;
-		border-bottom: 1px solid var(--border, #e2e8f0);
+		border-bottom: 1px solid var(--mdf-border);
 	}
 
 	.mdf-nameserver-list__title {
@@ -90,7 +90,7 @@
 	.mdf-nameserver-list__desc {
 		margin: 0.35rem 0 0;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-nameserver-list__rows {
@@ -104,7 +104,7 @@
 		align-items: center;
 		gap: 0.75rem;
 		padding: 0.65rem 1.25rem;
-		border-top: 1px solid color-mix(in oklch, var(--border, #e2e8f0) 80%, transparent);
+		border-top: 1px solid color-mix(in oklch, var(--mdf-border) 80%, transparent);
 	}
 
 	.mdf-nameserver-list__row:first-child {

@@ -9,7 +9,8 @@
 		audiencePersonPrimaryLabel,
 		audiencePersonSecondaryLabel,
 		audienceTagLabel,
-		type AudiencePersonRow
+		type AudiencePersonRow,
+		type AudiencePersonTag
 	} from '../audience-shared/index.js';
 
 	interface Props {
@@ -19,6 +20,14 @@
 		emptyText?: string;
 		/** shadcn data-table style filter placeholder */
 		searchPlaceholder?: string;
+		searchLabel?: string;
+		loadingLabel?: string;
+		personLabel?: string;
+		tagsLabel?: string;
+		addedLabel?: string;
+		sourceLabel?: string;
+		noResultsText?: string;
+		tagCopy?: Partial<Record<AudiencePersonTag, string>>;
 		class?: string;
 		onSelect?: (person: AudiencePersonRow) => void;
 	}
@@ -29,6 +38,14 @@
 		skeletonRows = 6,
 		emptyText = 'No people yet.',
 		searchPlaceholder = 'Search by email or name…',
+		searchLabel = 'Search people by email or name',
+		loadingLabel = 'Loading people',
+		personLabel = 'Person',
+		tagsLabel = 'Tags',
+		addedLabel = 'Added',
+		sourceLabel = 'Source',
+		noResultsText = 'No results.',
+		tagCopy,
 		class: className,
 		onSelect
 	}: Props = $props();
@@ -55,7 +72,7 @@
 			type="search"
 			placeholder={searchPlaceholder}
 			value={query}
-			aria-label="Search people by email or name"
+			aria-label={searchLabel}
 			disabled={loading}
 			oninput={(e) => {
 				query = e.currentTarget.value;
@@ -69,7 +86,7 @@
 				class="flex w-full flex-col gap-4 p-4"
 				aria-busy="true"
 				aria-live="polite"
-				aria-label="Loading people"
+				aria-label={loadingLabel}
 			>
 				{#each { length: skeletonRows } as _, i (i)}
 					<div class="flex items-center gap-4">
@@ -85,10 +102,10 @@
 			<table class="mdf-people-table__table">
 				<thead>
 					<tr>
-						<th scope="col">Person</th>
-						<th scope="col" class="mdf-people-table__col-hide">Tags</th>
-						<th scope="col" class="mdf-people-table__col-hide">Added</th>
-						<th scope="col" class="mdf-people-table__col-hide">Source</th>
+						<th scope="col">{personLabel}</th>
+						<th scope="col" class="mdf-people-table__col-hide">{tagsLabel}</th>
+						<th scope="col" class="mdf-people-table__col-hide">{addedLabel}</th>
+						<th scope="col" class="mdf-people-table__col-hide">{sourceLabel}</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -129,7 +146,7 @@
 								{:else}
 									<span class="mdf-people-table__tags">
 										{#each person.tags as tag (tag)}
-											<Badge variant="secondary">{audienceTagLabel(tag)}</Badge>
+											<Badge variant="secondary">{audienceTagLabel(tag, tagCopy)}</Badge>
 										{/each}
 									</span>
 								{/if}
@@ -142,7 +159,7 @@
 					{:else}
 						<tr>
 							<td colspan="4" class="mdf-people-table__empty-cell">
-								{noResults ? 'No results.' : emptyText}
+								{noResults ? noResultsText : emptyText}
 							</td>
 						</tr>
 					{/each}
@@ -168,9 +185,9 @@
 
 	.mdf-people-table__frame {
 		overflow: hidden;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.875rem;
-		background: var(--card, #fff);
+		background: var(--mdf-surface);
 	}
 
 	.mdf-people-table__table {
@@ -183,8 +200,8 @@
 		padding: 0.55rem 1rem;
 		text-align: left;
 		font-weight: 500;
-		color: var(--foreground, #0f172a);
-		border-bottom: 1px solid var(--border, #e2e8f0);
+		color: var(--mdf-foreground);
+		border-bottom: 1px solid var(--mdf-border);
 	}
 
 	.mdf-people-table__table tbody td,
@@ -192,7 +209,7 @@
 		padding: 0.75rem 1rem;
 		text-align: left;
 		font-weight: 500;
-		border-top: 1px solid var(--border, #e2e8f0);
+		border-top: 1px solid var(--mdf-border);
 		vertical-align: middle;
 	}
 
@@ -207,7 +224,7 @@
 	}
 
 	.mdf-people-table__row:hover {
-		background: var(--muted, #f8fafc);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-people-table__link {
@@ -244,7 +261,7 @@
 	.mdf-people-table__muted {
 		font-size: 0.8125rem;
 		font-weight: 500;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-people-table__tags {
@@ -257,7 +274,7 @@
 		height: 6rem;
 		text-align: center !important;
 		font-weight: 500;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		border-top: 0 !important;
 	}
 

@@ -3,5 +3,6 @@ export type {
 	ManageFormDraft,
 	ManageFormItem,
 	ManageFormPlacement,
-	ManageFormScope
+	ManageFormScope,
+	ManageFormsCopy
 } from './manage-forms.svelte';

@@ -2,6 +2,32 @@
 	import { BuildProgress } from '../build-progress/index.js';
 	import { cn } from '../../lib/utils.js';
 
+	export type EmailPreviewPanelCopy = {
+		previewAria: string;
+		chromeHint: string;
+		from: string;
+		to: string;
+		untitled: string;
+		emptyText: string;
+		previewFailed: string;
+		buildingPreview: string;
+		buildingDescription: string;
+		frameTitle: string;
+	};
+
+	const DEFAULT_COPY: EmailPreviewPanelCopy = {
+		previewAria: 'Email preview',
+		chromeHint: 'Inbox simulator · subject syncs with the form',
+		from: 'From',
+		to: 'To',
+		untitled: 'Untitled',
+		emptyText: 'Choose a note and theme to preview the email.',
+		previewFailed: 'Preview failed',
+		buildingPreview: 'Building email preview',
+		buildingDescription: 'Local preview · rendering note with theme',
+		frameTitle: 'Email body preview'
+	};
+
 	interface Props {
 		fromLabel?: string;
 		toLabel?: string;
@@ -16,6 +42,7 @@
 		buildError?: string;
 		emptyText?: string;
 		class?: string;
+		copy?: Partial<EmailPreviewPanelCopy>;
 	}
 
 	let {
@@ -27,30 +54,37 @@
 		buildPercentage = 0,
 		buildMessage = '',
 		buildError = '',
-		emptyText = 'Choose a note and theme to preview the email.',
-		class: className
+		emptyText,
+		class: className,
+		copy
 	}: Props = $props();
 
-	const chromeTitle = $derived(subject.trim() || 'Untitled');
+	const labels = $derived({
+		...DEFAULT_COPY,
+		...copy,
+		...(emptyText !== undefined ? { emptyText } : {})
+	});
+
+	const chromeTitle = $derived(subject.trim() || labels.untitled);
 </script>
 
 <aside
 	class={cn('mdf-email-preview', className)}
 	data-slot="email-preview-panel"
-	aria-label="Email preview"
+	aria-label={labels.previewAria}
 >
 	<header class="mdf-email-preview__chrome">
 		<p class="mdf-email-preview__chrome-title">{chromeTitle}</p>
-		<p class="mdf-email-preview__chrome-hint">Inbox simulator · subject syncs with the form</p>
+		<p class="mdf-email-preview__chrome-hint">{labels.chromeHint}</p>
 	</header>
 
 	<div class="mdf-email-preview__meta">
 		<div class="mdf-email-preview__meta-row">
-			<span>From</span>
+			<span>{labels.from}</span>
 			<strong>{fromLabel}</strong>
 		</div>
 		<div class="mdf-email-preview__meta-row">
-			<span>To</span>
+			<span>{labels.to}</span>
 			<strong>{toLabel}</strong>
 		</div>
 	</div>
@@ -60,8 +94,8 @@
 			<div class="mdf-email-preview__build">
 				<BuildProgress
 					kind="preview"
-					title={buildError ? 'Preview failed' : 'Building email preview'}
-					description={buildMessage || 'Local preview · rendering note with theme'}
+					title={buildError ? labels.previewFailed : labels.buildingPreview}
+					description={buildMessage || labels.buildingDescription}
 					percentage={buildPercentage}
 					error={buildError || undefined}
 				/>
@@ -69,12 +103,12 @@
 		{:else if previewSrc}
 			<iframe
 				class="mdf-email-preview__frame"
-				title="Email body preview"
+				title={labels.frameTitle}
 				sandbox="allow-same-origin allow-scripts"
 				src={previewSrc}
 			></iframe>
 		{:else}
-			<p class="mdf-email-preview__empty">{emptyText}</p>
+			<p class="mdf-email-preview__empty">{labels.emptyText}</p>
 		{/if}
 	</div>
 </aside>
@@ -85,16 +119,16 @@
 		flex-direction: column;
 		min-height: 28rem;
 		height: 100%;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.875rem;
-		background: var(--card, #fff);
+		background: var(--mdf-surface);
 		overflow: hidden;
 	}
 
 	.mdf-email-preview__chrome {
 		padding: 0.85rem 1rem;
-		border-bottom: 1px solid var(--border, #e2e8f0);
-		background: color-mix(in oklch, var(--muted, #f8fafc) 80%, transparent);
+		border-bottom: 1px solid var(--mdf-border);
+		background: color-mix(in oklch, var(--mdf-muted) 80%, transparent);
 	}
 
 	.mdf-email-preview__chrome-title {
@@ -107,7 +141,7 @@
 	.mdf-email-preview__chrome-hint {
 		margin: 0.15rem 0 0;
 		font-size: 0.75rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-email-preview__meta {
@@ -115,7 +149,7 @@
 		flex-direction: column;
 		gap: 0.35rem;
 		padding: 0.75rem 1rem;
-		border-bottom: 1px solid var(--border, #e2e8f0);
+		border-bottom: 1px solid var(--mdf-border);
 		font-size: 0.8125rem;
 	}
 
@@ -127,7 +161,7 @@
 	}
 
 	.mdf-email-preview__meta-row span {
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-email-preview__meta-row strong {
@@ -138,7 +172,7 @@
 	.mdf-email-preview__body {
 		flex: 1;
 		min-height: 16rem;
-		background: #f4f4f5;
+		background: var(--mdf-muted);
 		display: flex;
 		flex-direction: column;
 	}
@@ -153,7 +187,7 @@
 		height: 100%;
 		min-height: 18rem;
 		border: 0;
-		background: #fff;
+		background: var(--mdf-background);
 		flex: 1;
 	}
 
@@ -162,6 +196,6 @@
 		padding: 2.5rem 1.25rem;
 		text-align: center;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 </style>

@@ -55,15 +55,15 @@
 		gap: 0.15rem;
 		min-width: 0;
 		padding: 0.75rem 0.9rem;
-		border: 1px solid var(--border);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.5rem;
-		background: var(--background);
+		background: var(--mdf-background);
 	}
 
 	.mdf-metric-tile__label {
 		margin: 0;
 		font-size: 0.875rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-metric-tile__value {
@@ -72,20 +72,20 @@
 		font-weight: 700;
 		letter-spacing: -0.02em;
 		line-height: 1.2;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-metric-tile__hint {
 		margin: 0.15rem 0 0;
 		font-size: 0.8125rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-metric-tile__hint--down {
-		color: var(--destructive);
+		color: var(--mdf-danger);
 	}
 
 	.mdf-metric-tile__hint--up {
-		color: var(--primary);
+		color: var(--mdf-primary);
 	}
 </style>

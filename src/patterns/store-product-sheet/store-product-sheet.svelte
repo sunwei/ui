@@ -10,7 +10,10 @@
 	import { Badge } from '../../primitives/badge/index.js';
 	import { Input } from '../../primitives/input/index.js';
 	import { Textarea } from '../../primitives/textarea/index.js';
-	import { SettingsImagePicker } from '../settings-image-picker/index.js';
+	import {
+		SettingsImagePicker,
+		type SettingsImagePickerCopy
+	} from '../settings-image-picker/index.js';
 	import type { ImageSearchItem } from '../image-search-dialog/index.js';
 	import {
 		productBillingLabel,
@@ -22,6 +25,94 @@
 	} from '../store-shared/index.js';
 	import { cn } from '../../lib/utils.js';
 
+	export type StoreProductSheetCopy = {
+		productFallback: string;
+		description: string;
+		productInformation: string;
+		coverImage: string;
+		cover: string;
+		changeCover: string;
+		uploadCover: string;
+		coverClear: string;
+		noCoverSelected: string;
+		chooseCover: string;
+		productName: string;
+		productDescription: string;
+		pricingAria: string;
+		pricing: string;
+		interval: string;
+		monthly: string;
+		yearly: string;
+		price: string;
+		resourcesAria: string;
+		includedResources: string;
+		grantAll: string;
+		noScopes: string;
+		providersAria: string;
+		paymentProviders: string;
+		providersHint: string;
+		noProviders: string;
+		close: string;
+		saving: string;
+		saveChanges: string;
+		notFound: string;
+		billingOneTime: string;
+		billingRecurring: string;
+		billingFree: string;
+		syncSynced: string;
+		syncPending: string;
+		syncFailed: string;
+		syncNotConnected: string;
+		pageOne: string;
+		pageMany: string;
+		thisProject: string;
+		notInProject: string;
+	};
+
+	const DEFAULT_COPY: StoreProductSheetCopy = {
+		productFallback: 'Product',
+		description: 'Edit product details and review payment provider sync.',
+		productInformation: 'Product information',
+		coverImage: 'Cover image',
+		cover: 'Cover',
+		changeCover: 'Change cover',
+		uploadCover: 'Upload cover',
+		coverClear: 'Clear',
+		noCoverSelected: 'No cover selected',
+		chooseCover: 'Choose product cover',
+		productName: 'Product Name',
+		productDescription: 'Description',
+		pricingAria: 'Pricing',
+		pricing: 'Pricing',
+		interval: 'Interval',
+		monthly: 'Monthly',
+		yearly: 'Yearly',
+		price: 'Price ({{currency}})',
+		resourcesAria: 'Resources',
+		includedResources: 'Included resources',
+		grantAll: 'Grant all (`*`)',
+		noScopes: 'No Access scopes available.',
+		providersAria: 'Payment providers',
+		paymentProviders: 'Payment providers',
+		providersHint: 'Listings sync after publish. More platforms can appear here as they connect.',
+		noProviders: 'No payment providers synced yet.',
+		close: 'Close',
+		saving: 'Saving…',
+		saveChanges: 'Save changes',
+		notFound: 'Product not found.',
+		billingOneTime: 'One-time payment',
+		billingRecurring: 'Recurring subscription',
+		billingFree: 'Free product',
+		syncSynced: 'Synced',
+		syncPending: 'Pending',
+		syncFailed: 'Sync failed',
+		syncNotConnected: 'Not connected',
+		pageOne: '1 page',
+		pageMany: '{{count}} pages',
+		thisProject: 'This project',
+		notInProject: 'Not in project'
+	};
+
 	interface Props {
 		open?: boolean;
 		product?: StoreProductDetail | null;
@@ -30,6 +121,8 @@
 		busy?: boolean;
 		error?: string;
 		class?: string;
+		copy?: Partial<StoreProductSheetCopy>;
+		imagePickerCopy?: Partial<SettingsImagePickerCopy>;
 		onSave?: (product: StoreProductDetail) => void | Promise<void>;
 	}
 
@@ -41,8 +134,12 @@
 		busy = false,
 		error = '',
 		class: className,
+		copy,
+		imagePickerCopy,
 		onSave
 	}: Props = $props();
+
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
 
 	let draft = $state<StoreProductDetail | null>(null);
 
@@ -58,9 +155,10 @@
 	});
 
 	const coverSrc = $derived.by(() => {
-		if (!draft) return null;
-		if (draft.imageUrl) return draft.imageUrl;
-		return coverImages.find((i) => i.path === draft.imagePath)?.src || null;
+		const current = draft;
+		if (!current) return null;
+		if (current.imageUrl) return current.imageUrl;
+		return coverImages.find((i) => i.path === current.imagePath)?.src || null;
 	});
 
 	function patch(partial: Partial<StoreProductDetail>) {
@@ -91,8 +189,8 @@
 		)}
 	>
 		<SheetHeader>
-			<SheetTitle>{draft?.name || product?.name || 'Product'}</SheetTitle>
-			<SheetDescription>Edit product details and review payment provider sync.</SheetDescription>
+			<SheetTitle>{draft?.name || product?.name || labels.productFallback}</SheetTitle>
+			<SheetDescription>{labels.description}</SheetDescription>
 		</SheetHeader>
 
 		<div class="mdf-store-product-sheet__body">
@@ -101,17 +199,19 @@
 			{/if}
 
 			{#if draft}
-				<section class="mdf-store-product-sheet__section" aria-label="Product information">
+				<section class="mdf-store-product-sheet__section" aria-label={labels.productInformation}>
 					<div class="mdf-store-product-sheet__field">
-						<span>Cover image</span>
+						<span>{labels.coverImage}</span>
 						<SettingsImagePicker
-							label="Cover"
+							label={labels.cover}
 							path={draft.imagePath}
 							src={coverSrc}
 							images={coverImages}
-							chooseLabel={draft.imagePath ? 'Change cover' : 'Upload cover'}
-							emptyLabel="No cover selected"
-							dialogTitle="Choose product cover"
+							chooseLabel={draft.imagePath ? labels.changeCover : labels.uploadCover}
+							clearLabel={labels.coverClear}
+							emptyLabel={labels.noCoverSelected}
+							dialogTitle={labels.chooseCover}
+							copy={imagePickerCopy}
 							onChange={(path) => {
 								const match = coverImages.find((i) => i.path === path);
 								patch({
@@ -122,7 +222,7 @@
 						/>
 					</div>
 					<label class="mdf-store-product-sheet__field">
-						<span>Product Name</span>
+						<span>{labels.productName}</span>
 						<Input
 							class="h-10 rounded-full w-full"
 							value={draft.name}
@@ -130,7 +230,7 @@
 						/>
 					</label>
 					<label class="mdf-store-product-sheet__field">
-						<span>Description</span>
+						<span>{labels.productDescription}</span>
 						<Textarea
 							class="min-h-24 rounded-xl w-full"
 							value={draft.description}
@@ -139,8 +239,8 @@
 					</label>
 				</section>
 
-				<section class="mdf-store-product-sheet__section" aria-label="Pricing">
-					<p class="mdf-store-product-sheet__label">Pricing</p>
+				<section class="mdf-store-product-sheet__section" aria-label={labels.pricingAria}>
+					<p class="mdf-store-product-sheet__label">{labels.pricing}</p>
 					<div class="mdf-store-product-sheet__radios" role="radiogroup">
 						{#each (['one_time', 'recurring', 'free'] as ProductBillingModel[]) as model (model)}
 							<label class="mdf-store-product-sheet__radio">
@@ -151,14 +251,18 @@
 									checked={draft.billing === model}
 									onchange={() => patch({ billing: model })}
 								/>
-								<span>{productBillingLabel(model)}</span>
+								<span>{productBillingLabel(model, {
+									one_time: labels.billingOneTime,
+									recurring: labels.billingRecurring,
+									free: labels.billingFree
+								})}</span>
 							</label>
 						{/each}
 					</div>
 					{#if draft.billing !== 'free'}
 						{#if draft.billing === 'recurring'}
 							<label class="mdf-store-product-sheet__field">
-								<span>Interval</span>
+								<span>{labels.interval}</span>
 								<select
 									class="mdf-store-product-sheet__select"
 									value={draft.interval}
@@ -167,13 +271,13 @@
 											interval: e.currentTarget.value === 'year' ? 'year' : 'month'
 										})}
 								>
-									<option value="month">Monthly</option>
-									<option value="year">Yearly</option>
+									<option value="month">{labels.monthly}</option>
+									<option value="year">{labels.yearly}</option>
 								</select>
 							</label>
 						{/if}
 						<label class="mdf-store-product-sheet__field">
-							<span>Price ({draft.currency})</span>
+							<span>{labels.price.replace('{{currency}}', draft.currency)}</span>
 							<Input
 								class="h-10 rounded-full w-full"
 								inputmode="decimal"
@@ -185,8 +289,8 @@
 					<p class="mdf-store-product-sheet__hint">{draft.salesLabel}</p>
 				</section>
 
-				<section class="mdf-store-product-sheet__section" aria-label="Resources">
-					<p class="mdf-store-product-sheet__label">Included resources</p>
+				<section class="mdf-store-product-sheet__section" aria-label={labels.resourcesAria}>
+					<p class="mdf-store-product-sheet__label">{labels.includedResources}</p>
 					<label class="mdf-store-product-sheet__grant">
 						<input
 							type="checkbox"
@@ -194,10 +298,10 @@
 							onchange={(e) =>
 								patch({
 									grantAll: e.currentTarget.checked,
-									resourceIds: e.currentTarget.checked ? [] : draft.resourceIds
+									resourceIds: e.currentTarget.checked ? [] : (draft?.resourceIds ?? [])
 								})}
 						/>
-						<span>Grant all (`*`)</span>
+						<span>{labels.grantAll}</span>
 					</label>
 					{#if !draft.grantAll}
 						<div class="mdf-store-product-sheet__scopes">
@@ -210,20 +314,20 @@
 									/>
 									<span>
 										<strong>{resource.name}</strong>
-										<small>{productResourceMeta(resource)}</small>
+										<small>{productResourceMeta(resource, labels)}</small>
 									</span>
 								</label>
 							{:else}
-								<p class="mdf-store-product-sheet__hint">No Access scopes available.</p>
+								<p class="mdf-store-product-sheet__hint">{labels.noScopes}</p>
 							{/each}
 						</div>
 					{/if}
 				</section>
 
-				<section class="mdf-store-product-sheet__providers" aria-label="Payment providers">
-					<p class="mdf-store-product-sheet__label">Payment providers</p>
+				<section class="mdf-store-product-sheet__providers" aria-label={labels.providersAria}>
+					<p class="mdf-store-product-sheet__label">{labels.paymentProviders}</p>
 					<p class="mdf-store-product-sheet__hint">
-						Listings sync after publish. More platforms can appear here as they connect.
+						{labels.providersHint}
 					</p>
 					<ul class="mdf-store-product-sheet__listing">
 						{#each draft.listings as listing (listing.providerId)}
@@ -245,12 +349,17 @@
 										listing.syncStatus === 'pending' && 'mdf-store-product-sheet__sync--pending'
 									)}
 								>
-									{productListingSyncLabel(listing.syncStatus)}
+									{productListingSyncLabel(listing.syncStatus, {
+										synced: labels.syncSynced,
+										pending: labels.syncPending,
+										failed: labels.syncFailed,
+										not_connected: labels.syncNotConnected
+									})}
 								</Badge>
 							</li>
 						{:else}
 							<li class="mdf-store-product-sheet__listing-empty">
-								No payment providers synced yet.
+								{labels.noProviders}
 							</li>
 						{/each}
 					</ul>
@@ -264,7 +373,7 @@
 						disabled={busy}
 						onclick={() => (open = false)}
 					>
-						Close
+						{labels.close}
 					</Button>
 					<Button
 						type="button"
@@ -272,11 +381,11 @@
 						disabled={busy || !draft.name.trim()}
 						onclick={() => void save()}
 					>
-						{busy ? 'Saving…' : 'Save changes'}
+						{busy ? labels.saving : labels.saveChanges}
 					</Button>
 				</div>
 			{:else}
-				<p class="mdf-store-product-sheet__hint">Product not found.</p>
+				<p class="mdf-store-product-sheet__hint">{labels.notFound}</p>
 			{/if}
 		</div>
 	</SheetContent>
@@ -301,16 +410,16 @@
 
 	.mdf-store-product-sheet__providers {
 		padding: 0.9rem 1rem;
-		border: 1px solid var(--border);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.85rem;
-		background: var(--card);
+		background: var(--mdf-surface);
 	}
 
 	.mdf-store-product-sheet__label {
 		margin: 0;
 		font-size: 0.8125rem;
 		font-weight: 650;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-store-product-sheet__field {
@@ -319,7 +428,7 @@
 		gap: 0.35rem;
 		font-size: 0.8125rem;
 		font-weight: 600;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-store-product-sheet__radios {
@@ -337,7 +446,7 @@
 		margin: 0;
 		font-size: 0.875rem;
 		font-weight: 500;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 		cursor: pointer;
 	}
 
@@ -345,17 +454,17 @@
 	.mdf-store-product-sheet__grant input,
 	.mdf-store-product-sheet__scope input {
 		margin-top: 0.15rem;
-		accent-color: var(--primary);
+		accent-color: var(--mdf-primary);
 	}
 
 	.mdf-store-product-sheet__select {
 		height: 2.5rem;
 		width: 100%;
 		padding: 0 0.85rem;
-		border: 1px solid var(--border);
+		border: 1px solid var(--mdf-border);
 		border-radius: 9999px;
-		background: var(--background);
-		color: var(--foreground);
+		background: var(--mdf-background);
+		color: var(--mdf-foreground);
 		font: inherit;
 		font-size: 0.875rem;
 		box-sizing: border-box;
@@ -364,7 +473,7 @@
 	.mdf-store-product-sheet__hint {
 		margin: 0;
 		font-size: 0.8125rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-store-product-sheet__scopes {
@@ -374,7 +483,7 @@
 		max-height: 12rem;
 		overflow: auto;
 		padding: 0.55rem 0.65rem;
-		border: 1px solid var(--border);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.65rem;
 	}
 
@@ -391,7 +500,7 @@
 
 	.mdf-store-product-sheet__scope small {
 		font-size: 0.75rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-store-product-sheet__listing {
@@ -420,26 +529,26 @@
 		display: block;
 		margin-top: 0.1rem;
 		font-size: 0.75rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-store-product-sheet__listing-empty {
 		font-size: 0.8125rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	:global(.mdf-store-product-sheet__sync--ok) {
-		color: color-mix(in oklch, var(--primary) 75%, var(--foreground));
-		background: color-mix(in oklch, var(--primary) 12%, var(--secondary));
+		color: color-mix(in oklch, var(--mdf-primary) 75%, var(--mdf-foreground));
+		background: color-mix(in oklch, var(--mdf-primary) 12%, var(--secondary));
 	}
 
 	:global(.mdf-store-product-sheet__sync--pending) {
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	:global(.mdf-store-product-sheet__sync--bad) {
-		color: var(--destructive);
-		background: color-mix(in oklch, var(--destructive) 12%, var(--secondary));
+		color: var(--mdf-danger);
+		background: color-mix(in oklch, var(--mdf-danger) 12%, var(--secondary));
 	}
 
 	.mdf-store-product-sheet__footer {
@@ -454,8 +563,8 @@
 		margin: 0;
 		padding: 0.65rem 0.75rem;
 		border-radius: 0.55rem;
-		background: color-mix(in oklch, var(--destructive) 12%, var(--background));
-		color: var(--destructive);
+		background: color-mix(in oklch, var(--mdf-danger) 12%, var(--mdf-background));
+		color: var(--mdf-danger);
 		font-size: 0.8125rem;
 	}
 </style>

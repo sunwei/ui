@@ -68,6 +68,7 @@
 	<SetupSteps
 		{steps}
 		current={stepIndex}
+		ariaLabel="Steps"
 		onStepClick={(step, index) => {
 			if (index === 0) onStepEnter?.();
 		}}

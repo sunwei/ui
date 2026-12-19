@@ -49,6 +49,6 @@
 		flex-shrink: 0;
 		font-size: 0.75rem;
 		font-weight: 500;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 </style>

@@ -1,6 +1,6 @@
 export { default as ProfileMenu } from './profile-menu.svelte';
 export { default as ProfileMenuItem } from './profile-menu-item.svelte';
-export type { ProfileAppearance } from './profile-menu.svelte';
+export type { ProfileAppearance, ProfileMenuCopy } from './profile-menu.svelte';
 export type {
 	ProfileMenuGroupSpec,
 	ProfileMenuItemId,

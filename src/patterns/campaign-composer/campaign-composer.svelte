@@ -4,8 +4,14 @@
 	import { Input } from '../../primitives/input/index.js';
 	import { SettingsSection } from '../settings-section/index.js';
 	import { ListSearchDialog, type ListSearchItem } from '../list-search-dialog/index.js';
-	import { EmailPreviewPanel } from '../email-preview-panel/index.js';
-	import { CampaignSendProgress } from '../campaign-send-progress/index.js';
+	import {
+		EmailPreviewPanel,
+		type EmailPreviewPanelCopy
+	} from '../email-preview-panel/index.js';
+	import {
+		CampaignSendProgress,
+		type CampaignSendProgressCopy
+	} from '../campaign-send-progress/index.js';
 	import {
 		type CampaignDeliveryStats,
 		type CampaignDraft,
@@ -18,6 +24,124 @@
 	import { cn } from '../../lib/utils.js';
 
 	export type CampaignComposerMode = 'edit' | 'sending' | 'done';
+
+	export type CampaignComposerCopy = {
+		ariaLabel: string;
+		back: string;
+		titleNew: string;
+		titleSending: string;
+		titleDone: string;
+		descriptionEdit: string;
+		descriptionSending: string;
+		descriptionDone: string;
+		campaignFallback: string;
+		continueInBackground: string;
+		backToCampaigns: string;
+		detailsTitle: string;
+		detailsDescription: string;
+		campaignName: string;
+		campaignNamePlaceholder: string;
+		emailSubject: string;
+		emailSubjectPlaceholder: string;
+		recipientsTitle: string;
+		recipientsDescription: string;
+		audienceForm: string;
+		selectForm: string;
+		recipientsFrom: string;
+		contentTitle: string;
+		contentDescription: string;
+		markdownNote: string;
+		noNoteSelected: string;
+		chooseNote: string;
+		theme: string;
+		selectTheme: string;
+		identityTitle: string;
+		identityDescription: string;
+		fromAddress: string;
+		selectSender: string;
+		addSendingAddress: string;
+		replyTo: string;
+		replyToPlaceholder: string;
+		testSendTitle: string;
+		testSendDescription: string;
+		testEmail: string;
+		testEmailPlaceholder: string;
+		sending: string;
+		sendTest: string;
+		starting: string;
+		sendTo: string;
+		previewFromFallback: string;
+		previewToFallback: string;
+		previewSubjectFallback: string;
+		previewWaiting: string;
+		previewEmpty: string;
+		chooseNoteTitle: string;
+		chooseNoteDescription: string;
+		searchNotes: string;
+		noNotes: string;
+		noNotesMatch: string;
+	};
+
+	const DEFAULT_COPY: CampaignComposerCopy = {
+		ariaLabel: 'New campaign',
+		back: '← Campaigns',
+		titleNew: 'New campaign',
+		titleSending: 'Sending campaign',
+		titleDone: 'Campaign sent',
+		descriptionEdit:
+			'Fill in the left panel. Note + theme builds like Agent preview; subject syncs to the simulator title.',
+		descriptionSending:
+			'Delivery is a long-running queue. You can return to the list and reopen progress anytime.',
+		descriptionDone:
+			'Your campaign finished. Stats below show sent, delivered, and failed counts.',
+		campaignFallback: 'Campaign',
+		continueInBackground: 'Continue in background',
+		backToCampaigns: 'Back to Campaigns',
+		detailsTitle: '1. Campaign details',
+		detailsDescription: 'Internal name and the subject line subscribers see.',
+		campaignName: 'Campaign name',
+		campaignNamePlaceholder: 'April issue',
+		emailSubject: 'Email subject',
+		emailSubjectPlaceholder: 'What’s new this week',
+		recipientsTitle: '2. Recipients',
+		recipientsDescription: 'One subscribe form from Manage → Forms. Counts are active subscribers.',
+		audienceForm: 'Audience form',
+		selectForm: 'Select a form…',
+		recipientsFrom: '{{count}} recipients from',
+		contentTitle: '3. Content',
+		contentDescription: 'Pick a vault Markdown note and a newsletter theme for rendering.',
+		markdownNote: 'Markdown note',
+		noNoteSelected: 'No note selected',
+		chooseNote: 'Choose note',
+		theme: 'Theme',
+		selectTheme: 'Select a theme…',
+		identityTitle: '4. Sending identity',
+		identityDescription: 'From address uses a verified email domain. Reply-to reaches your inbox.',
+		fromAddress: 'From address',
+		selectSender: 'Select a sender…',
+		addSendingAddress: '+ Add sending address',
+		replyTo: 'Reply-to',
+		replyToPlaceholder: 'you@company.com',
+		testSendTitle: '5. Test & send',
+		testSendDescription: 'Send yourself a real test, then dispatch to the form audience.',
+		testEmail: 'Test email',
+		testEmailPlaceholder: 'you@example.com',
+		sending: 'Sending…',
+		sendTest: 'Send test',
+		starting: 'Starting…',
+		sendTo: 'Send to {{count}} recipients',
+		previewFromFallback: 'newsletter@example.com',
+		previewToFallback: 'subscriber@example.com',
+		previewSubjectFallback: 'Subject line',
+		previewWaiting: 'Waiting for local preview build…',
+		previewEmpty: 'Choose a note and theme to build a local preview.',
+		chooseNoteTitle: 'Choose Markdown note',
+		chooseNoteDescription:
+			'Search vault notes by name or path. The note is rendered with the selected theme.',
+		searchNotes: 'Search notes',
+		noNotes: 'No Markdown notes found.',
+		noNotesMatch: 'No notes match that search.'
+	};
 
 	interface Props {
 		draft?: CampaignDraft;
@@ -40,6 +164,9 @@
 		testing?: boolean;
 		error?: string;
 		class?: string;
+		copy?: Partial<CampaignComposerCopy>;
+		previewCopy?: Partial<EmailPreviewPanelCopy>;
+		progressCopy?: Partial<CampaignSendProgressCopy>;
 		onBack?: () => void;
 		/** Leave send running and return to the campaigns list. */
 		onRunInBackground?: () => void;
@@ -79,6 +206,9 @@
 		testing = false,
 		error = '',
 		class: className,
+		copy,
+		previewCopy,
+		progressCopy,
 		onBack,
 		onRunInBackground,
 		onDraftChange,
@@ -87,6 +217,8 @@
 		onSend,
 		onDone
 	}: Props = $props();
+
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
 
 	let filePickerOpen = $state(false);
 
@@ -116,6 +248,10 @@
 		)
 	);
 
+	const pageTitle = $derived(
+		mode === 'done' ? labels.titleDone : mode === 'sending' ? labels.titleSending : labels.titleNew
+	);
+
 	function patch(partial: Partial<CampaignDraft>) {
 		draft = { ...draft, ...partial };
 		onDraftChange?.(draft);
@@ -128,26 +264,25 @@
 
 <section
 	class={cn('mdf-campaign-composer', className)}
-	aria-label="New campaign"
+	aria-label={labels.ariaLabel}
 	data-slot="campaign-composer"
 >
 	<header class="mdf-campaign-composer__header">
 		{#if onBack}
 			<button type="button" class="mdf-campaign-composer__back" onclick={onBack}>
-				← Campaigns
+				{labels.back}
 			</button>
 		{/if}
 		<h1 class="mdf-campaign-composer__title">
-			{mode === 'done' ? 'Campaign sent' : mode === 'sending' ? 'Sending campaign' : 'New campaign'}
+			{pageTitle}
 		</h1>
 		<p class="mdf-campaign-composer__desc">
 			{#if mode === 'edit'}
-				Fill in the left panel. Note + theme builds like Agent preview; subject syncs to the
-				simulator title.
+				{labels.descriptionEdit}
 			{:else if mode === 'sending'}
-				Delivery is a long-running queue. You can return to the list and reopen progress anytime.
+				{labels.descriptionSending}
 			{:else}
-				Your campaign finished. Stats below show sent, delivered, and failed counts.
+				{labels.descriptionDone}
 			{/if}
 		</p>
 	</header>
@@ -159,11 +294,12 @@
 	{#if mode === 'sending' || mode === 'done'}
 		<section class="mdf-campaign-composer__progress">
 			<CampaignSendProgress
-				title={draft.name || 'Campaign'}
+				title={draft.name || labels.campaignFallback}
 				message={sendMessage}
 				percentage={sendPercentage}
 				phases={sendPhases}
 				delivery={sendDelivery ?? undefined}
+				copy={progressCopy}
 			/>
 			<div class="mdf-campaign-composer__footer">
 				{#if mode === 'sending' && onRunInBackground}
@@ -174,12 +310,12 @@
 						class="rounded-full font-semibold"
 						onclick={onRunInBackground}
 					>
-						Continue in background
+						{labels.continueInBackground}
 					</Button>
 				{/if}
 				{#if mode === 'done'}
 					<Button type="button" size="lg" class="rounded-full font-semibold" onclick={onDone}>
-						Back to Campaigns
+						{labels.backToCampaigns}
 					</Button>
 				{/if}
 			</div>
@@ -188,24 +324,24 @@
 		<div class="mdf-campaign-composer__layout">
 			<div class="mdf-campaign-composer__form">
 				<SettingsSection
-					title="1. Campaign details"
-					description="Internal name and the subject line subscribers see."
+					title={labels.detailsTitle}
+					description={labels.detailsDescription}
 					gap="0.85rem"
 				>
 					<label class="mdf-campaign-composer__field">
-						<span>Campaign name</span>
+						<span>{labels.campaignName}</span>
 						<Input
 							class="h-9"
-							placeholder="April issue"
+							placeholder={labels.campaignNamePlaceholder}
 							value={draft.name}
 							oninput={(e) => patch({ name: e.currentTarget.value })}
 						/>
 					</label>
 					<label class="mdf-campaign-composer__field">
-						<span>Email subject</span>
+						<span>{labels.emailSubject}</span>
 						<Input
 							class="h-9"
-							placeholder="What’s new this week"
+							placeholder={labels.emailSubjectPlaceholder}
 							value={draft.subject}
 							oninput={(e) => patch({ subject: e.currentTarget.value })}
 						/>
@@ -213,18 +349,18 @@
 				</SettingsSection>
 
 				<SettingsSection
-					title="2. Recipients"
-					description="One subscribe form from Manage → Forms. Counts are active subscribers."
+					title={labels.recipientsTitle}
+					description={labels.recipientsDescription}
 					gap="0.85rem"
 				>
 					<label class="mdf-campaign-composer__field">
-						<span>Audience form</span>
+						<span>{labels.audienceForm}</span>
 						<select
 							class="mdf-campaign-composer__select"
 							value={draft.formId}
 							onchange={(e) => patch({ formId: e.currentTarget.value })}
 						>
-							<option value="">Select a form…</option>
+							<option value="">{labels.selectForm}</option>
 							{#each forms as form (form.id)}
 								<option value={form.id}>
 									{form.title}
@@ -236,24 +372,27 @@
 					</label>
 					{#if selectedForm}
 						<p class="mdf-campaign-composer__hint">
-							{selectedForm.subscriberCount.toLocaleString()} recipients from
+							{labels.recipientsFrom.replace(
+								'{{count}}',
+								selectedForm.subscriberCount.toLocaleString()
+							)}
 							<strong>{selectedForm.title}</strong>
 						</p>
 					{/if}
 				</SettingsSection>
 
 				<SettingsSection
-					title="3. Content"
-					description="Pick a vault Markdown note and a newsletter theme for rendering."
+					title={labels.contentTitle}
+					description={labels.contentDescription}
 					gap="0.85rem"
 				>
 					<div class="mdf-campaign-composer__field">
-						<span>Markdown note</span>
+						<span>{labels.markdownNote}</span>
 						<div class="mdf-campaign-composer__file-row">
 							<p class="mdf-campaign-composer__file-value">
 								{selectedFile
 									? selectedFile.title || selectedFile.path
-									: 'No note selected'}
+									: labels.noNoteSelected}
 							</p>
 							<Button
 								type="button"
@@ -261,7 +400,7 @@
 								class="rounded-full shrink-0"
 								onclick={() => (filePickerOpen = true)}
 							>
-								Choose note
+								{labels.chooseNote}
 							</Button>
 						</div>
 						{#if selectedFile}
@@ -269,13 +408,13 @@
 						{/if}
 					</div>
 					<label class="mdf-campaign-composer__field">
-						<span>Theme</span>
+						<span>{labels.theme}</span>
 						<select
 							class="mdf-campaign-composer__select"
 							value={draft.themeId}
 							onchange={(e) => patch({ themeId: e.currentTarget.value })}
 						>
-							<option value="">Select a theme…</option>
+							<option value="">{labels.selectTheme}</option>
 							{#each themes as theme (theme.id)}
 								<option value={theme.id}>{theme.label}</option>
 							{/each}
@@ -284,12 +423,12 @@
 				</SettingsSection>
 
 				<SettingsSection
-					title="4. Sending identity"
-					description="From address uses a verified email domain. Reply-to reaches your inbox."
+					title={labels.identityTitle}
+					description={labels.identityDescription}
 					gap="0.85rem"
 				>
 					<label class="mdf-campaign-composer__field">
-						<span>From address</span>
+						<span>{labels.fromAddress}</span>
 						<select
 							class="mdf-campaign-composer__select"
 							value={draft.senderId}
@@ -302,7 +441,7 @@
 								});
 							}}
 						>
-							<option value="">Select a sender…</option>
+							<option value="">{labels.selectSender}</option>
 							{#each senders as sender (sender.id)}
 								<option value={sender.id}>
 									{sender.fromName} &lt;{sender.fromEmail}&gt;
@@ -317,7 +456,7 @@
 							class="rounded-full"
 							onclick={() => onAddSender?.()}
 						>
-							+ Add sending address
+							{labels.addSendingAddress}
 						</Button>
 						{#if selectedSender}
 							<span class="mdf-campaign-composer__ok">
@@ -327,11 +466,11 @@
 						{/if}
 					</div>
 					<label class="mdf-campaign-composer__field">
-						<span>Reply-to</span>
+						<span>{labels.replyTo}</span>
 						<Input
 							class="h-9"
 							type="email"
-							placeholder="you@company.com"
+							placeholder={labels.replyToPlaceholder}
 							value={draft.replyTo}
 							oninput={(e) => patch({ replyTo: e.currentTarget.value })}
 						/>
@@ -339,17 +478,17 @@
 				</SettingsSection>
 
 				<SettingsSection
-					title="5. Test & send"
-					description="Send yourself a real test, then dispatch to the form audience."
+					title={labels.testSendTitle}
+					description={labels.testSendDescription}
 					gap="0.85rem"
 				>
 					<label class="mdf-campaign-composer__field">
-						<span>Test email</span>
+						<span>{labels.testEmail}</span>
 						<div class="mdf-campaign-composer__file-row">
 							<Input
 								class="h-9 flex-1"
 								type="email"
-								placeholder="you@example.com"
+								placeholder={labels.testEmailPlaceholder}
 								value={draft.testEmail}
 								oninput={(e) => patch({ testEmail: e.currentTarget.value })}
 							/>
@@ -360,7 +499,7 @@
 								disabled={!draft.testEmail.trim() || testing || busy || !canSend}
 								onclick={() => void onTestSend?.()}
 							>
-								{testing ? 'Sending…' : 'Send test'}
+								{testing ? labels.sending : labels.sendTest}
 							</Button>
 						</div>
 					</label>
@@ -373,8 +512,11 @@
 							onclick={() => void onSend?.()}
 						>
 							{busy
-								? 'Starting…'
-								: `Send to ${selectedForm?.subscriberCount.toLocaleString() ?? 0} recipients`}
+								? labels.starting
+								: labels.sendTo.replace(
+										'{{count}}',
+										selectedForm?.subscriberCount.toLocaleString() ?? '0'
+									)}
 						</Button>
 					</div>
 				</SettingsSection>
@@ -382,19 +524,18 @@
 
 			<div class="mdf-campaign-composer__preview">
 				<EmailPreviewPanel
-					fromLabel={selectedSender?.fromEmail || 'newsletter@example.com'}
-					toLabel={draft.testEmail.trim() || 'subscriber@example.com'}
-					subject={draft.subject || 'Subject line'}
+					fromLabel={selectedSender?.fromEmail || labels.previewFromFallback}
+					toLabel={draft.testEmail.trim() || labels.previewToFallback}
+					subject={draft.subject || labels.previewSubjectFallback}
 					{previewSrc}
 					building={previewBuilding}
 					buildPercentage={previewPercentage}
 					buildMessage={previewMessage}
 					buildError={previewError}
 					emptyText={
-						selectedFile && selectedTheme
-							? 'Waiting for local preview build…'
-							: 'Choose a note and theme to build a local preview.'
+						selectedFile && selectedTheme ? labels.previewWaiting : labels.previewEmpty
 					}
+					copy={previewCopy}
 				/>
 			</div>
 		</div>
@@ -403,11 +544,11 @@
 
 <ListSearchDialog
 	bind:open={filePickerOpen}
-	title="Choose Markdown note"
-	description="Search vault notes by name or path. The note is rendered with the selected theme."
-	placeholder="Search notes"
-	emptyText="No Markdown notes found."
-	noMatchText="No notes match that search."
+	title={labels.chooseNoteTitle}
+	description={labels.chooseNoteDescription}
+	placeholder={labels.searchNotes}
+	emptyText={labels.noNotes}
+	noMatchText={labels.noNotesMatch}
 	items={fileItems}
 	onSelect={onPickFile}
 />
@@ -427,12 +568,12 @@
 		margin: 0 0 0.75rem;
 		font: inherit;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		cursor: pointer;
 	}
 
 	.mdf-campaign-composer__back:hover {
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 		text-decoration: underline;
 	}
 
@@ -447,15 +588,15 @@
 		margin: 0;
 		max-width: 40rem;
 		font-size: 0.9375rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-campaign-composer__error {
 		margin: 0;
 		padding: 0.7rem 0.85rem;
 		border-radius: 0.65rem;
-		background: color-mix(in oklch, var(--destructive, #dc2626) 12%, white);
-		color: var(--destructive, #dc2626);
+		background: color-mix(in oklch, var(--mdf-danger) 12%, var(--mdf-background));
+		color: var(--mdf-danger);
 		font-size: 0.875rem;
 	}
 
@@ -486,17 +627,17 @@
 		gap: 0.35rem;
 		font-size: 0.8125rem;
 		font-weight: 600;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-campaign-composer__select {
 		height: 2.25rem;
 		width: 100%;
 		padding: 0 0.7rem;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.55rem;
-		background: var(--background, #fff);
-		color: var(--foreground, #0f172a);
+		background: var(--mdf-background);
+		color: var(--mdf-foreground);
 		font: inherit;
 		font-size: 0.875rem;
 		font-weight: 500;
@@ -506,7 +647,7 @@
 		margin: 0;
 		font-size: 0.8125rem;
 		font-weight: 500;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-campaign-composer__file-row,
@@ -523,11 +664,11 @@
 		min-width: 0;
 		margin: 0;
 		padding: 0.45rem 0.7rem;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.55rem;
 		font-size: 0.875rem;
 		font-weight: 500;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		overflow-wrap: anywhere;
 	}
 
@@ -537,7 +678,7 @@
 		gap: 0.3rem;
 		font-size: 0.8125rem;
 		font-weight: 600;
-		color: var(--primary);
+		color: var(--mdf-primary);
 	}
 
 	.mdf-campaign-composer__progress {

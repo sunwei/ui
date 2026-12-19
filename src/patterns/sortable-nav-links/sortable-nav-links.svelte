@@ -13,17 +13,43 @@
 		href: string;
 	} & Item;
 
+	export type SortableNavLinksCopy = {
+		dragToReorder: string;
+		label: string;
+		url: string;
+		linkLabel: string;
+		linkUrl: string;
+		remove: string;
+		addLink: string;
+		newLink: string;
+	};
+
+	const DEFAULT_COPY: SortableNavLinksCopy = {
+		dragToReorder: 'Drag to reorder',
+		label: 'Label',
+		url: 'URL',
+		linkLabel: 'Link label',
+		linkUrl: 'Link URL',
+		remove: 'Remove {{label}}',
+		addLink: 'Add link',
+		newLink: 'New link'
+	};
+
 	interface Props {
 		items?: NavLinkItem[];
 		class?: string;
+		copy?: Partial<SortableNavLinksCopy>;
 		onChange?: (items: NavLinkItem[]) => void;
 	}
 
 	let {
 		items = $bindable<NavLinkItem[]>([]),
 		class: className,
+		copy,
 		onChange
 	}: Props = $props();
+
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
 
 	const flipDurationMs = 180;
 
@@ -51,7 +77,7 @@
 			...items,
 			{
 				id: `nav-${crypto.randomUUID().slice(0, 8)}`,
-				label: 'New link',
+				label: labels.newLink,
 				href: '/'
 			}
 		];
@@ -68,24 +94,24 @@
 	>
 		{#each items as item (item.id)}
 			<div class="mdf-sortable-nav__row" animate:flip={{ duration: flipDurationMs }}>
-				<span class="mdf-sortable-nav__grip" aria-hidden="true" title="Drag to reorder">
+				<span class="mdf-sortable-nav__grip" aria-hidden="true" title={labels.dragToReorder}>
 					<GripVerticalIcon class="size-4 opacity-50" />
 				</span>
 				<label class="mdf-sortable-nav__field">
-					<span class="sr-only">Label</span>
+					<span class="sr-only">{labels.label}</span>
 					<input
 						class="mdf-sortable-nav__input"
 						value={item.label}
-						aria-label="Link label"
+						aria-label={labels.linkLabel}
 						oninput={(e) => update(item.id, { label: e.currentTarget.value })}
 					/>
 				</label>
 				<label class="mdf-sortable-nav__field mdf-sortable-nav__field--href">
-					<span class="sr-only">URL</span>
+					<span class="sr-only">{labels.url}</span>
 					<input
 						class="mdf-sortable-nav__input"
 						value={item.href}
-						aria-label="Link URL"
+						aria-label={labels.linkUrl}
 						oninput={(e) => update(item.id, { href: e.currentTarget.value })}
 					/>
 				</label>
@@ -94,7 +120,7 @@
 					variant="ghost"
 					size="icon-sm"
 					class="rounded-full"
-					aria-label={`Remove ${item.label}`}
+					aria-label={labels.remove.replace('{{label}}', item.label)}
 					onclick={() => remove(item.id)}
 				>
 					<TrashIcon class="size-3.5" aria-hidden="true" />
@@ -111,7 +137,7 @@
 		onclick={add}
 	>
 		<PlusIcon class="size-3.5" aria-hidden="true" />
-		Add link
+		{labels.addLink}
 	</Button>
 </div>
 
@@ -138,9 +164,9 @@
 		width: 100%;
 		min-width: 0;
 		padding: 0.4rem;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.65rem;
-		background: var(--background, #fff);
+		background: var(--mdf-background);
 	}
 
 	.mdf-sortable-nav__grip {
@@ -163,15 +189,15 @@
 		width: 100%;
 		height: 2rem;
 		border-radius: 0.5rem;
-		border: 1px solid var(--border, #e2e8f0);
-		background: var(--background, #fff);
+		border: 1px solid var(--mdf-border);
+		background: var(--mdf-background);
 		padding: 0 0.65rem;
 		font-size: 0.875rem;
 		outline: none;
 	}
 
 	.mdf-sortable-nav__input:focus {
-		border-color: var(--ring, #94a3b8);
-		box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring, #94a3b8) 25%, transparent);
+		border-color: var(--mdf-ring);
+		box-shadow: 0 0 0 3px color-mix(in oklch, var(--mdf-ring) 25%, transparent);
 	}
 </style>

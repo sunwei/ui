@@ -119,7 +119,7 @@
 	}
 
 	.mdf-ranked-bars__row--link:hover {
-		background: color-mix(in oklch, var(--muted, #f8fafc) 80%, transparent);
+		background: color-mix(in oklch, var(--mdf-muted) 80%, transparent);
 	}
 
 	.mdf-ranked-bars__top {
@@ -136,13 +136,13 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-ranked-bars__meta {
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 		font-size: 0.8125rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		flex-shrink: 0;
 	}
 
@@ -151,7 +151,7 @@
 		text-align: right;
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 		font-size: 0.8125rem;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 		flex-shrink: 0;
 	}
 
@@ -160,25 +160,25 @@
 		height: 0.375rem;
 		overflow: hidden;
 		border-radius: 9999px;
-		background: color-mix(in oklch, var(--foreground, #0f172a) 7%, transparent);
+		background: color-mix(in oklch, var(--mdf-foreground) 7%, transparent);
 	}
 
 	.mdf-ranked-bars__fill {
 		display: block;
 		height: 100%;
 		border-radius: 9999px;
-		background: color-mix(in oklch, #3b82f6 85%, var(--foreground, #0f172a));
+		background: color-mix(in oklch, #3b82f6 85%, var(--mdf-foreground));
 	}
 
 	.mdf-ranked-bars__fill--success {
-		background: color-mix(in oklch, #22c55e 80%, var(--foreground, #0f172a));
+		background: color-mix(in oklch, #22c55e 80%, var(--mdf-foreground));
 	}
 
 	.mdf-ranked-bars__fill--warning {
-		background: color-mix(in oklch, #f59e0b 85%, var(--foreground, #0f172a));
+		background: color-mix(in oklch, #f59e0b 85%, var(--mdf-foreground));
 	}
 
 	.mdf-ranked-bars__fill--danger {
-		background: color-mix(in oklch, #ef4444 85%, var(--foreground, #0f172a));
+		background: color-mix(in oklch, #ef4444 85%, var(--mdf-foreground));
 	}
 </style>

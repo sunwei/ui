@@ -157,33 +157,35 @@ export { ManagePanel } from './patterns/manage-panel/index.js';
 export type { ManageBreadcrumb } from './patterns/manage-panel/index.js';
 
 export { ManageHub } from './patterns/manage-hub/index.js';
-export type { ManageHubCard, ManageHubCardId } from './patterns/manage-hub/index.js';
+export type { ManageHubCard, ManageHubCardId, ManageHubCopy } from './patterns/manage-hub/index.js';
 
 export { ManageBranding } from './patterns/manage-branding/index.js';
-export type { ManageBrandingValue } from './patterns/manage-branding/index.js';
+export type { ManageBrandingCopy, ManageBrandingValue } from './patterns/manage-branding/index.js';
 
 export { ManageTheme } from './patterns/manage-theme/index.js';
-export type { ManageThemeFilter, ManageThemeItem } from './patterns/manage-theme/index.js';
+export type { ManageThemeCopy, ManageThemeFilter, ManageThemeItem } from './patterns/manage-theme/index.js';
 
 export { ManageForms } from './patterns/manage-forms/index.js';
 export type {
 	ManageFormDraft,
 	ManageFormItem,
 	ManageFormPlacement,
-	ManageFormScope
+	ManageFormScope,
+	ManageFormsCopy
 } from './patterns/manage-forms/index.js';
 
 export { ManageResources } from './patterns/manage-resources/index.js';
 export type {
 	ManageResourceDraft,
-	ManageResourceItem
+	ManageResourceItem,
+	ManageResourcesCopy
 } from './patterns/manage-resources/index.js';
 
 export { ManageAccess } from './patterns/manage-access/index.js';
-export type { ManageAccessKeyItem } from './patterns/manage-access/index.js';
+export type { ManageAccessCopy, ManageAccessKeyItem } from './patterns/manage-access/index.js';
 
 export { ManageStore } from './patterns/manage-store/index.js';
-export type { ManageStoreProductItem } from './patterns/manage-store/index.js';
+export type { ManageStoreCopy, ManageStoreProductItem } from './patterns/manage-store/index.js';
 
 
 
@@ -213,7 +215,7 @@ export { ActivityEventCard } from './patterns/activity-event-card/index.js';
 export { ActivityWeekGroup } from './patterns/activity-week-group/index.js';
 export { ActivityLiveCard } from './patterns/activity-live-card/index.js';
 export { BuildLogSteps } from './patterns/build-log-steps/index.js';
-export type { BuildLogStep } from './patterns/build-log-steps/index.js';
+export type { BuildLogStep, BuildLogStatusCopy } from './patterns/build-log-steps/index.js';
 
 export {
 	DEFAULT_NAMESERVERS,
@@ -340,7 +342,7 @@ export type {
 	ProductResourceChoice,
 	StoreMetric,
 	StoreOverview,
-	StoreProductCard,
+	StoreProductCard as StoreProductCardData,
 	StoreProductDetail,
 	StoreProductKind
 } from './patterns/store-shared/index.js';

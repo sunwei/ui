@@ -8,17 +8,87 @@
 		audiencePersonSecondaryLabel,
 		audienceResourceKindLabel,
 		audienceTagLabel,
-		type AudiencePersonDetail
+		type AudiencePersonDetail,
+		type AudiencePersonTag,
+		type AudienceResourceKind
 	} from '../audience-shared/index.js';
 	import { cn } from '../../lib/utils.js';
+
+	export type AudiencePersonCopy = {
+		back: string;
+		personTypes: string;
+		noTags: string;
+		orders: string;
+		ordersDescription: string;
+		noOrders: string;
+		order: string;
+		amount: string;
+		status: string;
+		placed: string;
+		access: string;
+		accessDescription: string;
+		noAccess: string;
+		resource: string;
+		type: string;
+		key: string;
+		granted: string;
+		tagSubscriber: string;
+		tagCustomer: string;
+		tagMember: string;
+		kindPdf: string;
+		kindFolder: string;
+		kindPage: string;
+		kindOther: string;
+	};
+
+	const DEFAULT_COPY: AudiencePersonCopy = {
+		back: '← Audience',
+		personTypes: 'Person types',
+		noTags: 'No type tags — added manually.',
+		orders: 'Orders',
+		ordersDescription: 'Purchases linked to this contact',
+		noOrders: 'No orders yet.',
+		order: 'Order',
+		amount: 'Amount',
+		status: 'Status',
+		placed: 'Placed',
+		access: 'Access',
+		accessDescription: 'Resources granted through membership keys for this person',
+		noAccess: 'No resource access yet.',
+		resource: 'Resource',
+		type: 'Type',
+		key: 'Key',
+		granted: 'Granted',
+		tagSubscriber: 'Subscriber',
+		tagCustomer: 'Customer',
+		tagMember: 'Member',
+		kindPdf: 'PDF',
+		kindFolder: 'Folder',
+		kindPage: 'Page',
+		kindOther: 'Resource'
+	};
 
 	interface Props {
 		person: AudiencePersonDetail;
 		class?: string;
+		copy?: Partial<AudiencePersonCopy>;
 		onBack?: () => void;
 	}
 
-	let { person, class: className, onBack }: Props = $props();
+	let { person, class: className, copy, onBack }: Props = $props();
+
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
+	const tagCopy = $derived<Partial<Record<AudiencePersonTag, string>>>({
+		subscriber: labels.tagSubscriber,
+		customer: labels.tagCustomer,
+		member: labels.tagMember
+	});
+	const kindCopy = $derived<Partial<Record<AudienceResourceKind, string>>>({
+		pdf: labels.kindPdf,
+		folder: labels.kindFolder,
+		page: labels.kindPage,
+		other: labels.kindOther
+	});
 
 	const primary = $derived(audiencePersonPrimaryLabel(person));
 	const secondary = $derived(audiencePersonSecondaryLabel(person));
@@ -33,7 +103,7 @@
 	<header class="mdf-audience-person__header">
 		{#if onBack}
 			<button type="button" class="mdf-audience-person__back" onclick={onBack}>
-				← Audience
+				{labels.back}
 			</button>
 		{/if}
 
@@ -50,28 +120,28 @@
 		</div>
 
 		{#if person.tags.length > 0}
-			<div class="mdf-audience-person__tags" aria-label="Person types">
+			<div class="mdf-audience-person__tags" aria-label={labels.personTypes}>
 				{#each person.tags as tag (tag)}
-					<Badge variant="secondary">{audienceTagLabel(tag)}</Badge>
+					<Badge variant="secondary">{audienceTagLabel(tag, tagCopy)}</Badge>
 				{/each}
 			</div>
 		{:else}
-			<p class="mdf-audience-person__no-tags">No type tags — added manually.</p>
+			<p class="mdf-audience-person__no-tags">{labels.noTags}</p>
 		{/if}
 	</header>
 
-	<SettingsSection title="Orders" description="Purchases linked to this contact">
+	<SettingsSection title={labels.orders} description={labels.ordersDescription}>
 		{#if person.orders.length === 0}
-			<p class="mdf-audience-person__empty">No orders yet.</p>
+			<p class="mdf-audience-person__empty">{labels.noOrders}</p>
 		{:else}
 			<div class="mdf-audience-person__table-wrap">
 				<table class="mdf-audience-person__table">
 					<thead>
 						<tr>
-							<th scope="col">Order</th>
-							<th scope="col">Amount</th>
-							<th scope="col">Status</th>
-							<th scope="col">Placed</th>
+							<th scope="col">{labels.order}</th>
+							<th scope="col">{labels.amount}</th>
+							<th scope="col">{labels.status}</th>
+							<th scope="col">{labels.placed}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -93,20 +163,20 @@
 	</SettingsSection>
 
 	<SettingsSection
-		title="Access"
-		description="Resources granted through membership keys for this person"
+		title={labels.access}
+		description={labels.accessDescription}
 	>
 		{#if person.resources.length === 0}
-			<p class="mdf-audience-person__empty">No resource access yet.</p>
+			<p class="mdf-audience-person__empty">{labels.noAccess}</p>
 		{:else}
 			<div class="mdf-audience-person__table-wrap">
 				<table class="mdf-audience-person__table">
 					<thead>
 						<tr>
-							<th scope="col">Resource</th>
-							<th scope="col">Type</th>
-							<th scope="col">Key</th>
-							<th scope="col">Granted</th>
+							<th scope="col">{labels.resource}</th>
+							<th scope="col">{labels.type}</th>
+							<th scope="col">{labels.key}</th>
+							<th scope="col">{labels.granted}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -115,7 +185,7 @@
 								<td>
 									<span class="mdf-audience-person__strong">{resource.title}</span>
 								</td>
-								<td>{audienceResourceKindLabel(resource.kind)}</td>
+								<td>{audienceResourceKindLabel(resource.kind, kindCopy)}</td>
 								<td>{resource.keyLabel}</td>
 								<td>{resource.grantedAtLabel}</td>
 							</tr>
@@ -142,12 +212,12 @@
 		margin: 0 0 0.85rem;
 		font: inherit;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		cursor: pointer;
 	}
 
 	.mdf-audience-person__back:hover {
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 		text-decoration: underline;
 	}
 
@@ -173,7 +243,7 @@
 	.mdf-audience-person__email {
 		margin: 0.2rem 0 0;
 		font-size: 0.9375rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		overflow-wrap: anywhere;
 	}
 
@@ -188,7 +258,7 @@
 	.mdf-audience-person__empty {
 		margin: 0.85rem 0 0;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-audience-person__empty {
@@ -197,9 +267,9 @@
 
 	.mdf-audience-person__table-wrap {
 		overflow: auto;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.75rem;
-		background: var(--card, #fff);
+		background: var(--mdf-surface);
 	}
 
 	.mdf-audience-person__table {
@@ -212,15 +282,15 @@
 	.mdf-audience-person__table td {
 		padding: 0.7rem 0.9rem;
 		text-align: left;
-		border-bottom: 1px solid var(--border, #e2e8f0);
+		border-bottom: 1px solid var(--mdf-border);
 		vertical-align: top;
 	}
 
 	.mdf-audience-person__table th {
 		font-size: 0.75rem;
 		font-weight: 600;
-		color: var(--muted-foreground, #64748b);
-		background: var(--muted, #f8fafc);
+		color: var(--mdf-muted-foreground);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-audience-person__table tr:last-child td {
@@ -236,7 +306,7 @@
 		display: block;
 		margin-top: 0.15rem;
 		font-size: 0.75rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		font-weight: 500;
 	}
 </style>

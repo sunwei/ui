@@ -187,23 +187,45 @@ export function productPublishPhases(needsProviderSync: boolean): ProductPublish
 	return phases;
 }
 
-export function productResourceMeta(resource: ProductResourceChoice): string {
+export type ProductResourceMetaCopy = {
+	pageOne: string;
+	pageMany: string;
+	thisProject: string;
+	notInProject: string;
+};
+
+export function productResourceMeta(
+	resource: ProductResourceChoice,
+	copy?: Partial<ProductResourceMetaCopy>
+): string {
+	const labels = {
+		pageOne: '1 page',
+		pageMany: '{{count}} pages',
+		thisProject: 'This project',
+		notInProject: 'Not in project',
+		...copy
+	};
 	const pages =
-		resource.pageCount === 1 ? '1 page' : `${resource.pageCount} pages`;
-	const bound = resource.inProject ? 'This project' : 'Not in project';
+		resource.pageCount === 1
+			? labels.pageOne
+			: labels.pageMany.replace('{{count}}', String(resource.pageCount));
+	const bound = resource.inProject ? labels.thisProject : labels.notInProject;
 	return `${resource.slug} · ${pages} · ${bound}`;
 }
 
-export function productListingSyncLabel(status: ProductListingSyncStatus): string {
+export function productListingSyncLabel(
+	status: ProductListingSyncStatus,
+	copy?: Partial<Record<ProductListingSyncStatus, string>>
+): string {
 	switch (status) {
 		case 'synced':
-			return 'Synced';
+			return copy?.synced ?? 'Synced';
 		case 'pending':
-			return 'Pending';
+			return copy?.pending ?? 'Pending';
 		case 'failed':
-			return 'Sync failed';
+			return copy?.failed ?? 'Sync failed';
 		case 'not_connected':
-			return 'Not connected';
+			return copy?.not_connected ?? 'Not connected';
 	}
 }
 
@@ -269,13 +291,16 @@ export function paymentCredentialsComplete(
 	});
 }
 
-export function productBillingLabel(billing: ProductBillingModel): string {
+export function productBillingLabel(
+	billing: ProductBillingModel,
+	copy?: Partial<Record<ProductBillingModel, string>>
+): string {
 	switch (billing) {
 		case 'one_time':
-			return 'One-time payment';
+			return copy?.one_time ?? 'One-time payment';
 		case 'recurring':
-			return 'Recurring subscription';
+			return copy?.recurring ?? 'Recurring subscription';
 		case 'free':
-			return 'Free product';
+			return copy?.free ?? 'Free product';
 	}
 }

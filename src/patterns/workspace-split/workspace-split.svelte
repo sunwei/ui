@@ -5,12 +5,31 @@
 	import { Button } from '../../primitives/button/index.js';
 	import { cn } from '../../lib/utils.js';
 
+	export type WorkspaceSplitCopy = {
+		railLabel: string;
+		collapseLabel: string;
+		expandLabel: string;
+		resizePanels: string;
+		resizeTitle: string;
+		railCollapsed: string;
+	};
+
+	const DEFAULT_COPY: WorkspaceSplitCopy = {
+		railLabel: 'Agent',
+		collapseLabel: 'Hide panel',
+		expandLabel: 'Show panel',
+		resizePanels: 'Resize panels',
+		resizeTitle: 'Drag to resize. Arrow keys adjust width.',
+		railCollapsed: '{{label}} collapsed'
+	};
+
 	interface Props {
 		/** When true, left pane collapses to a vertical rail */
 		collapsed?: boolean;
 		railLabel?: string;
 		collapseLabel?: string;
 		expandLabel?: string;
+		copy?: Partial<WorkspaceSplitCopy>;
 		/** Left pane width in px (drag-resizable) */
 		leftWidthPx?: number;
 		minLeftPx?: number;
@@ -26,9 +45,10 @@
 
 	let {
 		collapsed = $bindable(false),
-		railLabel = 'Agent',
-		collapseLabel = 'Hide panel',
-		expandLabel = 'Show panel',
+		railLabel,
+		collapseLabel,
+		expandLabel,
+		copy,
 		leftWidthPx = $bindable(420),
 		minLeftPx = 280,
 		maxLeftPx = 720,
@@ -39,6 +59,14 @@
 		onCollapsedChange,
 		onLeftWidthChange
 	}: Props = $props();
+
+	const labels = $derived({
+		...DEFAULT_COPY,
+		...copy,
+		...(railLabel !== undefined ? { railLabel } : {}),
+		...(collapseLabel !== undefined ? { collapseLabel } : {}),
+		...(expandLabel !== undefined ? { expandLabel } : {})
+	});
 
 	let rootEl = $state<HTMLDivElement | null>(null);
 	let dragging = $state(false);
@@ -115,7 +143,7 @@
 	style={`--mdf-split-left: ${leftWidthPx}px`}
 >
 	{#if !collapsed}
-		<section class="mdf-workspace-split__left" aria-label={railLabel}>
+		<section class="mdf-workspace-split__left" aria-label={labels.railLabel}>
 			{#if leftHeader}
 				<header class="mdf-workspace-split__left-header">
 					<div class="mdf-workspace-split__left-header-main">
@@ -126,8 +154,8 @@
 						variant="ghost"
 						size="icon"
 						class="size-[34px] rounded-[9px] text-muted-foreground shrink-0"
-						aria-label={collapseLabel}
-						title={collapseLabel}
+						aria-label={labels.collapseLabel}
+						title={labels.collapseLabel}
 						onclick={() => setCollapsed(true)}
 					>
 						<ChevronsLeftIcon class="size-[18px]" aria-hidden="true" />
@@ -145,12 +173,12 @@
 			role="separator"
 			tabindex="0"
 			class="mdf-workspace-split__handle"
-			aria-label="Resize panels"
+			aria-label={labels.resizePanels}
 			aria-orientation="vertical"
 			aria-valuemin={minLeftPx}
 			aria-valuemax={maxLeftPx}
 			aria-valuenow={leftWidthPx}
-			title="Drag to resize. Arrow keys adjust width."
+			title={labels.resizeTitle}
 			onpointerdown={onHandlePointerDown}
 			onpointermove={onHandlePointerMove}
 			onpointerup={onHandlePointerUp}
@@ -158,19 +186,19 @@
 			onkeydown={onHandleKeyDown}
 		></div>
 	{:else}
-		<aside class="mdf-workspace-split__rail" aria-label={`${railLabel} collapsed`}>
+		<aside class="mdf-workspace-split__rail" aria-label={labels.railCollapsed.replace('{{label}}', labels.railLabel)}>
 			<Button
 				type="button"
 				variant="ghost"
 				size="icon"
 				class="size-[34px] rounded-[9px] text-muted-foreground"
-				aria-label={expandLabel}
-				title={expandLabel}
+				aria-label={labels.expandLabel}
+				title={labels.expandLabel}
 				onclick={() => setCollapsed(false)}
 			>
 				<ChevronsRightIcon class="size-[18px]" aria-hidden="true" />
 			</Button>
-			<span class="mdf-workspace-split__rail-label">{railLabel}</span>
+			<span class="mdf-workspace-split__rail-label">{labels.railLabel}</span>
 		</aside>
 	{/if}
 
@@ -203,8 +231,8 @@
 		width: var(--mdf-split-left, 420px);
 		min-width: 0;
 		flex-shrink: 0;
-		border-right: 1px solid var(--border, #e2e8f0);
-		background: var(--background, #fff);
+		border-right: 1px solid var(--mdf-border);
+		background: var(--mdf-background);
 	}
 
 	.mdf-workspace-split__left-header {
@@ -214,7 +242,7 @@
 		gap: 0.5rem;
 		min-height: 4rem;
 		padding: 0.65rem 0.85rem;
-		border-bottom: 1px solid var(--border, #e2e8f0);
+		border-bottom: 1px solid var(--mdf-border);
 	}
 
 	.mdf-workspace-split__left-header-main {
@@ -248,7 +276,7 @@
 	.mdf-workspace-split__handle:hover,
 	.mdf-workspace-split__handle:focus-visible,
 	.mdf-workspace-split--dragging .mdf-workspace-split__handle {
-		border-left-color: color-mix(in oklch, #0d9488 75%, transparent);
+		border-left-color: color-mix(in oklch, var(--mdf-primary) 75%, transparent);
 		outline: none;
 	}
 
@@ -259,8 +287,8 @@
 		gap: 0.75rem;
 		width: 2.75rem;
 		padding: 0.65rem 0.25rem;
-		border-right: 1px solid var(--border, #e2e8f0);
-		background: var(--muted, #f8fafc);
+		border-right: 1px solid var(--mdf-border);
+		background: var(--mdf-muted);
 		flex-shrink: 0;
 	}
 
@@ -270,7 +298,7 @@
 		font-size: 0.8125rem;
 		font-weight: 500;
 		letter-spacing: 0.02em;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		user-select: none;
 	}
 
@@ -281,7 +309,7 @@
 		display: flex;
 		flex-direction: column;
 		/* Same stage wash as StudioCanvas so panel swaps stay visually continuous */
-		background: var(--mdf-studio-canvas-bg, var(--muted, var(--mdf-muted, #f4f6f8)));
+		background: var(--mdf-studio-canvas-bg, var(--mdf-muted));
 	}
 
 	@media (max-width: 960px) {
@@ -294,7 +322,7 @@
 			min-width: 0;
 			max-height: 55vh;
 			border-right: 0;
-			border-bottom: 1px solid var(--border, #e2e8f0);
+			border-bottom: 1px solid var(--mdf-border);
 		}
 
 		.mdf-workspace-split__handle {

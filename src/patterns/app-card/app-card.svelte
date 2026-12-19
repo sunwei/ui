@@ -34,6 +34,14 @@
 		onOpen?: () => void;
 		onNewVersion?: () => void;
 		onMore?: () => void;
+		liveLabel?: string;
+		localLabel?: string;
+		newVersionLabel?: string;
+		favoriteLabel?: string;
+		unfavoriteLabel?: string;
+		openLabel?: string;
+		openUrlLabel?: string;
+		moreLabel?: string;
 	}
 
 	let {
@@ -51,7 +59,15 @@
 		onFavorite,
 		onOpen,
 		onNewVersion,
-		onMore
+		onMore,
+		liveLabel = 'Live',
+		localLabel = 'Local',
+		newVersionLabel = 'New version',
+		favoriteLabel,
+		unfavoriteLabel,
+		openLabel,
+		openUrlLabel,
+		moreLabel
 	}: Props = $props();
 
 	const resolvedUrlHref = $derived(urlHref ?? `https://${url}`);
@@ -88,11 +104,12 @@
 					type="button"
 					variant="ghost"
 					size="icon"
-					class={cn(
-						'mdf-app-card__fav',
-						favorited && 'text-amber-500 hover:text-amber-500'
-					)}
-					aria-label={favorited ? `Unfavorite ${name}` : `Favorite ${name}`}
+					class={cn('mdf-app-card__fav', favorited && 'mdf-app-card__fav--on')}
+					aria-label={
+						favorited
+							? (unfavoriteLabel ?? `Unfavorite ${name}`)
+							: (favoriteLabel ?? `Favorite ${name}`)
+					}
 					aria-pressed={favorited}
 					onclick={(e) => {
 						e.preventDefault();
@@ -114,7 +131,7 @@
 					href={resolvedUrlHref}
 					target="_blank"
 					rel="noreferrer"
-					aria-label={`Open ${url} in a new tab`}
+					aria-label={openUrlLabel ?? `Open ${url} in a new tab`}
 				>
 					{url}
 				</a>
@@ -130,7 +147,7 @@
 					>
 						<span class="mdf-app-card__live-dot" aria-hidden="true"></span>
 						<GlobeIcon class="mdf-app-card__badge-icon" aria-hidden="true" />
-						Live
+						{liveLabel}
 					</Badge>
 				{:else}
 					<Badge
@@ -138,7 +155,7 @@
 						class="mdf-app-card__badge mdf-app-card__badge--local gap-1 rounded-full px-2 font-medium"
 					>
 						<HardDriveIcon class="mdf-app-card__badge-icon" aria-hidden="true" />
-						Local
+						{localLabel}
 					</Badge>
 				{/if}
 			</div>
@@ -156,7 +173,7 @@
 				}}
 			>
 				<PlusIcon data-icon="inline-start" class="size-3.5" aria-hidden="true" />
-				New version
+				{newVersionLabel}
 			</Button>
 
 			<Button
@@ -164,7 +181,7 @@
 				variant="outline"
 				size="icon-lg"
 				class="rounded-full"
-				aria-label={`More actions for ${name}`}
+				aria-label={moreLabel ?? `More actions for ${name}`}
 				onclick={(e) => {
 					e.preventDefault();
 					e.stopPropagation();
@@ -174,7 +191,7 @@
 				<EllipsisIcon class="size-4" aria-hidden="true" />
 			</Button>
 
-			<a class="mdf-app-card__chevron" {href} aria-label={`Open ${name}`} onclick={open}>
+			<a class="mdf-app-card__chevron" {href} aria-label={openLabel ?? `Open ${name}`} onclick={open}>
 				<ChevronRightIcon class="size-5" aria-hidden="true" />
 			</a>
 		</CardFooter>
@@ -190,8 +207,8 @@
 		display: block;
 		aspect-ratio: 16 / 9;
 		overflow: hidden;
-		border-bottom: 1px solid color-mix(in oklch, var(--border, #e2e8f0) 90%, transparent);
-		background: var(--muted, #f1f5f9);
+		border-bottom: 1px solid color-mix(in oklch, var(--mdf-border) 90%, transparent);
+		background: var(--mdf-muted);
 		text-decoration: none;
 		cursor: pointer;
 	}
@@ -209,10 +226,10 @@
 		background:
 			linear-gradient(
 				135deg,
-				color-mix(in oklch, var(--primary, #0f172a) 12%, transparent),
+				color-mix(in oklch, var(--mdf-primary) 12%, transparent),
 				transparent 55%
 			),
-			var(--muted, #f1f5f9);
+			var(--mdf-muted);
 	}
 
 	/* Netlify: tw-px-5 content column */
@@ -241,7 +258,7 @@
 		font-weight: 600;
 		line-height: 1.35;
 		letter-spacing: normal;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-app-card__name {
@@ -262,6 +279,14 @@
 		margin-left: auto;
 	}
 
+	.mdf-app-card :global(.mdf-app-card__fav--on) {
+		color: var(--mdf-primary);
+	}
+
+	.mdf-app-card :global(.mdf-app-card__fav--on:hover) {
+		color: var(--mdf-primary);
+	}
+
 	.mdf-app-card__url-wrap {
 		margin: 0.125rem 0 0;
 		min-width: 0;
@@ -275,13 +300,13 @@
 		white-space: nowrap;
 		font-size: 0.875rem;
 		line-height: 1.4;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		text-decoration: none;
 		vertical-align: bottom;
 	}
 
 	.mdf-app-card__url:hover {
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 		text-decoration: underline;
 		text-underline-offset: 2px;
 	}
@@ -290,7 +315,7 @@
 		margin: 0.25rem 0 0;
 		font-size: 0.875rem;
 		line-height: 1.4;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-app-card__tags {
@@ -307,17 +332,17 @@
 		width: 0.4rem;
 		height: 0.4rem;
 		border-radius: 9999px;
-		background: #22c55e;
+		background: var(--mdf-primary);
 		flex-shrink: 0;
 	}
 
 	.mdf-app-card__badge--live {
-		color: color-mix(in oklch, #166534 80%, var(--foreground, #0f172a));
-		background: color-mix(in oklch, #22c55e 12%, var(--secondary, #f1f5f9));
+		color: color-mix(in oklch, var(--mdf-primary) 80%, var(--mdf-foreground));
+		background: color-mix(in oklch, var(--mdf-primary) 12%, var(--mdf-surface-secondary));
 	}
 
 	.mdf-app-card__badge--local {
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-app-card__chevron {
@@ -328,7 +353,7 @@
 		width: 2rem;
 		height: 2rem;
 		border-radius: 9999px;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		opacity: 0.5;
 		text-decoration: none;
 		transition: opacity 0.15s ease;

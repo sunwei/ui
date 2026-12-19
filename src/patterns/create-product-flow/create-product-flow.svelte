@@ -5,16 +5,22 @@
 	import { Input } from '../../primitives/input/index.js';
 	import { Textarea } from '../../primitives/textarea/index.js';
 	import { SettingsSection } from '../settings-section/index.js';
-	import { SettingsImagePicker } from '../settings-image-picker/index.js';
+	import {
+		SettingsImagePicker,
+		type SettingsImagePickerCopy
+	} from '../settings-image-picker/index.js';
 	import {
 		ChecklistGroup,
 		ChecklistSection,
 		ChecklistOption
 	} from '../checklist-group/index.js';
-	import { BuildProgress } from '../build-progress/index.js';
+	import { BuildProgress, type BuildProgressCopy } from '../build-progress/index.js';
 	import { BuildLogSteps } from '../build-log-steps/index.js';
 	import type { ImageSearchItem } from '../image-search-dialog/index.js';
-	import { ProductResourceChecklist } from '../product-resource-checklist/index.js';
+	import {
+		ProductResourceChecklist,
+		type ProductResourceChecklistCopy
+	} from '../product-resource-checklist/index.js';
 	import {
 		emptyCreateProductDraft,
 		emptyPaymentCredentialDraft,
@@ -35,6 +41,183 @@
 	} from '../store-shared/index.js';
 	import { cn } from '../../lib/utils.js';
 
+	export type CreateProductFlowCopy = {
+		back: string;
+		title: string;
+		description: string;
+		statusPublished: string;
+		statusPublishing: string;
+		statusDraft: string;
+		publishProgress: string;
+		productPublished: string;
+		publishingProduct: string;
+		publishedDescription: string;
+		publishingDescription: string;
+		publishLog: string;
+		backToStore: string;
+		productInfo: string;
+		coverImage: string;
+		cover: string;
+		changeCover: string;
+		uploadCover: string;
+		coverClear: string;
+		noCoverSelected: string;
+		chooseCover: string;
+		productName: string;
+		productNamePlaceholder: string;
+		productDescription: string;
+		productDescriptionPlaceholder: string;
+		pricing: string;
+		pricingModel: string;
+		billingInterval: string;
+		monthly: string;
+		yearly: string;
+		price: string;
+		pricePlaceholder: string;
+		currency: string;
+		currencyUsd: string;
+		currencyEur: string;
+		resourcesTitle: string;
+		resourcesDescription: string;
+		grantAll: string;
+		grantAllHint: string;
+		accessDelivery: string;
+		automaticAccess: string;
+		automaticAccessDescription: string;
+		enabled: string;
+		paymentProvider: string;
+		paymentProviderName: string;
+		paymentPaidDescription: string;
+		paymentFreeDescription: string;
+		paymentFreeHint: string;
+		connected: string;
+		paymentProviderSync: string;
+		connectProvider: string;
+		connectProviderDescription: string;
+		nameOptional: string;
+		verifying: string;
+		verified: string;
+		verify: string;
+		credentialsValid: string;
+		saveDraft: string;
+		publishProduct: string;
+		checklistEmpty: string;
+		checklistResources: string;
+		checklistSelectAll: string;
+		checklistScopesOne: string;
+		checklistScopesMany: string;
+		billingOneTime: string;
+		billingRecurring: string;
+		billingFree: string;
+		checklistPageOne: string;
+		checklistPageMany: string;
+		checklistThisProject: string;
+		checklistNotInProject: string;
+		paymentCreem: string;
+		paymentCreemHint: string;
+		paymentMode: string;
+		paymentModeTest: string;
+		paymentModeLive: string;
+		paymentApiKey: string;
+		paymentWebhookSecret: string;
+		statusComplete: string;
+		statusSkipped: string;
+		statusRunning: string;
+		statusFailed: string;
+		statusPending: string;
+	};
+
+	const DEFAULT_COPY: CreateProductFlowCopy = {
+		back: '← Store',
+		title: 'Create Product',
+		description:
+			'Configure your product, attach Access resources, and sync checkout with a payment provider.',
+		statusPublished: 'Published',
+		statusPublishing: 'Publishing',
+		statusDraft: 'Draft',
+		publishProgress: 'Publish progress',
+		productPublished: 'Product published',
+		publishingProduct: 'Publishing product',
+		publishedDescription: 'Local product created and payment provider sync finished.',
+		publishingDescription: 'Creating locally, then syncing to the payment provider…',
+		publishLog: 'Product publish progress',
+		backToStore: 'Back to Store',
+		productInfo: '1. Product Information',
+		coverImage: 'Cover image',
+		cover: 'Cover',
+		changeCover: 'Change cover',
+		uploadCover: 'Upload cover',
+		coverClear: 'Clear',
+		noCoverSelected: 'No cover selected',
+		chooseCover: 'Choose product cover',
+		productName: 'Product Name',
+		productNamePlaceholder: 'Digital Garden Masterclass',
+		productDescription: 'Description',
+		productDescriptionPlaceholder: 'A practical guide to building your own digital garden.',
+		pricing: '2. Pricing',
+		pricingModel: 'Pricing Model',
+		billingInterval: 'Billing interval',
+		monthly: 'Monthly',
+		yearly: 'Yearly',
+		price: 'Price ({{currency}})',
+		pricePlaceholder: '49.00',
+		currency: 'Currency',
+		currencyUsd: 'USD',
+		currencyEur: 'EUR',
+		resourcesTitle: '3. Included Resources',
+		resourcesDescription:
+			'Access scopes you defined. Buyers unlock the selected scopes after payment. Scopes may already include project pages, or none yet.',
+		grantAll: 'Grant access to all resources (`*`)',
+		grantAllHint: 'This product unlocks every Access scope (`*`), including scopes added later.',
+		accessDelivery: '4. Access Delivery',
+		automaticAccess: 'Automatic Access',
+		automaticAccessDescription: 'Generate a key after successful payment.',
+		enabled: 'Enabled',
+		paymentProvider: '5. Payment Provider',
+		paymentProviderName: 'Payment Provider',
+		paymentPaidDescription:
+			'Paid products create a local offer, then sync a listing to the provider.',
+		paymentFreeDescription: 'Free products skip provider sync.',
+		paymentFreeHint:
+			'Publish without connecting Creem. You can add a provider later for paid products.',
+		connected: 'Connected · {{mode}}',
+		paymentProviderSync: 'Payment provider sync',
+		connectProvider: 'Connect provider',
+		connectProviderDescription:
+			'Enter provider credentials, then Verify — same pattern as automatic DNS setup.',
+		nameOptional: 'Name (optional)',
+		verifying: 'Verifying…',
+		verified: 'Verified',
+		verify: 'Verify',
+		credentialsValid: 'Provider credentials look valid',
+		saveDraft: 'Save Draft',
+		publishProduct: 'Publish Product',
+		checklistEmpty: 'No Access scopes yet. Create scopes under Access, then return here.',
+		checklistResources: 'Resources',
+		checklistSelectAll: 'Select all',
+		checklistScopesOne: '1 scope in catalog',
+		checklistScopesMany: '{{count}} scopes in catalog',
+		billingOneTime: 'One-time payment',
+		billingRecurring: 'Recurring subscription',
+		billingFree: 'Free product',
+		checklistPageOne: '1 page',
+		checklistPageMany: '{{count}} pages',
+		checklistThisProject: 'This project',
+		checklistNotInProject: 'Not in project',
+		paymentCreem: 'Creem',
+		paymentCreemHint: 'Connect a Creem account so paid products can sync listings and checkout.',
+		paymentMode: 'Mode',
+		paymentModeTest: 'Test',
+		paymentModeLive: 'Live',
+		paymentApiKey: 'API key',
+		paymentWebhookSecret: 'Webhook secret',
+		statusComplete: 'Complete',
+		statusSkipped: 'Skipped',
+		statusRunning: 'Running',
+		statusFailed: 'Failed',
+		statusPending: 'Pending'
+	};
+
 	interface Props {
 		draft?: CreateProductDraft;
 		resources?: ProductResourceChoice[];
@@ -49,6 +232,10 @@
 		busy?: boolean;
 		verifyingPayment?: boolean;
 		class?: string;
+		copy?: Partial<CreateProductFlowCopy>;
+		checklistCopy?: Partial<ProductResourceChecklistCopy>;
+		imagePickerCopy?: Partial<SettingsImagePickerCopy>;
+		progressCopy?: Partial<BuildProgressCopy>;
 		onBack?: () => void;
 		onDraftChange?: (draft: CreateProductDraft) => void;
 		onVerifyPayment?: (input: {
@@ -74,6 +261,10 @@
 		busy = false,
 		verifyingPayment = false,
 		class: className,
+		copy,
+		checklistCopy,
+		imagePickerCopy,
+		progressCopy,
 		onBack,
 		onDraftChange,
 		onVerifyPayment,
@@ -82,11 +273,42 @@
 		onDone
 	}: Props = $props();
 
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
+
 	let paymentProvider = $state<PaymentProviderId>('creem');
 	let paymentCredential = $state<PaymentCredentialDraft>(emptyPaymentCredentialDraft('creem'));
 	let paymentVerified = $state(false);
 
-	const paymentFields = $derived(paymentCredentialFieldsFor(paymentProvider));
+	const paymentFields = $derived(
+		paymentCredentialFieldsFor(paymentProvider).map((field) => {
+			if (field.key === 'mode') {
+				return {
+					...field,
+					label: labels.paymentMode,
+					options: (field.options ?? []).map((option) => ({
+						...option,
+						label:
+							option.value === 'live'
+								? labels.paymentModeLive
+								: option.value === 'test'
+									? labels.paymentModeTest
+									: option.label
+					}))
+				};
+			}
+			if (field.key === 'apiKey') return { ...field, label: labels.paymentApiKey };
+			if (field.key === 'webhookSecret') return { ...field, label: labels.paymentWebhookSecret };
+			return field;
+		})
+	);
+
+	function paymentProviderCopyLabel(provider: PaymentProviderId) {
+		return provider === 'creem' ? labels.paymentCreem : paymentProviderLabel(provider);
+	}
+
+	function paymentProviderCopyHint(provider: PaymentProviderId) {
+		return provider === 'creem' ? labels.paymentCreemHint : paymentProviderHint(provider);
+	}
 	const needsPayment = $derived(draft.billing !== 'free');
 	const hasPayment = $derived(Boolean(paymentConnection) || paymentVerified);
 	const canVerifyPayment = $derived(
@@ -177,19 +399,18 @@
 	data-slot="create-product-flow"
 >
 	{#if onBack}
-		<button type="button" class="mdf-create-product__back" onclick={onBack}>← Store</button>
+		<button type="button" class="mdf-create-product__back" onclick={onBack}>{labels.back}</button>
 	{/if}
 
 	<header class="mdf-create-product__header">
 		<div class="mdf-create-product__intro">
-			<h1 id="create-product-heading" class="mdf-create-product__title">Create Product</h1>
+			<h1 id="create-product-heading" class="mdf-create-product__title">{labels.title}</h1>
 			<p class="mdf-create-product__desc">
-				Configure your product, attach Access resources, and sync checkout with a payment
-				provider.
+				{labels.description}
 			</p>
 		</div>
 		<Badge variant="secondary" class="rounded-full px-2.5 font-medium">
-			{mode === 'done' ? 'Published' : mode === 'publishing' ? 'Publishing' : 'Draft'}
+			{mode === 'done' ? labels.statusPublished : mode === 'publishing' ? labels.statusPublishing : labels.statusDraft}
 		</Badge>
 	</header>
 
@@ -198,20 +419,29 @@
 	{/if}
 
 	{#if mode === 'publishing' || mode === 'done'}
-		<section class="mdf-create-product__progress" aria-label="Publish progress">
+		<section class="mdf-create-product__progress" aria-label={labels.publishProgress}>
 			<BuildProgress
 				kind="publish"
-				title={mode === 'done' ? 'Product published' : 'Publishing product'}
+				title={mode === 'done' ? labels.productPublished : labels.publishingProduct}
 				description={publishMessage ||
-					(mode === 'done'
-						? 'Local product created and payment provider sync finished.'
-						: 'Creating locally, then syncing to the payment provider…')}
+					(mode === 'done' ? labels.publishedDescription : labels.publishingDescription)}
 				percentage={publishPercentage}
-				error={mode === 'edit' ? undefined : undefined}
+				error={undefined}
+				copy={progressCopy}
 			/>
 			{#if logSteps.length > 0}
 				<div class="mdf-create-product__log">
-					<BuildLogSteps steps={logSteps} ariaLabel="Product publish progress" />
+					<BuildLogSteps
+						steps={logSteps}
+						ariaLabel={labels.publishLog}
+						statusCopy={{
+							complete: labels.statusComplete,
+							skipped: labels.statusSkipped,
+							running: labels.statusRunning,
+							failed: labels.statusFailed,
+							pending: labels.statusPending
+						}}
+					/>
 				</div>
 			{/if}
 			{#if mode === 'done'}
@@ -222,41 +452,43 @@
 						class="rounded-full font-semibold"
 						onclick={() => onDone?.()}
 					>
-						Back to Store
+						{labels.backToStore}
 					</Button>
 				</div>
 			{/if}
 		</section>
 	{:else}
 		<div class="mdf-create-product__stack">
-			<SettingsSection title="1. Product Information" gap="0.85rem">
+			<SettingsSection title={labels.productInfo} gap="0.85rem">
 				<div class="mdf-create-product__field">
-					<span>Cover image</span>
+					<span>{labels.coverImage}</span>
 					<SettingsImagePicker
-						label="Cover"
+						label={labels.cover}
 						path={draft.imagePath}
 						src={coverSrc}
 						images={coverImages}
-						chooseLabel={draft.imagePath ? 'Change cover' : 'Upload cover'}
-						emptyLabel="No cover selected"
-						dialogTitle="Choose product cover"
+						chooseLabel={draft.imagePath ? labels.changeCover : labels.uploadCover}
+						clearLabel={labels.coverClear}
+						emptyLabel={labels.noCoverSelected}
+						dialogTitle={labels.chooseCover}
+						copy={imagePickerCopy}
 						onChange={(path) => patch({ imagePath: path })}
 					/>
 				</div>
 				<label class="mdf-create-product__field">
-					<span>Product Name</span>
+					<span>{labels.productName}</span>
 					<Input
 						class="h-10 rounded-full w-full"
-						placeholder="Digital Garden Masterclass"
+						placeholder={labels.productNamePlaceholder}
 						value={draft.name}
 						oninput={(e) => patch({ name: e.currentTarget.value })}
 					/>
 				</label>
 				<label class="mdf-create-product__field">
-					<span>Description</span>
+					<span>{labels.productDescription}</span>
 					<Textarea
 						class="min-h-24 rounded-xl w-full"
-						placeholder="A practical guide to building your own digital garden."
+						placeholder={labels.productDescriptionPlaceholder}
 						value={draft.description}
 						oninput={(e) => patch({ description: e.currentTarget.value })}
 					/>
@@ -265,10 +497,10 @@
 
 			<hr class="mdf-create-product__rule" />
 
-			<SettingsSection title="2. Pricing" gap="0.85rem">
+			<SettingsSection title={labels.pricing} gap="0.85rem">
 				<div class="mdf-create-product__field">
-					<span>Pricing Model</span>
-					<div class="mdf-create-product__radios" role="radiogroup" aria-label="Pricing model">
+					<span>{labels.pricingModel}</span>
+					<div class="mdf-create-product__radios" role="radiogroup" aria-label={labels.pricingModel}>
 						{#each (['one_time', 'recurring', 'free'] as ProductBillingModel[]) as model (model)}
 							<label class="mdf-create-product__radio">
 								<input
@@ -278,7 +510,11 @@
 									checked={draft.billing === model}
 									onchange={() => setBilling(model)}
 								/>
-								<span>{productBillingLabel(model)}</span>
+								<span>{productBillingLabel(model, {
+									one_time: labels.billingOneTime,
+									recurring: labels.billingRecurring,
+									free: labels.billingFree
+								})}</span>
 							</label>
 						{/each}
 					</div>
@@ -287,7 +523,7 @@
 				{#if draft.billing !== 'free'}
 					{#if draft.billing === 'recurring'}
 						<label class="mdf-create-product__field">
-							<span>Billing interval</span>
+							<span>{labels.billingInterval}</span>
 							<select
 								class="mdf-create-product__select"
 								value={draft.interval}
@@ -296,23 +532,23 @@
 										interval: e.currentTarget.value === 'year' ? 'year' : 'month'
 									})}
 							>
-								<option value="month">Monthly</option>
-								<option value="year">Yearly</option>
+								<option value="month">{labels.monthly}</option>
+								<option value="year">{labels.yearly}</option>
 							</select>
 						</label>
 					{/if}
 					<label class="mdf-create-product__field">
-						<span>Price ({draft.currency})</span>
+						<span>{labels.price.replace('{{currency}}', draft.currency)}</span>
 						<Input
 							class="h-10 rounded-full w-full"
 							inputmode="decimal"
-							placeholder="49.00"
+							placeholder={labels.pricePlaceholder}
 							value={draft.amount}
 							oninput={(e) => patch({ amount: e.currentTarget.value })}
 						/>
 					</label>
 					<label class="mdf-create-product__field">
-						<span>Currency</span>
+						<span>{labels.currency}</span>
 						<select
 							class="mdf-create-product__select"
 							value={draft.currency}
@@ -321,8 +557,8 @@
 									currency: e.currentTarget.value === 'EUR' ? 'EUR' : 'USD'
 								})}
 						>
-							<option value="USD">USD</option>
-							<option value="EUR">EUR</option>
+							<option value="USD">{labels.currencyUsd}</option>
+							<option value="EUR">{labels.currencyEur}</option>
 						</select>
 					</label>
 				{/if}
@@ -331,8 +567,8 @@
 			<hr class="mdf-create-product__rule" />
 
 			<SettingsSection
-				title="3. Included Resources"
-				description="Access scopes you defined. Buyers unlock the selected scopes after payment. Scopes may already include project pages, or none yet."
+				title={labels.resourcesTitle}
+				description={labels.resourcesDescription}
 				gap="0.75rem"
 			>
 				<label class="mdf-create-product__grant-all">
@@ -345,17 +581,29 @@
 								resourceIds: e.currentTarget.checked ? [] : draft.resourceIds
 							})}
 					/>
-					<span>Grant access to all resources (`*`)</span>
+					<span>{labels.grantAll}</span>
 				</label>
 
 				{#if draft.grantAll}
 					<p class="mdf-create-product__hint">
-						This product unlocks every Access scope (`*`), including scopes added later.
+						{labels.grantAllHint}
 					</p>
 				{:else}
 					<ProductResourceChecklist
 						{resources}
 						selectedIds={draft.resourceIds}
+						copy={{
+							empty: labels.checklistEmpty,
+							resources: labels.checklistResources,
+							selectAll: labels.checklistSelectAll,
+							scopesOne: labels.checklistScopesOne,
+							scopesMany: labels.checklistScopesMany,
+							pageOne: labels.checklistPageOne,
+							pageMany: labels.checklistPageMany,
+							thisProject: labels.checklistThisProject,
+							notInProject: labels.checklistNotInProject,
+							...checklistCopy
+						}}
 						onToggle={toggleResource}
 						onToggleAll={toggleSelectAll}
 					/>
@@ -364,19 +612,19 @@
 
 			<hr class="mdf-create-product__rule" />
 
-			<SettingsSection title="4. Access Delivery" gap="0.75rem">
+			<SettingsSection title={labels.accessDelivery} gap="0.75rem">
 				<div class="mdf-create-product__access">
 					<div>
-						<p class="mdf-create-product__access-title">Automatic Access</p>
+						<p class="mdf-create-product__access-title">{labels.automaticAccess}</p>
 						<p class="mdf-create-product__access-desc">
-							Generate a key after successful payment.
+							{labels.automaticAccessDescription}
 						</p>
 					</div>
 					<Badge
 						variant="secondary"
 						class="rounded-full px-2.5 font-medium mdf-create-product__enabled"
 					>
-						Enabled
+						{labels.enabled}
 					</Badge>
 				</div>
 			</SettingsSection>
@@ -385,49 +633,48 @@
 
 			<div class="mdf-create-product__payment-panel">
 				<SettingsSection
-					title="5. Payment Provider"
+					title={labels.paymentProvider}
 					description={needsPayment
-						? 'Paid products create a local offer, then sync a listing to the provider.'
-						: 'Free products skip provider sync.'}
+						? labels.paymentPaidDescription
+						: labels.paymentFreeDescription}
 					gap="0.75rem"
 				>
 					{#if !needsPayment}
 						<p class="mdf-create-product__hint">
-							Publish without connecting Creem. You can add a provider later for paid
-							products.
+							{labels.paymentFreeHint}
 						</p>
 					{:else if paymentConnection}
 						<div class="mdf-create-product__payment-connected">
 							<div>
-								<p class="mdf-create-product__access-title">Payment Provider</p>
+								<p class="mdf-create-product__access-title">{labels.paymentProviderName}</p>
 								<p class="mdf-create-product__access-desc">
-									Connected · {paymentConnection.modeLabel}
+									{labels.connected.replace('{{mode}}', paymentConnection.modeLabel)}
 								</p>
 							</div>
 							<strong>{paymentConnection.providerLabel}</strong>
 						</div>
 					{:else}
-						<ChecklistGroup ariaLabel="Payment provider sync">
+						<ChecklistGroup ariaLabel={labels.paymentProviderSync}>
 							<ChecklistSection
-								label="Connect provider"
-								description="Enter provider credentials, then Verify — same pattern as automatic DNS setup."
+								label={labels.connectProvider}
+								description={labels.connectProviderDescription}
 							>
 								{#each PAYMENT_PROVIDERS as provider (provider)}
 									<ChecklistOption
 										name="payment-provider"
 										value={provider}
 										bind:group={paymentProvider}
-										title={paymentProviderLabel(provider)}
-										hint={paymentProviderHint(provider)}
+										title={paymentProviderCopyLabel(provider)}
+										hint={paymentProviderCopyHint(provider)}
 										onchange={() => selectPaymentProvider(provider)}
 									>
 										<div class="mdf-create-product__pay-fields">
 											<label class="mdf-create-product__field">
-												<span>Name (optional)</span>
+												<span>{labels.nameOptional}</span>
 												<Input
 													class="h-9 w-full"
 													value={paymentCredential.label}
-													placeholder={paymentProviderLabel(paymentProvider)}
+													placeholder={paymentProviderCopyLabel(paymentProvider)}
 													oninput={(e) => {
 														paymentCredential = {
 															...paymentCredential,
@@ -490,15 +737,15 @@
 												onclick={() => void verifyPayment()}
 											>
 												{verifyingPayment
-													? 'Verifying…'
+													? labels.verifying
 													: paymentVerified
-														? 'Verified'
-														: 'Verify'}
+														? labels.verified
+														: labels.verify}
 											</Button>
 											{#if paymentVerified}
 												<span class="mdf-create-product__ok">
 													<CheckIcon class="size-3.5" aria-hidden="true" />
-													Provider credentials look valid
+													{labels.credentialsValid}
 												</span>
 											{/if}
 										</div>
@@ -520,7 +767,7 @@
 				disabled={busy || !draft.name.trim()}
 				onclick={() => void onSaveDraft?.()}
 			>
-				Save Draft
+				{labels.saveDraft}
 			</Button>
 			<Button
 				type="button"
@@ -529,7 +776,7 @@
 				disabled={!canPublish}
 				onclick={() => void onPublish?.()}
 			>
-				Publish Product
+				{labels.publishProduct}
 			</Button>
 		</div>
 	{/if}
@@ -551,13 +798,13 @@
 		margin: 0;
 		font: inherit;
 		font-size: 0.875rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 		cursor: pointer;
 		align-self: flex-start;
 	}
 
 	.mdf-create-product__back:hover {
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 		text-decoration: underline;
 	}
 
@@ -574,22 +821,22 @@
 		font-size: 1.75rem;
 		font-weight: 600;
 		letter-spacing: -0.03em;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-create-product__desc {
 		margin: 0;
 		max-width: 40rem;
 		font-size: 0.9375rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-create-product__error {
 		margin: 0;
 		padding: 0.7rem 0.85rem;
 		border-radius: 0.65rem;
-		background: color-mix(in oklch, var(--destructive) 12%, var(--background));
-		color: var(--destructive);
+		background: color-mix(in oklch, var(--mdf-danger) 12%, var(--mdf-background));
+		color: var(--mdf-danger);
 		font-size: 0.875rem;
 	}
 
@@ -603,14 +850,14 @@
 	.mdf-create-product__rule {
 		margin: 0;
 		border: 0;
-		border-top: 1px solid var(--border);
+		border-top: 1px solid var(--mdf-border);
 	}
 
 	.mdf-create-product__payment-panel {
 		padding: 1.15rem 1.2rem 1.25rem;
-		border: 1px solid var(--border);
+		border: 1px solid var(--mdf-border);
 		border-radius: 1rem;
-		background: var(--card);
+		background: var(--mdf-surface);
 	}
 
 	.mdf-create-product__field {
@@ -620,7 +867,7 @@
 		width: 100%;
 		font-size: 0.8125rem;
 		font-weight: 600;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-create-product__radios {
@@ -636,24 +883,24 @@
 		margin: 0;
 		font-size: 0.875rem;
 		font-weight: 500;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 		cursor: pointer;
 	}
 
 	.mdf-create-product__radio input,
 	.mdf-create-product__grant-all input,
 	.mdf-create-product__scope-row input {
-		accent-color: var(--primary);
+		accent-color: var(--mdf-primary);
 	}
 
 	.mdf-create-product__select {
 		height: 2.5rem;
 		width: 100%;
 		padding: 0 0.85rem;
-		border: 1px solid var(--border);
+		border: 1px solid var(--mdf-border);
 		border-radius: 9999px;
-		background: var(--background);
-		color: var(--foreground);
+		background: var(--mdf-background);
+		color: var(--mdf-foreground);
 		font: inherit;
 		font-size: 0.875rem;
 		font-weight: 500;
@@ -667,7 +914,7 @@
 		margin: 0;
 		font-size: 0.875rem;
 		font-weight: 500;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 		cursor: pointer;
 	}
 
@@ -675,7 +922,7 @@
 		margin: 0;
 		font-size: 0.8125rem;
 		font-weight: 500;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 		line-height: 1.45;
 	}
 
@@ -691,24 +938,24 @@
 		margin: 0;
 		font-size: 0.875rem;
 		font-weight: 600;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-create-product__access-desc {
 		margin: 0.15rem 0 0;
 		font-size: 0.8125rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-create-product__payment-connected strong {
 		font-size: 0.875rem;
 		font-weight: 700;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	:global(.mdf-create-product__enabled) {
-		color: color-mix(in oklch, var(--primary) 75%, var(--foreground));
-		background: color-mix(in oklch, var(--primary) 12%, var(--secondary));
+		color: color-mix(in oklch, var(--mdf-primary) 75%, var(--mdf-foreground));
+		background: color-mix(in oklch, var(--mdf-primary) 12%, var(--secondary));
 	}
 
 	.mdf-create-product__pay-fields {
@@ -730,7 +977,7 @@
 		gap: 0.3rem;
 		font-size: 0.8125rem;
 		font-weight: 600;
-		color: var(--primary);
+		color: var(--mdf-primary);
 	}
 
 	.mdf-create-product__progress {

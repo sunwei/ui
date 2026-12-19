@@ -42,16 +42,16 @@
 <style>
 	.mdf-next-step {
 		padding: 0.9rem 1rem;
-		border: 1px dashed color-mix(in oklch, #a855f7 55%, var(--border, #e2e8f0));
+		border: 1px dashed color-mix(in oklch, #a855f7 55%, var(--mdf-border));
 		border-radius: 0.75rem;
-		background: color-mix(in oklch, #a855f7 6%, var(--background, #fff));
+		background: color-mix(in oklch, #a855f7 6%, var(--mdf-background));
 	}
 
 	.mdf-next-step__eyebrow {
 		margin: 0 0 0.25rem;
 		font-size: 0.75rem;
 		font-weight: 600;
-		color: color-mix(in oklch, #7c3aed 70%, var(--foreground, #0f172a));
+		color: color-mix(in oklch, #7c3aed 70%, var(--mdf-foreground));
 	}
 
 	.mdf-next-step__title {
@@ -64,7 +64,7 @@
 	.mdf-next-step__desc {
 		margin: 0.35rem 0 0;
 		font-size: 0.8125rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-next-step__actions {

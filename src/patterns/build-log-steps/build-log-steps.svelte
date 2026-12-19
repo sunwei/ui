@@ -7,25 +7,31 @@
 		status: 'complete' | 'skipped' | 'running' | 'failed' | 'pending';
 	};
 
-	interface Props {
-		steps?: BuildLogStep[];
-		class?: string;
-		ariaLabel?: string;
-	}
+	export type BuildLogStatusCopy = Record<BuildLogStep['status'], string>;
 
-	let {
-		steps = [],
-		class: className,
-		ariaLabel = 'Build log'
-	}: Props = $props();
-
-	const statusLabel: Record<BuildLogStep['status'], string> = {
+	const DEFAULT_STATUS: BuildLogStatusCopy = {
 		complete: 'Complete',
 		skipped: 'Skipped',
 		running: 'Running',
 		failed: 'Failed',
 		pending: 'Pending'
 	};
+
+	interface Props {
+		steps?: BuildLogStep[];
+		class?: string;
+		ariaLabel?: string;
+		statusCopy?: Partial<BuildLogStatusCopy>;
+	}
+
+	let {
+		steps = [],
+		class: className,
+		ariaLabel = 'Build log',
+		statusCopy
+	}: Props = $props();
+
+	const statusLabel = $derived({ ...DEFAULT_STATUS, ...statusCopy });
 </script>
 
 <ol class={cn('mdf-build-log', className)} aria-label={ariaLabel} data-slot="build-log-steps">
@@ -46,7 +52,7 @@
 		list-style: none;
 		display: flex;
 		flex-direction: column;
-		border: 1px solid var(--border);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.65rem;
 		overflow: hidden;
 	}
@@ -57,7 +63,7 @@
 		justify-content: space-between;
 		gap: 0.75rem;
 		padding: 0.7rem 0.9rem;
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid var(--mdf-border);
 		font-size: 0.875rem;
 	}
 
@@ -67,26 +73,26 @@
 
 	.mdf-build-log__label {
 		font-weight: 600;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-build-log__status {
 		font-size: 0.8125rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-build-log__status--complete {
-		color: var(--primary);
+		color: var(--mdf-primary);
 		font-weight: 600;
 	}
 
 	.mdf-build-log__status--failed {
-		color: var(--destructive);
+		color: var(--mdf-danger);
 		font-weight: 600;
 	}
 
 	.mdf-build-log__status--running {
-		color: var(--primary);
+		color: var(--mdf-primary);
 		font-weight: 600;
 	}
 </style>

@@ -135,9 +135,9 @@
 		align-items: center;
 		gap: 0.4rem;
 		padding: 0 0.65rem;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.65rem;
-		background: var(--background, #fff);
+		background: var(--mdf-background);
 	}
 
 	.mdf-list-search__field :global(input) {
@@ -160,7 +160,7 @@
 		padding: 1.25rem 0.5rem;
 		text-align: center;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-list-search__row {
@@ -182,7 +182,7 @@
 
 	.mdf-list-search__row:hover,
 	.mdf-list-search__row:focus-visible {
-		background: var(--muted, #f1f5f9);
+		background: var(--mdf-muted);
 		outline: none;
 	}
 
@@ -194,7 +194,7 @@
 
 	.mdf-list-search__meta {
 		font-size: 0.75rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		word-break: break-all;
 	}
 </style>

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
 	import CheckIcon from '@lucide/svelte/icons/check';
-	import { ManagePanel } from '../manage-panel/index.js';
 	import { SettingsSection } from '../settings-section/index.js';
 	import { Button } from '../../primitives/button/index.js';
 	import { Badge } from '../../primitives/badge/index.js';
@@ -22,12 +21,63 @@
 		entitled?: boolean;
 	};
 
+	export type ManageThemeCopy = {
+		title: string;
+		manage: string;
+		breadcrumb: string;
+		closeLabel: string;
+		searchPlaceholder: string;
+		currentTitle: string;
+		currentDescription: string;
+		loadingTheme: string;
+		noTheme: string;
+		active: string;
+		allTitle: string;
+		allDescription: string;
+		filtersAria: string;
+		filterAll: string;
+		loadingThemes: string;
+		noMatch: string;
+		noDescription: string;
+		previewLive: string;
+		useIt: string;
+		version: string;
+		versionNotSet: string;
+		shortVersion: string;
+	};
+
+	const DEFAULT_COPY: ManageThemeCopy = {
+		title: 'Theme',
+		manage: 'Manage',
+		breadcrumb: 'Theme',
+		closeLabel: 'Back to the preview',
+		searchPlaceholder: 'Find a setting',
+		currentTitle: 'Current theme',
+		currentDescription: 'The theme currently applied to your website.',
+		loadingTheme: 'Loading theme…',
+		noTheme: 'No theme selected yet.',
+		active: 'Active',
+		allTitle: 'All themes',
+		allDescription: 'Explore themes and choose the look that best fits your website.',
+		filtersAria: 'Theme filters',
+		filterAll: 'All',
+		loadingThemes: 'Loading themes…',
+		noMatch: 'No themes match this filter.',
+		noDescription: 'No description yet.',
+		previewLive: 'Preview Live',
+		useIt: 'Use it',
+		version: 'Version {{version}}',
+		versionNotSet: 'Version not set',
+		shortVersion: 'v{{version}}'
+	};
+
 	interface Props {
 		themes?: ManageThemeItem[];
 		filters?: ManageThemeFilter[];
 		selectedId?: string;
 		loading?: boolean;
 		applyingId?: string | null;
+		copy?: Partial<ManageThemeCopy>;
 		onClose?: () => void;
 		onBackToHub?: () => void;
 		onSelect?: (id: string) => void | Promise<void>;
@@ -36,19 +86,26 @@
 
 	let {
 		themes = [],
-		filters = [{ id: 'all', label: 'All' }],
+		filters,
 		selectedId = '',
 		loading = false,
 		applyingId = null,
+		copy,
 		onClose,
 		onBackToHub,
 		onSelect,
 		onPreview
 	}: Props = $props();
 
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
+
 	let activeFilter = $state('all');
 
 	const currentTheme = $derived(themes.find((theme) => theme.id === selectedId) ?? null);
+
+	const resolvedFilters = $derived(
+		filters?.length ? filters : [{ id: 'all', label: labels.filterAll }]
+	);
 
 	const visibleThemes = $derived.by(() => {
 		if (activeFilter === 'all') return themes;
@@ -62,11 +119,11 @@
 	}
 
 	function versionLabel(version: string): string {
-		return version ? `Version ${version}` : 'Version not set';
+		return version ? labels.version.replace('{{version}}', version) : labels.versionNotSet;
 	}
 
 	function shortVersion(version: string): string {
-		return version ? `v${version}` : '';
+		return version ? labels.shortVersion.replace('{{version}}', version) : '';
 	}
 
 	async function choose(theme: ManageThemeItem) {
@@ -77,22 +134,9 @@
 </script>
 
 <div class="mdf-manage-theme">
-	<ManagePanel
-		title="Theme"
-		showIntro={false}
-		showSearch={false}
-		breadcrumbs={[
-			{ label: 'Manage', onclick: onBackToHub },
-			{ label: 'Theme' }
-		]}
-		{onClose}
-	>
-		<SettingsSection
-			title="Current theme"
-			description="The theme currently applied to your website."
-		>
+			<SettingsSection title={labels.currentTitle} description={labels.currentDescription}>
 			{#if loading && !currentTheme}
-				<p class="mdf-theme-status">Loading theme…</p>
+				<p class="mdf-theme-status">{labels.loadingTheme}</p>
 			{:else if currentTheme}
 				<div class="mdf-theme-current">
 					<span class="mdf-theme-current__thumb" class:is-empty={!currentTheme.thumbnail}>
@@ -105,21 +149,18 @@
 						<p class="mdf-theme-current__version">{versionLabel(currentTheme.version)}</p>
 						<Badge variant="secondary" class="mdf-theme-current__badge">
 							<CheckIcon class="size-3" aria-hidden="true" />
-							Active
+							{labels.active}
 						</Badge>
 					</div>
 				</div>
 			{:else}
-				<p class="mdf-theme-status">No theme selected yet.</p>
+				<p class="mdf-theme-status">{labels.noTheme}</p>
 			{/if}
 		</SettingsSection>
 
-		<SettingsSection
-			title="All themes"
-			description="Explore themes and choose the look that best fits your website."
-		>
-			<div class="mdf-theme-filters" role="tablist" aria-label="Theme filters">
-				{#each filters as filter (filter.id)}
+		<SettingsSection title={labels.allTitle} description={labels.allDescription}>
+			<div class="mdf-theme-filters" role="tablist" aria-label={labels.filtersAria}>
+				{#each resolvedFilters as filter (filter.id)}
 					<button
 						type="button"
 						class="mdf-theme-filter"
@@ -134,9 +175,9 @@
 			</div>
 
 			{#if loading}
-				<p class="mdf-theme-status">Loading themes…</p>
+				<p class="mdf-theme-status">{labels.loadingThemes}</p>
 			{:else if visibleThemes.length === 0}
-				<p class="mdf-theme-status">No themes match this filter.</p>
+				<p class="mdf-theme-status">{labels.noMatch}</p>
 			{:else}
 				<div class="mdf-theme-grid">
 					{#each visibleThemes as theme (theme.id)}
@@ -154,7 +195,7 @@
 										<span class="mdf-theme-card__version">{shortVersion(theme.version)}</span>
 									{/if}
 								</div>
-								<p class="mdf-theme-card__desc">{theme.description || 'No description yet.'}</p>
+								<p class="mdf-theme-card__desc">{theme.description || labels.noDescription}</p>
 							</div>
 							<div class="mdf-theme-card__footer">
 								<Button
@@ -165,7 +206,7 @@
 									onclick={() => onPreview?.(theme)}
 								>
 									<ExternalLinkIcon class="size-3.5" aria-hidden="true" />
-									Preview Live
+									{labels.previewLive}
 								</Button>
 								<label class="mdf-theme-card__use">
 									<input
@@ -180,7 +221,7 @@
 											void choose(theme);
 										}}
 									/>
-									<span>Use it</span>
+									<span>{labels.useIt}</span>
 								</label>
 							</div>
 						</article>
@@ -188,7 +229,7 @@
 				</div>
 			{/if}
 		</SettingsSection>
-	</ManagePanel>
+	
 </div>
 
 <style>
@@ -202,7 +243,7 @@
 	.mdf-theme-status {
 		margin: 0;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-theme-current {
@@ -210,9 +251,9 @@
 		align-items: center;
 		gap: 1.15rem;
 		padding: 0.95rem 1rem;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.75rem;
-		background: var(--card, #fff);
+		background: var(--mdf-surface);
 	}
 
 	.mdf-theme-current__thumb {
@@ -223,8 +264,8 @@
 		flex-shrink: 0;
 		overflow: hidden;
 		border-radius: 0.45rem;
-		border: 1px solid var(--border, #e2e8f0);
-		background: var(--muted, #f8fafc);
+		border: 1px solid var(--mdf-border);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-theme-current__thumb img,
@@ -242,13 +283,13 @@
 		margin: 0 0 0.3rem;
 		font-size: 1.05rem;
 		font-weight: 650;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-theme-current__version {
 		margin: 0 0 0.7rem;
 		font-size: 0.75rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-theme-current :global(.mdf-theme-current__badge) {
@@ -265,23 +306,23 @@
 	.mdf-theme-filter {
 		margin: 0;
 		padding: 0.4rem 0.85rem;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 9999px;
-		background: var(--background, #fff);
-		color: var(--muted-foreground, #64748b);
+		background: var(--mdf-background);
+		color: var(--mdf-muted-foreground);
 		font: inherit;
 		font-size: 0.8125rem;
 		cursor: pointer;
 	}
 
 	.mdf-theme-filter:hover {
-		background: var(--muted, #f8fafc);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-theme-filter.is-active {
-		border-color: var(--foreground, #0f172a);
-		background: var(--foreground, #0f172a);
-		color: var(--background, #fff);
+		border-color: var(--mdf-foreground);
+		background: var(--mdf-foreground);
+		color: var(--mdf-background);
 	}
 
 	.mdf-theme-grid {
@@ -295,24 +336,24 @@
 		flex-direction: column;
 		min-width: 0;
 		overflow: hidden;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.75rem;
-		background: var(--card, #fff);
+		background: var(--mdf-surface);
 		transition:
 			border-color 0.15s ease,
 			box-shadow 0.15s ease;
 	}
 
 	.mdf-theme-card.is-selected {
-		border-color: var(--primary, #2563eb);
-		box-shadow: 0 0 0 2px color-mix(in oklch, var(--primary, #2563eb) 18%, transparent);
+		border-color: var(--mdf-primary);
+		box-shadow: 0 0 0 2px color-mix(in oklch, var(--mdf-primary) 18%, transparent);
 	}
 
 	.mdf-theme-card__media {
 		height: 11.5rem;
 		overflow: hidden;
-		border-bottom: 1px solid var(--border, #e2e8f0);
-		background: var(--muted, #f8fafc);
+		border-bottom: 1px solid var(--mdf-border);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-theme-card__body {
@@ -334,13 +375,13 @@
 		margin: 0;
 		font-size: 0.95rem;
 		font-weight: 650;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-theme-card__version {
 		flex-shrink: 0;
 		font-size: 0.7rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-theme-card__desc {
@@ -348,7 +389,7 @@
 		min-height: 2.4rem;
 		font-size: 0.75rem;
 		line-height: 1.5;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-theme-card__footer {
@@ -357,7 +398,7 @@
 		justify-content: space-between;
 		gap: 0.75rem;
 		padding: 0.7rem 0.95rem;
-		border-top: 1px solid var(--border, #e2e8f0);
+		border-top: 1px solid var(--mdf-border);
 	}
 
 	.mdf-theme-card__use {
@@ -366,7 +407,7 @@
 		gap: 0.4rem;
 		margin-left: auto;
 		font-size: 0.75rem;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 		cursor: pointer;
 		user-select: none;
 	}
@@ -375,7 +416,7 @@
 		width: 0.95rem;
 		height: 0.95rem;
 		margin: 0;
-		accent-color: var(--primary, #2563eb);
+		accent-color: var(--mdf-primary);
 		cursor: pointer;
 	}
 

@@ -36,8 +36,8 @@
 	}
 
 	.mdf-checklist--bordered {
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.75rem;
-		background: var(--card, #fff);
+		background: var(--mdf-surface);
 	}
 </style>

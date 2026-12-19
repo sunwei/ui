@@ -3,12 +3,25 @@
 	import { Button } from '../../primitives/button/index.js';
 	import { cn } from '../../lib/utils.js';
 
+	export type FavoriteThumbCopy = {
+		favoriteLabel: string;
+		unfavoriteLabel: string;
+	};
+
+	const DEFAULT_COPY: FavoriteThumbCopy = {
+		favoriteLabel: 'Add to favorites',
+		unfavoriteLabel: 'Remove from favorites'
+	};
+
 	interface Props {
 		src?: string;
 		alt?: string;
 		favorited?: boolean;
 		class?: string;
 		onFavorite?: () => void;
+		favoriteLabel?: string;
+		unfavoriteLabel?: string;
+		copy?: Partial<FavoriteThumbCopy>;
 	}
 
 	let {
@@ -16,8 +29,18 @@
 		alt = '',
 		favorited = false,
 		class: className,
-		onFavorite
+		onFavorite,
+		favoriteLabel,
+		unfavoriteLabel,
+		copy
 	}: Props = $props();
+
+	const labels = $derived({
+		...DEFAULT_COPY,
+		...copy,
+		...(favoriteLabel !== undefined ? { favoriteLabel } : {}),
+		...(unfavoriteLabel !== undefined ? { unfavoriteLabel } : {})
+	});
 </script>
 
 <div class={cn('mdf-fav-thumb', className)} data-slot="favorite-thumb">
@@ -33,9 +56,9 @@
 		size="icon-sm"
 		class={cn(
 			'mdf-fav-thumb__fav rounded-full shadow-sm',
-			favorited && 'text-amber-500 hover:text-amber-500'
+			favorited && 'mdf-fav-thumb__fav--on'
 		)}
-		aria-label={favorited ? 'Remove from favorites' : 'Add to favorites'}
+		aria-label={favorited ? labels.unfavoriteLabel : labels.favoriteLabel}
 		aria-pressed={favorited}
 		onclick={(e) => {
 			e.preventDefault();
@@ -58,8 +81,8 @@
 		aspect-ratio: 16 / 10;
 		overflow: hidden;
 		border-radius: 0.55rem;
-		border: 1px solid var(--border, #e2e8f0);
-		background: var(--muted, #f1f5f9);
+		border: 1px solid var(--mdf-border);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-fav-thumb__img,
@@ -75,10 +98,10 @@
 		background:
 			linear-gradient(
 				135deg,
-				color-mix(in oklch, var(--primary, #0f172a) 12%, transparent),
+				color-mix(in oklch, var(--mdf-primary) 12%, transparent),
 				transparent 55%
 			),
-			var(--muted, #f1f5f9);
+			var(--mdf-muted);
 	}
 
 	.mdf-fav-thumb :global(.mdf-fav-thumb__fav) {
@@ -87,7 +110,12 @@
 		right: 0.35rem;
 		width: 1.65rem;
 		height: 1.65rem;
-		background: var(--background, #fff);
-		border: 1px solid color-mix(in oklch, var(--border, #e2e8f0) 80%, transparent);
+		background: var(--mdf-background);
+		border: 1px solid color-mix(in oklch, var(--mdf-border) 80%, transparent);
+	}
+
+	.mdf-fav-thumb :global(.mdf-fav-thumb__fav--on),
+	.mdf-fav-thumb :global(.mdf-fav-thumb__fav--on:hover) {
+		color: var(--mdf-primary);
 	}
 </style>

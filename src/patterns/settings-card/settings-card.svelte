@@ -114,9 +114,9 @@
 	.mdf-settings-card {
 		display: flex;
 		flex-direction: column;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.75rem;
-		background: var(--background, #fff);
+		background: var(--mdf-background);
 		overflow: hidden;
 	}
 
@@ -133,7 +133,7 @@
 	.mdf-settings-card__desc {
 		margin: 0.35rem 0 0;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-settings-card__body {
@@ -158,7 +158,7 @@
 		flex-wrap: wrap;
 		gap: 0.5rem;
 		padding: 0.85rem 1.15rem;
-		border-top: 1px solid var(--border, #e2e8f0);
-		background: color-mix(in oklch, var(--muted, #f8fafc) 55%, transparent);
+		border-top: 1px solid var(--mdf-border);
+		background: color-mix(in oklch, var(--mdf-muted) 55%, transparent);
 	}
 </style>

@@ -5,12 +5,14 @@
 	interface Props {
 		/** Decorative address text only — not an editable field */
 		addressLabel?: string;
+		frameLabel?: string;
 		class?: string;
 		children: Snippet;
 	}
 
 	let {
 		addressLabel = 'https://example.com',
+		frameLabel = 'Browser preview frame',
 		class: className,
 		children
 	}: Props = $props();
@@ -21,7 +23,7 @@
 	class={cn('mdf-browser-frame', className)}
 	data-slot="browser-frame"
 	role="img"
-	aria-label="Browser preview frame"
+	aria-label={frameLabel}
 >
 	<div class="mdf-browser-frame__bar" aria-hidden="true">
 		<span class="mdf-browser-frame__traffic">
@@ -52,11 +54,11 @@
 		flex: 1;
 		height: 100%;
 		width: 100%;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.75rem;
 		overflow: hidden;
-		background: var(--card, #fff);
-		box-shadow: 0 1px 3px color-mix(in oklch, var(--foreground, #0f172a) 8%, transparent);
+		background: var(--mdf-surface);
+		box-shadow: 0 1px 3px color-mix(in oklch, var(--mdf-foreground) 8%, transparent);
 		pointer-events: none;
 	}
 
@@ -65,8 +67,8 @@
 		align-items: center;
 		gap: 0.55rem;
 		padding: 0.5rem 0.65rem;
-		border-bottom: 1px solid var(--border, #e2e8f0);
-		background: #eef1f4;
+		border-bottom: 1px solid var(--mdf-border);
+		background: var(--mdf-muted);
 		flex-shrink: 0;
 	}
 
@@ -85,13 +87,13 @@
 	}
 
 	.mdf-browser-frame__dot--red {
-		background: #f87171;
+		background: var(--mdf-danger);
 	}
 	.mdf-browser-frame__dot--amber {
-		background: #fbbf24;
+		background: color-mix(in oklch, var(--mdf-danger) 45%, var(--mdf-primary));
 	}
 	.mdf-browser-frame__dot--green {
-		background: #34d399;
+		background: var(--mdf-primary);
 	}
 
 	.mdf-browser-frame__address {
@@ -103,15 +105,15 @@
 		height: 1.7rem;
 		padding: 0 0.7rem;
 		border-radius: 9999px;
-		background: #fff;
-		border: 1px solid color-mix(in oklch, var(--foreground, #0f172a) 10%, transparent);
+		background: var(--mdf-background);
+		border: 1px solid color-mix(in oklch, var(--mdf-foreground) 10%, transparent);
 	}
 
 	.mdf-browser-frame__lock {
 		width: 0.55rem;
 		height: 0.7rem;
 		flex-shrink: 0;
-		border: 1.5px solid #94a3b8;
+		border: 1.5px solid var(--mdf-muted-foreground);
 		border-radius: 0.2rem 0.2rem 0.15rem 0.15rem;
 		position: relative;
 		opacity: 0.75;
@@ -124,7 +126,7 @@
 		top: -0.28rem;
 		width: 0.4rem;
 		height: 0.35rem;
-		border: 1.5px solid #94a3b8;
+		border: 1.5px solid var(--mdf-muted-foreground);
 		border-bottom: 0;
 		border-radius: 0.35rem 0.35rem 0 0;
 		transform: translateX(-50%);
@@ -135,7 +137,7 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		font-size: 0.75rem;
-		color: #64748b;
+		color: var(--mdf-muted-foreground);
 	}
 
 	/* Decorative ⋮ — shape only, not interactive */
@@ -157,13 +159,13 @@
 		width: 0.22rem;
 		height: 0.22rem;
 		border-radius: 9999px;
-		background: #64748b;
+		background: var(--mdf-muted-foreground);
 	}
 
 	.mdf-browser-frame__body {
 		flex: 1;
 		min-height: 0;
-		background: #fff;
+		background: var(--mdf-background);
 		/* Re-enable interaction for preview content (iframe) */
 		pointer-events: auto;
 	}

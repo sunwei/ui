@@ -15,6 +15,10 @@
 		loading?: boolean;
 		skeletonRows?: number;
 		emptyText?: string;
+		loadingLabel?: string;
+		domainLabel?: string;
+		typeLabel?: string;
+		statusLabel?: string;
 		class?: string;
 		onSelect?: (domain: DomainRow) => void;
 	}
@@ -24,6 +28,10 @@
 		loading = false,
 		skeletonRows = 5,
 		emptyText = 'No domains here yet.',
+		loadingLabel = 'Loading domains',
+		domainLabel = 'Domain',
+		typeLabel = 'Type',
+		statusLabel = 'Status',
 		class: className,
 		onSelect
 	}: Props = $props();
@@ -37,7 +45,7 @@
 				class="flex w-full flex-col gap-4 p-4"
 				aria-busy="true"
 				aria-live="polite"
-				aria-label="Loading domains"
+				aria-label={loadingLabel}
 			>
 				{#each { length: skeletonRows } as _, i (i)}
 					<div class="flex items-center gap-4">
@@ -53,9 +61,9 @@
 			<table class="mdf-domain-table__table">
 				<thead>
 					<tr>
-						<th scope="col">Domain</th>
-						<th scope="col" class="mdf-domain-table__col-hide">Type</th>
-						<th scope="col" class="mdf-domain-table__col-hide">Status</th>
+						<th scope="col">{domainLabel}</th>
+						<th scope="col" class="mdf-domain-table__col-hide">{typeLabel}</th>
+						<th scope="col" class="mdf-domain-table__col-hide">{statusLabel}</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -92,9 +100,9 @@
 <style>
 	.mdf-domain-table__frame {
 		overflow: hidden;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.875rem;
-		background: var(--card, #fff);
+		background: var(--mdf-surface);
 	}
 
 	.mdf-domain-table__table {
@@ -107,8 +115,8 @@
 		padding: 0.55rem 1rem;
 		text-align: left;
 		font-weight: 500;
-		color: var(--foreground, #0f172a);
-		border-bottom: 1px solid var(--border, #e2e8f0);
+		color: var(--mdf-foreground);
+		border-bottom: 1px solid var(--mdf-border);
 	}
 
 	.mdf-domain-table__table tbody td,
@@ -116,7 +124,7 @@
 		padding: 0.75rem 1rem;
 		text-align: left;
 		font-weight: 500;
-		border-top: 1px solid var(--border, #e2e8f0);
+		border-top: 1px solid var(--mdf-border);
 		vertical-align: middle;
 	}
 
@@ -126,7 +134,7 @@
 	}
 
 	.mdf-domain-table__row:hover {
-		background: var(--muted, #f8fafc);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-domain-table__link {
@@ -149,8 +157,8 @@
 		margin: 0;
 		padding: 0.75rem 1rem;
 		text-align: center;
-		color: var(--muted-foreground, #64748b);
-		border-top: 1px solid var(--border, #e2e8f0);
+		color: var(--mdf-muted-foreground);
+		border-top: 1px solid var(--mdf-border);
 	}
 
 	@media (max-width: 639px) {

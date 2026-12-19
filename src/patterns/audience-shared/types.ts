@@ -57,27 +57,33 @@ export type AudienceOverview = {
 	people: AudiencePersonRow[];
 };
 
-export function audienceTagLabel(tag: AudiencePersonTag): string {
+export function audienceTagLabel(
+	tag: AudiencePersonTag,
+	copy?: Partial<Record<AudiencePersonTag, string>>
+): string {
 	switch (tag) {
 		case 'subscriber':
-			return 'Subscriber';
+			return copy?.subscriber ?? 'Subscriber';
 		case 'customer':
-			return 'Custom';
+			return copy?.customer ?? 'Customer';
 		case 'member':
-			return 'Member';
+			return copy?.member ?? 'Member';
 	}
 }
 
-export function audienceResourceKindLabel(kind: AudienceResourceKind): string {
+export function audienceResourceKindLabel(
+	kind: AudienceResourceKind,
+	copy?: Partial<Record<AudienceResourceKind, string>>
+): string {
 	switch (kind) {
 		case 'pdf':
-			return 'PDF';
+			return copy?.pdf ?? 'PDF';
 		case 'folder':
-			return 'Folder';
+			return copy?.folder ?? 'Folder';
 		case 'page':
-			return 'Page';
+			return copy?.page ?? 'Page';
 		case 'other':
-			return 'Resource';
+			return copy?.other ?? 'Resource';
 	}
 }
 

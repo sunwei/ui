@@ -25,6 +25,9 @@
 		coverTone?: number;
 		href?: string;
 		class?: string;
+		kindLabel?: string;
+		resourceLabel?: string;
+		openLabel?: string;
 		onOpen?: () => void;
 	}
 
@@ -40,6 +43,9 @@
 		coverTone = 0,
 		href = '#',
 		class: className,
+		kindLabel,
+		resourceLabel,
+		openLabel,
 		onOpen
 	}: Props = $props();
 
@@ -76,9 +82,9 @@
 				<a class="mdf-store-product-card__name" {href} title={name} onclick={open}>{name}</a>
 			</h3>
 			<p class="mdf-store-product-card__meta">
-				{collectionLabel} · {storeResourceCountLabel(resourceCount)}
+				{collectionLabel} · {resourceLabel ?? storeResourceCountLabel(resourceCount)}
 			</p>
-			<p class="mdf-store-product-card__kind">{storeProductKindLabel(kind)}</p>
+			<p class="mdf-store-product-card__kind">{kindLabel ?? storeProductKindLabel(kind)}</p>
 			<div class="mdf-store-product-card__pricing">
 				<p class="mdf-store-product-card__price">{priceLabel}</p>
 				<p class="mdf-store-product-card__sales">{salesLabel}</p>
@@ -89,7 +95,7 @@
 			<a
 				class="mdf-store-product-card__chevron"
 				{href}
-				aria-label={`Open ${name}`}
+				aria-label={openLabel ?? `Open ${name}`}
 				onclick={open}
 			>
 				<ChevronRightIcon class="size-5" aria-hidden="true" />
@@ -107,8 +113,8 @@
 		display: block;
 		aspect-ratio: 16 / 10;
 		overflow: hidden;
-		border-bottom: 1px solid color-mix(in oklch, var(--border) 90%, transparent);
-		background: var(--muted);
+		border-bottom: 1px solid color-mix(in oklch, var(--mdf-border) 90%, transparent);
+		background: var(--mdf-muted);
 		cursor: pointer;
 	}
 
@@ -126,27 +132,27 @@
 		background:
 			linear-gradient(
 				135deg,
-				color-mix(in oklch, var(--primary) 14%, transparent),
+				color-mix(in oklch, var(--mdf-primary) 14%, transparent),
 				transparent 55%
 			),
-			var(--muted);
+			var(--mdf-muted);
 	}
 
 	.mdf-store-product-card__preview[data-tone='1'] .mdf-store-product-card__preview-fallback {
 		background:
 			linear-gradient(
 				145deg,
-				color-mix(in oklch, var(--foreground) 16%, transparent),
+				color-mix(in oklch, var(--mdf-foreground) 16%, transparent),
 				transparent 60%
 			),
-			var(--muted);
+			var(--mdf-muted);
 	}
 
 	.mdf-store-product-card__preview[data-tone='2'] .mdf-store-product-card__preview-fallback {
 		background:
 			linear-gradient(
 				160deg,
-				color-mix(in oklch, var(--primary) 22%, transparent),
+				color-mix(in oklch, var(--mdf-primary) 22%, transparent),
 				transparent 58%
 			),
 			var(--secondary);
@@ -156,10 +162,10 @@
 		background:
 			linear-gradient(
 				135deg,
-				color-mix(in oklch, var(--foreground) 10%, transparent),
-				color-mix(in oklch, var(--primary) 12%, transparent)
+				color-mix(in oklch, var(--mdf-foreground) 10%, transparent),
+				color-mix(in oklch, var(--mdf-primary) 12%, transparent)
 			),
-			var(--muted);
+			var(--mdf-muted);
 	}
 
 	.mdf-store-product-card__preview[data-tone='4'] .mdf-store-product-card__preview-fallback,
@@ -168,9 +174,9 @@
 			linear-gradient(
 				120deg,
 				color-mix(in oklch, var(--accent) 40%, transparent),
-				color-mix(in oklch, var(--primary) 10%, transparent)
+				color-mix(in oklch, var(--mdf-primary) 10%, transparent)
 			),
-			var(--muted);
+			var(--mdf-muted);
 	}
 
 	.mdf-store-product-card__mark {
@@ -181,7 +187,7 @@
 		font-size: 1.75rem;
 		font-weight: 700;
 		letter-spacing: -0.04em;
-		color: color-mix(in oklch, var(--foreground) 35%, transparent);
+		color: color-mix(in oklch, var(--mdf-foreground) 35%, transparent);
 	}
 
 	.mdf-store-product-card__body {
@@ -197,7 +203,7 @@
 		font-size: 1.05rem;
 		font-weight: 600;
 		line-height: 1.35;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-store-product-card__name {
@@ -218,7 +224,7 @@
 		margin: 0.2rem 0 0;
 		font-size: 0.8125rem;
 		line-height: 1.4;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-store-product-card__pricing {
@@ -230,7 +236,7 @@
 		font-size: 1.05rem;
 		font-weight: 700;
 		letter-spacing: -0.02em;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-store-product-card__chevron {
@@ -241,7 +247,7 @@
 		width: 2rem;
 		height: 2rem;
 		border-radius: 9999px;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 		opacity: 0.5;
 		text-decoration: none;
 		transition: opacity 0.15s ease;

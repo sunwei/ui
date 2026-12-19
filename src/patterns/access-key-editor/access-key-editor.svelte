@@ -9,7 +9,10 @@
 		type ListSearchCustomChoice,
 		type ListSearchItem
 	} from '../list-search-dialog/index.js';
-	import { ProductResourceChecklist } from '../product-resource-checklist/index.js';
+	import {
+		ProductResourceChecklist,
+		type ProductResourceChecklistCopy
+	} from '../product-resource-checklist/index.js';
 	import {
 		accessKeyChoiceLabel,
 		emptyAccessKeyEditorDraft,
@@ -21,6 +24,165 @@
 		type GrantAccessResult
 	} from '../access-shared/index.js';
 	import { cn } from '../../lib/utils.js';
+
+	export type AccessKeyEditorCopy = {
+		back: string;
+		titleCreate: string;
+		titleEditGrant: string;
+		titleEditKey: string;
+		descriptionResult: string;
+		descriptionCreate: string;
+		descriptionEditGrant: string;
+		descriptionEditKey: string;
+		creating: string;
+		saving: string;
+		createKey: string;
+		saveChanges: string;
+		personStep: string;
+		personStepOptional: string;
+		personLockedDescription: string;
+		personCreateDescription: string;
+		personEditDescription: string;
+		person: string;
+		noPersonUnassigned: string;
+		unassigned: string;
+		clear: string;
+		change: string;
+		choosePerson: string;
+		newPerson: string;
+		selectKeyStep: string;
+		selectKeyDescription: string;
+		noKeys: string;
+		keysAria: string;
+		resourceOne: string;
+		resourceMany: string;
+		keyStep: string;
+		issuedKey: string;
+		accessKey: string;
+		assignedTo: string;
+		assignedToBefore: string;
+		assignedToAfter: string;
+		copied: string;
+		copyKey: string;
+		done: string;
+		selectResourcesStep: string;
+		selectResourcesDescription: string;
+		durationStep: string;
+		durationAria: string;
+		lifetime: string;
+		setExpiration: string;
+		expiresOn: string;
+		reasonStep: string;
+		reason: string;
+		reasonPlaceholder: string;
+		summaryAria: string;
+		summary: string;
+		resourceSelectedOne: string;
+		resourceSelectedMany: string;
+		lifetimeAccess: string;
+		expires: string;
+		setExpirationDate: string;
+		unassignedKey: string;
+		keySummary: string;
+		choosePersonTitle: string;
+		choosePersonDescription: string;
+		searchPerson: string;
+		noContacts: string;
+		noContactsMatch: string;
+		enterAsNewContact: string;
+		checklistEmpty: string;
+		checklistResources: string;
+		checklistSelectAll: string;
+		checklistScopesOne: string;
+		checklistScopesMany: string;
+		checklistPageOne: string;
+		checklistPageMany: string;
+		checklistThisProject: string;
+		checklistNotInProject: string;
+	};
+
+	const DEFAULT_COPY: AccessKeyEditorCopy = {
+		back: '← Access',
+		titleCreate: 'Grant Access',
+		titleEditGrant: 'Edit access',
+		titleEditKey: 'Edit key',
+		descriptionResult: 'Key created. Copy it now — the secret is shown only once.',
+		descriptionCreate:
+			'Create an access key with selected resources. Optionally assign it to a person.',
+		descriptionEditGrant:
+			'Choose one of this person’s keys, then update the resources it unlocks.',
+		descriptionEditKey:
+			'Update which resources this key unlocks, and optionally assign it to a person.',
+		creating: 'Creating key…',
+		saving: 'Saving…',
+		createKey: 'Create key',
+		saveChanges: 'Save changes',
+		personStep: '{{step}}. Person',
+		personStepOptional: '{{step}}. Person (Optional)',
+		personLockedDescription:
+			'Person is fixed for this grant. Pick a key below to edit its resources.',
+		personCreateDescription:
+			'Leave empty to create an unassigned key, or link an Audience contact.',
+		personEditDescription: 'Assign this key to a person, or clear to leave it unassigned.',
+		person: 'Person',
+		noPersonUnassigned: 'No person — unassigned key',
+		unassigned: 'Unassigned',
+		clear: 'Clear',
+		change: 'Change',
+		choosePerson: 'Choose person',
+		newPerson: 'New person',
+		selectKeyStep: '{{step}}. Select key',
+		selectKeyDescription: 'This person may have multiple keys. Choose which one to update.',
+		noKeys: 'No keys for this person yet. Create one via Grant Access.',
+		keysAria: 'Keys',
+		resourceOne: '1 resource',
+		resourceMany: '{{count}} resources',
+		keyStep: '{{step}}. Key',
+		issuedKey: 'Issued key',
+		accessKey: 'Access key',
+		assignedTo: 'Assigned to {{name}}',
+		assignedToBefore: 'Assigned to',
+		assignedToAfter: '',
+		copied: 'Copied',
+		copyKey: 'Copy key',
+		done: 'Done',
+		selectResourcesStep: '{{step}}. Select Resources',
+		selectResourcesDescription:
+			'Access scopes you defined. Scopes may already include project pages, or none yet.',
+		durationStep: '{{step}}. Access Duration',
+		durationAria: 'Access duration',
+		lifetime: 'Lifetime',
+		setExpiration: 'Set expiration date',
+		expiresOn: 'Expires on',
+		reasonStep: '{{step}}. Reason (Optional)',
+		reason: 'Reason',
+		reasonPlaceholder: 'e.g. Early supporter, complimentary access…',
+		summaryAria: 'Access summary',
+		summary: 'Access summary',
+		resourceSelectedOne: '1 Resource selected',
+		resourceSelectedMany: '{{count}} Resources selected',
+		lifetimeAccess: 'Lifetime access',
+		expires: 'Expires {{date}}',
+		setExpirationDate: 'Set an expiration date',
+		unassignedKey: 'Unassigned key',
+		keySummary: 'Key · {{name}}',
+		choosePersonTitle: 'Choose person',
+		choosePersonDescription:
+			'Search Audience contacts, or type a full email to assign a new contact.',
+		searchPerson: 'Search name or email',
+		noContacts: 'No Audience contacts yet. Type an email to continue.',
+		noContactsMatch: 'No contacts match that search.',
+		enterAsNewContact: 'Enter as new contact',
+		checklistEmpty: 'No Access scopes yet. Create scopes under Access, then return here.',
+		checklistResources: 'Resources',
+		checklistSelectAll: 'Select all',
+		checklistScopesOne: '1 scope in catalog',
+		checklistScopesMany: '{{count}} scopes in catalog',
+		checklistPageOne: '1 page',
+		checklistPageMany: '{{count}} pages',
+		checklistThisProject: 'This project',
+		checklistNotInProject: 'Not in project'
+	};
 
 	interface Props {
 		mode?: AccessKeyEditorMode;
@@ -36,6 +198,8 @@
 		error?: string;
 		result?: GrantAccessResult | null;
 		class?: string;
+		copy?: Partial<AccessKeyEditorCopy>;
+		checklistCopy?: Partial<ProductResourceChecklistCopy>;
 		onBack?: () => void;
 		onSubmit?: (draft: AccessKeyEditorDraft) => void | Promise<void>;
 		onCopySecret?: (secret: string) => void | Promise<void>;
@@ -57,6 +221,8 @@
 		error = '',
 		result = null,
 		class: className,
+		copy,
+		checklistCopy,
 		onBack,
 		onSubmit,
 		onCopySecret,
@@ -64,6 +230,8 @@
 		onCreatePerson,
 		assignPerson = null
 	}: Props = $props();
+
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
 
 	let draft = $state<AccessKeyEditorDraft>(emptyAccessKeyEditorDraft());
 	let copied = $state(false);
@@ -155,43 +323,43 @@
 		},
 		id: (query) => `email:${query.trim().toLowerCase()}`,
 		label: (query) => query.trim().toLowerCase(),
-		meta: () => 'Enter as new contact'
+		meta: () => labels.enterAsNewContact
 	}));
 
 	const selectedCount = $derived(draft.resourceIds.length);
 
 	const summaryDuration = $derived(
 		draft.duration === 'lifetime'
-			? 'Lifetime access'
+			? labels.lifetimeAccess
 			: draft.expiresAt
-				? `Expires ${draft.expiresAt}`
-				: 'Set an expiration date'
+				? labels.expires.replace('{{date}}', draft.expiresAt)
+				: labels.setExpirationDate
 	);
 
 	const title = $derived.by(() => {
-		if (mode === 'create') return 'Grant Access';
-		if (mode === 'edit-grant') return selectedPersonLabel || 'Edit access';
-		return lockedKey?.label || 'Edit key';
+		if (mode === 'create') return labels.titleCreate;
+		if (mode === 'edit-grant') return selectedPersonLabel || labels.titleEditGrant;
+		return lockedKey?.label || labels.titleEditKey;
 	});
 
 	const description = $derived.by(() => {
-		if (result) return 'Key created. Copy it now — the secret is shown only once.';
+		if (result) return labels.descriptionResult;
 		if (mode === 'create') {
-			return 'Create an access key with selected resources. Optionally assign it to a person.';
+			return labels.descriptionCreate;
 		}
 		if (mode === 'edit-grant') {
-			return 'Choose one of this person’s keys, then update the resources it unlocks.';
+			return labels.descriptionEditGrant;
 		}
-		return 'Update which resources this key unlocks, and optionally assign it to a person.';
+		return labels.descriptionEditKey;
 	});
 
 	const submitLabel = $derived.by(() => {
 		if (busy) {
-			if (mode === 'create') return 'Creating key…';
-			return 'Saving…';
+			if (mode === 'create') return labels.creating;
+			return labels.saving;
 		}
-		if (mode === 'create') return 'Create key';
-		return 'Save changes';
+		if (mode === 'create') return labels.createKey;
+		return labels.saveChanges;
 	});
 
 	const canSubmit = $derived.by(() => {
@@ -205,6 +373,12 @@
 		if (mode === 'edit-grant') return Boolean(draft.keyId);
 		return Boolean(draft.keyId);
 	});
+
+	function resourceCountLabel(count: number) {
+		return count === 1
+			? labels.resourceOne
+			: labels.resourceMany.replace('{{count}}', String(count));
+	}
 
 	function selectKey(keyId: string) {
 		const key = keys.find((k) => k.id === keyId);
@@ -287,16 +461,18 @@
 
 {#snippet personBlock(step: number)}
 	<SettingsSection
-		title="{step}. Person{mode === 'create' ? ' (Optional)' : ''}"
+		title={mode === 'create'
+			? labels.personStepOptional.replace('{{step}}', String(step))
+			: labels.personStep.replace('{{step}}', String(step))}
 		description={personLocked
-			? 'Person is fixed for this grant. Pick a key below to edit its resources.'
+			? labels.personLockedDescription
 			: mode === 'create'
-				? 'Leave empty to create an unassigned key, or link an Audience contact.'
-				: 'Assign this key to a person, or clear to leave it unassigned.'}
+				? labels.personCreateDescription
+				: labels.personEditDescription}
 		gap="0.75rem"
 	>
 		<div class="mdf-ake__field">
-			<span>Person</span>
+			<span>{labels.person}</span>
 			<div class="mdf-ake__person-row">
 				<p class="mdf-ake__person-value">
 					{#if selectedPersonLabel}
@@ -305,7 +481,7 @@
 							<span>{draft.personEmail}</span>
 						{/if}
 					{:else}
-						{mode === 'create' ? 'No person — unassigned key' : 'Unassigned'}
+						{mode === 'create' ? labels.noPersonUnassigned : labels.unassigned}
 					{/if}
 				</p>
 				{#if personEditable}
@@ -317,7 +493,7 @@
 								class="rounded-full shrink-0"
 								onclick={clearPerson}
 							>
-								Clear
+								{labels.clear}
 							</Button>
 						{/if}
 						<Button
@@ -326,7 +502,7 @@
 							class="rounded-full shrink-0"
 							onclick={openPersonPicker}
 						>
-							{draft.personEmail ? 'Change' : 'Choose person'}
+							{draft.personEmail ? labels.change : labels.choosePerson}
 						</Button>
 						{#if onCreatePerson}
 							<Button
@@ -335,7 +511,7 @@
 								class="rounded-full shrink-0"
 								onclick={() => onCreatePerson?.()}
 							>
-								New person
+								{labels.newPerson}
 							</Button>
 						{/if}
 					</div>
@@ -348,14 +524,14 @@
 {#snippet keyBlock(step: number)}
 	{#if showKeyPicker}
 		<SettingsSection
-			title="{step}. Select key"
-			description="This person may have multiple keys. Choose which one to update."
+			title={labels.selectKeyStep.replace('{{step}}', String(step))}
+			description={labels.selectKeyDescription}
 			gap="0.75rem"
 		>
 			{#if keys.length === 0}
-				<p class="mdf-ake__empty">No keys for this person yet. Create one via Grant Access.</p>
+				<p class="mdf-ake__empty">{labels.noKeys}</p>
 			{:else}
-				<div class="mdf-ake__key-list" role="radiogroup" aria-label="Keys">
+				<div class="mdf-ake__key-list" role="radiogroup" aria-label={labels.keysAria}>
 					{#each keys as key (key.id)}
 						<label class="mdf-ake__key-row">
 							<input
@@ -368,9 +544,7 @@
 							<span class="mdf-ake__key-copy">
 								<span class="mdf-ake__key-name">{accessKeyChoiceLabel(key)}</span>
 								<span class="mdf-ake__key-meta">
-									{key.resourceIds.length === 1
-										? '1 resource'
-										: `${key.resourceIds.length} resources`}
+									{resourceCountLabel(key.resourceIds.length)}
 									{#if key.expiresAtLabel}
 										· {key.expiresAtLabel}
 									{/if}
@@ -382,7 +556,7 @@
 			{/if}
 		</SettingsSection>
 	{:else if showKeyLocked && lockedKey}
-		<SettingsSection title="{step}. Key" gap="0.5rem">
+		<SettingsSection title={labels.keyStep.replace('{{step}}', String(step))} gap="0.5rem">
 			<p class="mdf-ake__locked-key">
 				<strong>{lockedKey.label}</strong>
 				{#if lockedKey.secretHint}
@@ -400,7 +574,7 @@
 	data-mode={mode}
 >
 	{#if variant === 'page' && onBack}
-		<button type="button" class="mdf-ake__back" onclick={onBack}>← Access</button>
+		<button type="button" class="mdf-ake__back" onclick={onBack}>{labels.back}</button>
 	{/if}
 
 	{#if variant === 'page'}
@@ -417,21 +591,19 @@
 	{/if}
 
 	{#if result && isCreate}
-		<section class="mdf-ake__issued" aria-label="Issued key">
-			<p class="mdf-ake__label">Access key</p>
+		<section class="mdf-ake__issued" aria-label={labels.issuedKey}>
+			<p class="mdf-ake__label">{labels.accessKey}</p>
 			<p class="mdf-ake__secret" aria-live="polite">
 				{result.secretGrouped || result.secret}
 			</p>
 			<p class="mdf-ake__hint">
 				{#if result.personEmail}
-					Assigned to <strong>{result.personName || result.personEmail}</strong>
+					{labels.assignedToBefore} <strong>{result.personName || result.personEmail}</strong>{labels.assignedToAfter}
 					·
 				{:else}
-					<strong>Unassigned</strong> ·
+					<strong>{labels.unassigned}</strong> ·
 				{/if}
-				{result.resourceCount === 1
-					? '1 resource'
-					: `${result.resourceCount} resources`}
+				{resourceCountLabel(result.resourceCount)}
 				· {result.durationLabel}
 			</p>
 			{#if result.grantsSummary.length}
@@ -446,10 +618,10 @@
 				>
 					{#if copied}
 						<CheckIcon class="size-4" aria-hidden="true" />
-						Copied
+						{labels.copied}
 					{:else}
 						<CopyIcon class="size-4" aria-hidden="true" />
-						Copy key
+						{labels.copyKey}
 					{/if}
 				</Button>
 				<Button
@@ -459,7 +631,7 @@
 					class="rounded-full font-semibold"
 					onclick={() => onDone?.()}
 				>
-					Done
+					{labels.done}
 				</Button>
 			</div>
 		</section>
@@ -480,14 +652,26 @@
 			<hr class="mdf-ake__rule" />
 
 			<SettingsSection
-				title="{steps.resources}. Select Resources"
-				description="Access scopes you defined. Scopes may already include project pages, or none yet."
+				title={labels.selectResourcesStep.replace('{{step}}', String(steps.resources))}
+				description={labels.selectResourcesDescription}
 				gap="0.75rem"
 			>
 				<ProductResourceChecklist
 					{resources}
 					selectedIds={draft.resourceIds}
 					disabled={mode === 'edit-grant' && !draft.keyId}
+					copy={{
+						empty: labels.checklistEmpty,
+						resources: labels.checklistResources,
+						selectAll: labels.checklistSelectAll,
+						scopesOne: labels.checklistScopesOne,
+						scopesMany: labels.checklistScopesMany,
+						pageOne: labels.checklistPageOne,
+						pageMany: labels.checklistPageMany,
+						thisProject: labels.checklistThisProject,
+						notInProject: labels.checklistNotInProject,
+						...checklistCopy
+					}}
 					onToggle={toggleResource}
 					onToggleAll={toggleSelectAll}
 				/>
@@ -495,8 +679,8 @@
 
 			{#if showDuration}
 				<hr class="mdf-ake__rule" />
-				<SettingsSection title="{steps.duration}. Access Duration" gap="0.75rem">
-					<div class="mdf-ake__radios" role="radiogroup" aria-label="Access duration">
+				<SettingsSection title={labels.durationStep.replace('{{step}}', String(steps.duration))} gap="0.75rem">
+					<div class="mdf-ake__radios" role="radiogroup" aria-label={labels.durationAria}>
 						<label class="mdf-ake__radio">
 							<input
 								type="radio"
@@ -505,7 +689,7 @@
 								checked={draft.duration === 'lifetime'}
 								onchange={() => (draft = { ...draft, duration: 'lifetime' })}
 							/>
-							<span>Lifetime</span>
+							<span>{labels.lifetime}</span>
 						</label>
 						<label class="mdf-ake__radio">
 							<input
@@ -515,12 +699,12 @@
 								checked={draft.duration === 'expires'}
 								onchange={() => (draft = { ...draft, duration: 'expires' })}
 							/>
-							<span>Set expiration date</span>
+							<span>{labels.setExpiration}</span>
 						</label>
 					</div>
 					{#if draft.duration === 'expires'}
 						<label class="mdf-ake__field">
-							<span>Expires on</span>
+							<span>{labels.expiresOn}</span>
 							<Input
 								class="h-10 rounded-full w-full"
 								type="date"
@@ -535,12 +719,12 @@
 
 			{#if showReason}
 				<hr class="mdf-ake__rule" />
-				<SettingsSection title="{steps.reason}. Reason (Optional)" gap="0.75rem">
+				<SettingsSection title={labels.reasonStep.replace('{{step}}', String(steps.reason))} gap="0.75rem">
 					<label class="mdf-ake__field">
-						<span>Reason</span>
+						<span>{labels.reason}</span>
 						<Input
 							class="h-10 rounded-full w-full"
-							placeholder="e.g. Early supporter, complimentary access…"
+							placeholder={labels.reasonPlaceholder}
 							value={draft.reason}
 							oninput={(e) => (draft = { ...draft, reason: e.currentTarget.value })}
 						/>
@@ -548,22 +732,22 @@
 				</SettingsSection>
 			{/if}
 
-			<section class="mdf-ake__summary" aria-label="Access summary">
-				<p class="mdf-ake__summary-label">Access summary</p>
+			<section class="mdf-ake__summary" aria-label={labels.summaryAria}>
+				<p class="mdf-ake__summary-label">{labels.summary}</p>
 				<p class="mdf-ake__summary-value">
 					{selectedCount === 1
-						? '1 Resource selected'
-						: `${selectedCount} Resources selected`}
+						? labels.resourceSelectedOne
+						: labels.resourceSelectedMany.replace('{{count}}', String(selectedCount))}
 				</p>
 				{#if isCreate}
 					<p class="mdf-ake__summary-value">{summaryDuration}</p>
 					<p class="mdf-ake__summary-value">
 						{draft.personEmail
-							? `Assigned to ${selectedPersonLabel}`
-							: 'Unassigned key'}
+							? labels.assignedTo.replace('{{name}}', selectedPersonLabel)
+							: labels.unassignedKey}
 					</p>
 				{:else if draft.keyId && lockedKey}
-					<p class="mdf-ake__summary-value">Key · {lockedKey.label}</p>
+					<p class="mdf-ake__summary-value">{labels.keySummary.replace('{{name}}', lockedKey.label)}</p>
 				{/if}
 			</section>
 
@@ -585,11 +769,11 @@
 {#if personEditable}
 	<ListSearchDialog
 		bind:open={personPickerOpen}
-		title="Choose person"
-		description="Search Audience contacts, or type a full email to assign a new contact."
-		placeholder="Search name or email"
-		emptyText="No Audience contacts yet. Type an email to continue."
-		noMatchText="No contacts match that search."
+		title={labels.choosePersonTitle}
+		description={labels.choosePersonDescription}
+		placeholder={labels.searchPerson}
+		emptyText={labels.noContacts}
+		noMatchText={labels.noContactsMatch}
 		items={personItems}
 		customChoice={emailCustomChoice}
 		onSelect={onPickPerson}
@@ -616,13 +800,13 @@
 		margin: 0;
 		font: inherit;
 		font-size: 0.875rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 		cursor: pointer;
 		align-self: flex-start;
 	}
 
 	.mdf-ake__back:hover {
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 		text-decoration: underline;
 	}
 
@@ -643,7 +827,7 @@
 		margin: 0;
 		max-width: 36rem;
 		font-size: 0.9375rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 		line-height: 1.5;
 	}
 
@@ -656,7 +840,7 @@
 	.mdf-ake__rule {
 		margin: 0;
 		border: 0;
-		border-top: 1px solid var(--border);
+		border-top: 1px solid var(--mdf-border);
 	}
 
 	.mdf-ake__field {
@@ -665,7 +849,7 @@
 		gap: 0.35rem;
 		font-size: 0.8125rem;
 		font-weight: 600;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-ake__person-row {
@@ -684,18 +868,18 @@
 		min-width: 0;
 		font-size: 0.875rem;
 		font-weight: 500;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-ake__person-value strong {
 		font-weight: 650;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-ake__person-value span {
 		font-size: 0.75rem;
 		font-weight: 500;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-ake__person-actions {
@@ -708,10 +892,10 @@
 	.mdf-ake__key-list {
 		display: flex;
 		flex-direction: column;
-		border: 1px solid var(--border);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.75rem;
 		overflow: hidden;
-		background: var(--background);
+		background: var(--mdf-background);
 	}
 
 	.mdf-ake__key-row {
@@ -720,7 +904,7 @@
 		gap: 0.65rem;
 		margin: 0;
 		padding: 0.75rem 0.9rem;
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid var(--mdf-border);
 		font-size: 0.875rem;
 		cursor: pointer;
 	}
@@ -732,7 +916,7 @@
 	.mdf-ake__key-row input {
 		margin-top: 0.2rem;
 		flex-shrink: 0;
-		accent-color: var(--primary);
+		accent-color: var(--mdf-primary);
 	}
 
 	.mdf-ake__key-copy {
@@ -744,13 +928,13 @@
 
 	.mdf-ake__key-name {
 		font-weight: 600;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-ake__key-meta {
 		font-size: 0.75rem;
 		font-weight: 500;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-ake__locked-key {
@@ -759,25 +943,25 @@
 		flex-direction: column;
 		gap: 0.15rem;
 		font-size: 0.875rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-ake__locked-key strong {
 		font-weight: 650;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-ake__label {
 		margin: 0;
 		font-size: 0.8125rem;
 		font-weight: 650;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-ake__hint {
 		margin: 0;
 		font-size: 0.8125rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 		line-height: 1.45;
 	}
 
@@ -794,19 +978,19 @@
 		margin: 0;
 		font-size: 0.875rem;
 		font-weight: 500;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 		cursor: pointer;
 	}
 
 	.mdf-ake__radio input {
-		accent-color: var(--primary);
+		accent-color: var(--mdf-primary);
 	}
 
 	.mdf-ake__summary {
 		padding: 0.85rem 1rem;
-		border: 1px solid var(--border);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.75rem;
-		background: var(--card);
+		background: var(--mdf-surface);
 	}
 
 	.mdf-ake__summary-label {
@@ -815,14 +999,14 @@
 		font-weight: 650;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-ake__summary-value {
 		margin: 0;
 		font-size: 0.9375rem;
 		font-weight: 650;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-ake__issued {
@@ -834,15 +1018,15 @@
 	.mdf-ake__secret {
 		margin: 0;
 		padding: 0.85rem 1rem;
-		border: 1px solid var(--border);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.75rem;
-		background: var(--muted);
+		background: var(--mdf-muted);
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 		font-size: 1rem;
 		font-weight: 650;
 		letter-spacing: 0.04em;
 		word-break: break-all;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-ake__footer {
@@ -854,10 +1038,10 @@
 	.mdf-ake__empty {
 		margin: 0;
 		padding: 1rem;
-		border: 1px dashed var(--border);
+		border: 1px dashed var(--mdf-border);
 		border-radius: 0.75rem;
 		font-size: 0.8125rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 		text-align: center;
 	}
 
@@ -865,8 +1049,8 @@
 		margin: 0;
 		padding: 0.65rem 0.75rem;
 		border-radius: 0.55rem;
-		background: color-mix(in oklch, var(--destructive) 12%, var(--background));
-		color: var(--destructive);
+		background: color-mix(in oklch, var(--mdf-danger) 12%, var(--mdf-background));
+		color: var(--mdf-danger);
 		font-size: 0.8125rem;
 	}
 </style>

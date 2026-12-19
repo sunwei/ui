@@ -57,11 +57,11 @@
 	}
 
 	.mdf-checklist-section + :global(.mdf-checklist-section) {
-		border-top: 1px solid var(--border, #e2e8f0);
+		border-top: 1px solid var(--mdf-border);
 	}
 
 	.mdf-checklist-section--muted {
-		background: color-mix(in oklch, var(--muted, #f8fafc) 88%, transparent);
+		background: color-mix(in oklch, var(--mdf-muted) 88%, transparent);
 	}
 
 	.mdf-checklist-section--disabled {
@@ -73,14 +73,14 @@
 		margin: 0;
 		font-size: 0.8125rem;
 		font-weight: 600;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-checklist-section__desc {
 		margin: 0.3rem 0 0;
 		font-size: 0.75rem;
 		line-height: 1.4;
-		color: var(--muted-foreground, #94a3b8);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-checklist-section__options {

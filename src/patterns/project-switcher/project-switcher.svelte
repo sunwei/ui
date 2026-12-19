@@ -25,6 +25,9 @@
 		class?: string;
 		onSelect?: (id: string) => void;
 		onToggleFavorite?: () => void;
+		switchLabel?: string;
+		favoriteLabel?: string;
+		unfavoriteLabel?: string;
 	}
 
 	let {
@@ -34,7 +37,10 @@
 		favorited = false,
 		class: className,
 		onSelect,
-		onToggleFavorite
+		onToggleFavorite,
+		switchLabel = 'Switch project',
+		favoriteLabel = 'Add to favorites',
+		unfavoriteLabel = 'Remove from favorites'
 	}: Props = $props();
 
 	const projectList = $derived(
@@ -51,7 +57,7 @@
 					variant="ghost"
 					size="sm"
 					class="rounded-[9px] h-9 gap-2 px-2"
-					aria-label={`${projectName}, switch app`}
+					aria-label={`${projectName}, ${switchLabel}`}
 				>
 					<span class="mdf-project-switcher__mark" aria-hidden="true">{projectName.slice(0, 1)}</span>
 					<span class="mdf-project-switcher__name">{projectName}</span>
@@ -60,7 +66,7 @@
 			{/snippet}
 		</DropdownMenuTrigger>
 		<DropdownMenuContent align="start" class="w-64">
-			<DropdownMenuLabel>Switch project</DropdownMenuLabel>
+			<DropdownMenuLabel>{switchLabel}</DropdownMenuLabel>
 			<DropdownMenuSeparator />
 			{#each projectList as p (p.id)}
 				<DropdownMenuItem
@@ -77,8 +83,8 @@
 		type="button"
 		variant="ghost"
 		size="icon-sm"
-		class={favorited ? 'text-amber-500' : ''}
-		aria-label={`Favorite ${projectName}`}
+		class={favorited ? 'mdf-project-switcher__fav--on' : ''}
+		aria-label={favorited ? unfavoriteLabel : favoriteLabel}
 		aria-pressed={favorited}
 		onclick={onToggleFavorite}
 	>
@@ -100,11 +106,15 @@
 		width: 1.5rem;
 		height: 1.5rem;
 		border-radius: 0.25rem;
-		background: #f59e0b;
-		color: #111;
+		background: var(--mdf-primary);
+		color: var(--mdf-primary-foreground);
 		font-size: 0.75rem;
 		font-weight: 700;
 		text-transform: lowercase;
+	}
+
+	.mdf-project-switcher :global(.mdf-project-switcher__fav--on) {
+		color: var(--mdf-primary);
 	}
 
 	.mdf-project-switcher__name {

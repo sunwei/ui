@@ -135,18 +135,21 @@ export function emptyDeliveryStats(total = 0): CampaignDeliveryStats {
 	};
 }
 
-export function campaignStatusLabel(status: CampaignStatus): string {
+export function campaignStatusLabel(
+	status: CampaignStatus,
+	copy?: Partial<Record<CampaignStatus, string>>
+): string {
 	switch (status) {
 		case 'sending':
-			return 'Sending…';
+			return copy?.sending ?? 'Sending…';
 		case 'delivered':
-			return 'Delivered';
+			return copy?.delivered ?? 'Delivered';
 		case 'failed':
-			return 'Failed';
+			return copy?.failed ?? 'Failed';
 		case 'paused':
-			return 'Paused';
+			return copy?.paused ?? 'Paused';
 		case 'draft':
-			return 'Draft';
+			return copy?.draft ?? 'Draft';
 	}
 }
 

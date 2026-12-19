@@ -69,29 +69,35 @@ export type AccessKeyAction =
 	| 'revoke'
 	| 'assign';
 
-export function accessGrantStatusLabel(status: AccessGrantStatus): string {
+export function accessGrantStatusLabel(
+	status: AccessGrantStatus,
+	copy?: Partial<Record<AccessGrantStatus, string>>
+): string {
 	switch (status) {
 		case 'active':
-			return 'Active';
+			return copy?.active ?? 'Active';
 		case 'pending':
-			return 'Pending';
+			return copy?.pending ?? 'Pending';
 		case 'expired':
-			return 'Expired';
+			return copy?.expired ?? 'Expired';
 		case 'revoked':
-			return 'Revoked';
+			return copy?.revoked ?? 'Revoked';
 		case 'expiring_soon':
-			return 'Expiring soon';
+			return copy?.expiring_soon ?? 'Expiring soon';
 	}
 }
 
-export function accessKeyStatusLabel(status: AccessKeyStatus): string {
+export function accessKeyStatusLabel(
+	status: AccessKeyStatus,
+	copy?: Partial<Record<AccessKeyStatus, string>>
+): string {
 	switch (status) {
 		case 'active':
-			return 'Active';
+			return copy?.active ?? 'Active';
 		case 'paused':
-			return 'Paused';
+			return copy?.paused ?? 'Paused';
 		case 'revoked':
-			return 'Revoked';
+			return copy?.revoked ?? 'Revoked';
 	}
 }
 

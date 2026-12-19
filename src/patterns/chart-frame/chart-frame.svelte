@@ -66,7 +66,7 @@
 		padding: 2rem 0.5rem;
 		text-align: center;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-chart-frame__plot {
@@ -93,19 +93,19 @@
 		display: flex;
 		align-items: flex-end;
 		border-radius: 0.25rem 0.25rem 0 0;
-		background: color-mix(in oklch, var(--muted, #f8fafc) 70%, transparent);
+		background: color-mix(in oklch, var(--mdf-muted) 70%, transparent);
 	}
 
 	.mdf-chart-frame__bar {
 		width: 100%;
 		min-height: 2px;
 		border-radius: 0.25rem 0.25rem 0 0;
-		background: color-mix(in oklch, #3b82f6 80%, var(--foreground, #0f172a));
+		background: color-mix(in oklch, #3b82f6 80%, var(--mdf-foreground));
 	}
 
 	.mdf-chart-frame__tick {
 		font-size: 0.6875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;

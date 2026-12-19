@@ -80,7 +80,7 @@
 		gap: 0.15rem;
 		padding: 0.2rem;
 		border-radius: 9999px;
-		background: var(--muted, #f1f5f9);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-segmented--icon {

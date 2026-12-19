@@ -20,6 +20,46 @@
 
 	export type ProfileAppearance = 'system' | 'light' | 'dark';
 
+	export type ProfileMenuCopy = {
+		theme: string;
+		system: string;
+		light: string;
+		dark: string;
+		appearance: string;
+		menu: string;
+		more: string;
+		session: string;
+		logout: string;
+		userSettings: string;
+		teamSettings: string;
+		billing: string;
+		keyboardShortcuts: string;
+		gettingStarted: string;
+		news: string;
+		docs: string;
+		support: string;
+	};
+
+	const DEFAULT_COPY: ProfileMenuCopy = {
+		theme: 'Theme',
+		system: 'System',
+		light: 'Light',
+		dark: 'Dark',
+		appearance: 'Appearance',
+		menu: 'Menu',
+		more: 'More',
+		session: 'Session',
+		logout: 'Log out',
+		userSettings: 'User settings',
+		teamSettings: 'Team settings',
+		billing: 'Usage and billing',
+		keyboardShortcuts: 'Keyboard shortcuts',
+		gettingStarted: 'Getting started',
+		news: 'News',
+		docs: 'Docs',
+		support: 'Support'
+	};
+
 	interface Props {
 		userName: string;
 		userEmail: string;
@@ -50,6 +90,7 @@
 		onSupport?: () => void;
 		onLogout?: () => void;
 		onItemClick?: (item: ProfileMenuItemSpec) => void;
+		copy?: Partial<ProfileMenuCopy>;
 	}
 
 	let {
@@ -74,14 +115,27 @@
 		onDocs,
 		onSupport,
 		onLogout,
-		onItemClick
+		onItemClick,
+		copy
 	}: Props = $props();
 
-	const appearanceOptions: SegmentOption[] = [
-		{ value: 'system', label: 'System', icon: MonitorIcon },
-		{ value: 'light', label: 'Light', icon: SunIcon },
-		{ value: 'dark', label: 'Dark', icon: MoonIcon }
-	];
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
+	const appearanceOptions = $derived<SegmentOption[]>([
+		{ value: 'system', label: labels.system, icon: MonitorIcon },
+		{ value: 'light', label: labels.light, icon: SunIcon },
+		{ value: 'dark', label: labels.dark, icon: MoonIcon }
+	]);
+	const itemCopy = $derived<Record<string, string>>({
+		'user-settings': labels.userSettings,
+		'team-settings': labels.teamSettings,
+		billing: labels.billing,
+		'keyboard-shortcuts': labels.keyboardShortcuts,
+		'getting-started': labels.gettingStarted,
+		news: labels.news,
+		docs: labels.docs,
+		support: labels.support,
+		logout: labels.logout
+	});
 
 	const resolvedGroups = $derived.by((): ProfileMenuGroupSpec[] => {
 		if (items) return [{ id: 'items', items }];
@@ -110,7 +164,7 @@
 
 	function itemLabel(item: ProfileMenuItemSpec): string {
 		if (item.label) return item.label;
-		return PROFILE_MENU_ITEM_META[item.id as ProfileMenuItemId]?.label ?? item.id;
+		return itemCopy[item.id] ?? PROFILE_MENU_ITEM_META[item.id as ProfileMenuItemId]?.label ?? item.id;
 	}
 
 	function itemIcon(item: ProfileMenuItemSpec) {
@@ -132,8 +186,8 @@
 
 <div class={cn('mdf-profile-menu', className)} data-slot="profile-menu">
 	<div class="mdf-profile-menu__identity">
-		<Avatar size="lg" class="mdf-profile-menu__avatar bg-amber-300 text-amber-950">
-			<AvatarFallback class="bg-amber-300 text-amber-950 text-sm font-semibold">
+		<Avatar size="lg" class="mdf-profile-menu__avatar">
+			<AvatarFallback class="mdf-profile-menu__avatar-fallback text-sm font-semibold">
 				{userInitials}
 			</AvatarFallback>
 		</Avatar>
@@ -148,7 +202,7 @@
 	{#each resolvedGroups as group, index (group.id ?? index)}
 		{#if group.items.length > 0}
 			<DropdownMenuSeparator />
-			<div class="mdf-profile-menu__group" role="group" aria-label={group.label ?? 'Menu'}>
+			<div class="mdf-profile-menu__group" role="group" aria-label={group.label ?? labels.menu}>
 				{#each group.items as item (item.id)}
 					<ProfileMenuItem
 						icon={itemIcon(item)}
@@ -166,7 +220,7 @@
 
 	{#if extra && resolvedGroups.every((group) => group.items.length === 0)}
 		<DropdownMenuSeparator />
-		<div class="mdf-profile-menu__group" role="group" aria-label="More">
+		<div class="mdf-profile-menu__group" role="group" aria-label={labels.more}>
 			{@render extra()}
 		</div>
 	{/if}
@@ -178,14 +232,14 @@
 		<div
 			class="mdf-profile-menu__theme"
 			role="group"
-			aria-label="Theme"
+			aria-label={labels.theme}
 			onpointerdown={(e) => e.stopPropagation()}
 		>
-			<span class="mdf-profile-menu__theme-label">Theme</span>
+			<span class="mdf-profile-menu__theme-label">{labels.theme}</span>
 			<SegmentedControl
 				class="mdf-profile-menu__theme-seg"
 				size="icon"
-				ariaLabel="Appearance"
+				ariaLabel={labels.appearance}
 				options={appearanceOptions}
 				bind:value={appearance}
 				onValueChange={(v) => onAppearanceChange?.(v as ProfileAppearance)}
@@ -195,10 +249,10 @@
 
 	{#if showLogout}
 		<DropdownMenuSeparator />
-		<div class="mdf-profile-menu__group" role="group" aria-label="Session">
+		<div class="mdf-profile-menu__group" role="group" aria-label={labels.session}>
 			<ProfileMenuItem
 				icon={PROFILE_MENU_ITEM_META.logout.icon}
-				label={PROFILE_MENU_ITEM_META.logout.label}
+				label={labels.logout}
 				onclick={() => handleItem({ id: 'logout' })}
 			/>
 		</div>
@@ -211,6 +265,12 @@
 		flex-direction: column;
 		min-width: 0;
 		padding: 0.25rem 0;
+	}
+
+	.mdf-profile-menu :global(.mdf-profile-menu__avatar),
+	.mdf-profile-menu :global(.mdf-profile-menu__avatar-fallback) {
+		background: var(--mdf-primary);
+		color: var(--mdf-primary-foreground);
 	}
 
 	.mdf-profile-menu__identity {
@@ -230,14 +290,14 @@
 		font-size: 0.9375rem;
 		font-weight: 650;
 		line-height: 1.3;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-profile-menu__email {
 		margin: 0.15rem 0 0;
 		font-size: 0.8125rem;
 		line-height: 1.35;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -260,6 +320,6 @@
 	.mdf-profile-menu__theme-label {
 		font-size: 0.875rem;
 		font-weight: 500;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 </style>

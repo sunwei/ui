@@ -6,24 +6,63 @@
 		SheetHeader,
 		SheetTitle
 	} from '../../primitives/sheet/index.js';
-	import { CampaignSendProgress } from '../campaign-send-progress/index.js';
+	import {
+		CampaignSendProgress,
+		type CampaignSendProgressCopy
+	} from '../campaign-send-progress/index.js';
 	import {
 		campaignStatusLabel,
 		type CampaignJobDetail
 	} from '../campaigns-shared/index.js';
 	import { cn } from '../../lib/utils.js';
 
+	export type CampaignProgressSheetCopy = {
+		campaignFallback: string;
+		liveProgress: string;
+		subject: string;
+		audience: string;
+		from: string;
+		failed: string;
+		notFound: string;
+		statusSending: string;
+		statusDelivered: string;
+		statusFailed: string;
+		statusPaused: string;
+		statusDraft: string;
+	};
+
+	const DEFAULT_COPY: CampaignProgressSheetCopy = {
+		campaignFallback: 'Campaign',
+		liveProgress: 'Live send progress',
+		subject: 'Subject',
+		audience: 'Audience',
+		from: 'From',
+		failed: 'Campaign failed.',
+		notFound: 'Campaign not found.',
+		statusSending: 'Sending…',
+		statusDelivered: 'Delivered',
+		statusFailed: 'Failed',
+		statusPaused: 'Paused',
+		statusDraft: 'Draft'
+	};
+
 	interface Props {
 		open?: boolean;
 		job?: CampaignJobDetail | null;
 		class?: string;
+		copy?: Partial<CampaignProgressSheetCopy>;
+		progressCopy?: Partial<CampaignSendProgressCopy>;
 	}
 
 	let {
 		open = $bindable(false),
 		job = null,
-		class: className
+		class: className,
+		copy,
+		progressCopy
 	}: Props = $props();
+
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
 </script>
 
 <Sheet bind:open>
@@ -35,18 +74,26 @@
 		)}
 	>
 		<SheetHeader>
-			<SheetTitle>{job?.name || 'Campaign'}</SheetTitle>
+			<SheetTitle>{job?.name || labels.campaignFallback}</SheetTitle>
 			<SheetDescription>
-				{job ? campaignStatusLabel(job.status) : 'Live send progress'}
+				{job
+					? campaignStatusLabel(job.status, {
+							sending: labels.statusSending,
+							delivered: labels.statusDelivered,
+							failed: labels.statusFailed,
+							paused: labels.statusPaused,
+							draft: labels.statusDraft
+						})
+					: labels.liveProgress}
 			</SheetDescription>
 		</SheetHeader>
 
 		<div class="mdf-campaign-sheet__body">
 			{#if job}
 				<div class="mdf-campaign-sheet__meta">
-					<p><span>Subject</span> <strong>{job.subject}</strong></p>
-					<p><span>Audience</span> <strong>{job.sourceLabel}</strong></p>
-					<p><span>From</span> <strong>{job.fromEmail}</strong></p>
+					<p><span>{labels.subject}</span> <strong>{job.subject}</strong></p>
+					<p><span>{labels.audience}</span> <strong>{job.sourceLabel}</strong></p>
+					<p><span>{labels.from}</span> <strong>{job.fromEmail}</strong></p>
 				</div>
 
 				<CampaignSendProgress
@@ -55,10 +102,11 @@
 					percentage={job.percentage}
 					phases={job.phases}
 					delivery={job.delivery}
-					error={job.status === 'failed' ? job.message || 'Campaign failed.' : ''}
+					error={job.status === 'failed' ? job.message || labels.failed : ''}
+					copy={progressCopy}
 				/>
 			{:else}
-				<p class="mdf-campaign-sheet__empty">Campaign not found.</p>
+				<p class="mdf-campaign-sheet__empty">{labels.notFound}</p>
 			{/if}
 		</div>
 	</SheetContent>
@@ -90,7 +138,7 @@
 	}
 
 	.mdf-campaign-sheet__meta span {
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-campaign-sheet__meta strong {
@@ -101,6 +149,6 @@
 	.mdf-campaign-sheet__empty {
 		margin: 0;
 		font-size: 0.875rem;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 </style>

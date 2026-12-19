@@ -1,6 +1,5 @@
 <script lang="ts">
 	import PlusIcon from '@lucide/svelte/icons/plus';
-	import { ManagePanel } from '../manage-panel/index.js';
 	import { SettingsSection } from '../settings-section/index.js';
 	import { Button } from '../../primitives/button/index.js';
 	import type { StoreProductCard } from '../store-shared/index.js';
@@ -9,9 +8,55 @@
 		grantAll?: boolean;
 	};
 
+	export type ManageStoreCopy = {
+		title: string;
+		manage: string;
+		breadcrumb: string;
+		closeLabel: string;
+		searchPlaceholder: string;
+		sectionTitle: string;
+		sectionDescription: string;
+		newProduct: string;
+		loading: string;
+		empty: string;
+		colProduct: string;
+		colPrice: string;
+		colResources: string;
+		colSales: string;
+		allResources: string;
+		resourcesOne: string;
+		resourcesMany: string;
+		subscription: string;
+		digitalProduct: string;
+	};
+
+	const DEFAULT_COPY: ManageStoreCopy = {
+		title: 'Store',
+		manage: 'Manage',
+		breadcrumb: 'Store',
+		closeLabel: 'Back to the preview',
+		searchPlaceholder: 'Find a setting',
+		sectionTitle: 'Products',
+		sectionDescription:
+			'Create products for this site. Each product unlocks selected Access resources after payment.',
+		newProduct: 'New product',
+		loading: 'Loading products…',
+		empty: 'No products yet. Create one to start selling.',
+		colProduct: 'Product',
+		colPrice: 'Price',
+		colResources: 'Resources',
+		colSales: 'Sales',
+		allResources: 'All resources',
+		resourcesOne: '1 resource',
+		resourcesMany: '{{count}} resources',
+		subscription: 'Subscription',
+		digitalProduct: 'Digital product'
+	};
+
 	interface Props {
 		products?: ManageStoreProductItem[];
 		loading?: boolean;
+		copy?: Partial<ManageStoreCopy>;
 		onClose?: () => void;
 		onBackToHub?: () => void;
 		onNew?: () => void;
@@ -21,53 +66,45 @@
 	let {
 		products = [],
 		loading = false,
+		copy,
 		onClose,
 		onBackToHub,
 		onNew,
 		onSelect
 	}: Props = $props();
 
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
+
 	function resourceLabel(product: ManageStoreProductItem): string {
-		if (product.grantAll) return 'All resources';
-		return product.resourceCount === 1 ? '1 resource' : `${product.resourceCount} resources`;
+		if (product.grantAll) return labels.allResources;
+		return product.resourceCount === 1
+			? labels.resourcesOne
+			: labels.resourcesMany.replace('{{count}}', String(product.resourceCount));
 	}
 </script>
 
 <div class="mdf-manage-store">
-	<ManagePanel
-		title="Store"
-		showIntro={false}
-		showSearch={false}
-		breadcrumbs={[
-			{ label: 'Manage', onclick: onBackToHub },
-			{ label: 'Store' }
-		]}
-		{onClose}
-	>
-		<SettingsSection
-			title="Products"
-			description="Create products for this site. Each product unlocks selected Access resources after payment."
-		>
+			<SettingsSection title={labels.sectionTitle} description={labels.sectionDescription}>
 			{#snippet headerEnd()}
 				<Button type="button" size="sm" class="rounded-full" onclick={onNew}>
 					<PlusIcon class="size-3.5" aria-hidden="true" />
-					New product
+					{labels.newProduct}
 				</Button>
 			{/snippet}
 
 			{#if loading}
-				<p class="mdf-store-status">Loading products…</p>
+				<p class="mdf-store-status">{labels.loading}</p>
 			{:else if products.length === 0}
-				<p class="mdf-store-status">No products yet. Create one to start selling.</p>
+				<p class="mdf-store-status">{labels.empty}</p>
 			{:else}
 				<div class="mdf-store-table-wrap">
 					<table class="mdf-store-table">
 						<thead>
 							<tr>
-								<th>Product</th>
-								<th>Price</th>
-								<th>Resources</th>
-								<th>Sales</th>
+								<th>{labels.colProduct}</th>
+								<th>{labels.colPrice}</th>
+								<th>{labels.colResources}</th>
+								<th>{labels.colSales}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -84,7 +121,7 @@
 								>
 									<td class="mdf-store-table__title">
 										<span>{product.name}</span>
-										<small>{product.kind === 'subscription' ? 'Subscription' : 'Digital product'}</small>
+										<small>{product.kind === 'subscription' ? labels.subscription : labels.digitalProduct}</small>
 									</td>
 									<td>{product.priceLabel}</td>
 									<td>{resourceLabel(product)}</td>
@@ -96,7 +133,7 @@
 				</div>
 			{/if}
 		</SettingsSection>
-	</ManagePanel>
+	
 </div>
 
 <style>
@@ -110,12 +147,12 @@
 	.mdf-store-status {
 		margin: 0;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-store-table-wrap {
 		overflow: auto;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.75rem;
 	}
 
@@ -128,7 +165,7 @@
 	.mdf-store-table th,
 	.mdf-store-table td {
 		padding: 0.7rem 0.8rem;
-		border-bottom: 1px solid var(--border, #e2e8f0);
+		border-bottom: 1px solid var(--mdf-border);
 		text-align: left;
 		vertical-align: middle;
 	}
@@ -136,8 +173,8 @@
 	.mdf-store-table th {
 		font-size: 0.72rem;
 		font-weight: 600;
-		color: var(--muted-foreground, #64748b);
-		background: var(--muted, #f8fafc);
+		color: var(--mdf-muted-foreground);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-store-table tbody tr {
@@ -146,7 +183,7 @@
 
 	.mdf-store-table tbody tr:hover,
 	.mdf-store-table tbody tr:focus-visible {
-		background: var(--muted, #f8fafc);
+		background: var(--mdf-muted);
 		outline: none;
 	}
 
@@ -159,12 +196,12 @@
 		flex-direction: column;
 		gap: 0.1rem;
 		font-weight: 600;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-store-table__title small {
 		font-size: 0.72rem;
 		font-weight: 500;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 </style>

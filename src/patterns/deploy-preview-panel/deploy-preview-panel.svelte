@@ -19,6 +19,42 @@
 	import { cn } from '../../lib/utils.js';
 	import { DEFAULT_PREVIEW_DEVICES, type PreviewDevice } from './devices.js';
 
+	export type DeployPreviewPanelCopy = {
+		title: string;
+		previewAria: string;
+		editPage: string;
+		dropFiles: string;
+		desktopPreview: string;
+		mobilePreview: string;
+		previewViews: string;
+		version: string;
+		live: string;
+		sourceAria: string;
+		phoneModel: string;
+		frameTitle: string;
+		browserFrame: string;
+		phoneFrame: string;
+		resizePreview: string;
+	};
+
+	const DEFAULT_COPY: DeployPreviewPanelCopy = {
+		title: 'Live app',
+		previewAria: 'Deploy preview',
+		editPage: 'Edit page',
+		dropFiles: 'Drop new files',
+		desktopPreview: 'Desktop preview',
+		mobilePreview: 'Mobile preview',
+		previewViews: 'Preview panel views',
+		version: 'Version',
+		live: 'Live',
+		sourceAria: 'What the preview shows',
+		phoneModel: 'Phone model: {{label}}',
+		frameTitle: 'Deploy preview',
+		browserFrame: 'Browser preview frame',
+		phoneFrame: 'Phone preview frame',
+		resizePreview: 'Resize preview'
+	};
+
 	interface Props {
 		title?: string;
 		/** Decorative address label inside BrowserFrame */
@@ -32,6 +68,7 @@
 		/** Mobile frame CSS width (drag-resized); 0 = use selected device width */
 		mobileFrameWidthPx?: number;
 		class?: string;
+		copy?: Partial<DeployPreviewPanelCopy>;
 		/** Edit / Drop / Version-Live controls. Compact toolbars keep only desktop/mobile. */
 		showToolbarExtras?: boolean;
 		onEditPage?: () => void;
@@ -39,7 +76,7 @@
 	}
 
 	let {
-		title = 'Live app',
+		title,
 		displayUrl = 'https://example.com',
 		previewSrc = 'https://mdfriday.com',
 		previewMode = $bindable<'desktop' | 'mobile'>('desktop'),
@@ -48,20 +85,27 @@
 		deviceId = $bindable('iphone-17'),
 		mobileFrameWidthPx = $bindable(0),
 		class: className,
+		copy,
 		showToolbarExtras = true,
 		onEditPage,
 		onDropFiles
 	}: Props = $props();
 
-	const previewOptions: SegmentOption[] = [
-		{ value: 'desktop', label: 'Desktop preview', icon: MonitorIcon },
-		{ value: 'mobile', label: 'Mobile preview', icon: SmartphoneIcon }
-	];
+	const labels = $derived({
+		...DEFAULT_COPY,
+		...copy,
+		...(title !== undefined ? { title } : {})
+	});
 
-	const sourceOptions: SegmentOption[] = [
-		{ value: 'version', label: 'Version' },
-		{ value: 'live', label: 'Live' }
-	];
+	const previewOptions = $derived<SegmentOption[]>([
+		{ value: 'desktop', label: labels.desktopPreview, icon: MonitorIcon },
+		{ value: 'mobile', label: labels.mobilePreview, icon: SmartphoneIcon }
+	]);
+
+	const sourceOptions = $derived<SegmentOption[]>([
+		{ value: 'version', label: labels.version },
+		{ value: 'live', label: labels.live }
+	]);
 
 	const activeDevice = $derived(
 		devices.find((d) => d.id === deviceId) ?? devices[0] ?? DEFAULT_PREVIEW_DEVICES[2]
@@ -109,7 +153,7 @@
 <div
 	bind:this={stageEl}
 	class={cn('mdf-deploy-preview', className)}
-	aria-label="Deploy preview"
+	aria-label={labels.previewAria}
 	data-slot="deploy-preview-panel"
 >
 	<StudioCanvas
@@ -117,26 +161,26 @@
 		{resizing}
 	>
 		{#snippet toolbar()}
-			<h2 class="mdf-deploy-preview__title">{title}</h2>
+			<h2 class="mdf-deploy-preview__title">{labels.title}</h2>
 			<div class="mdf-deploy-preview__actions">
 				{#if showToolbarExtras}
 					<Button
 						variant="outline"
 						size="sm"
-						class="rounded-full h-[30px] gap-1.5 px-3 font-medium bg-background"
+						class="mdf-deploy-preview__btn rounded-full h-[30px] gap-1.5 px-3 font-medium"
 						onclick={onEditPage}
 					>
 						<PencilIcon class="size-3.5" aria-hidden="true" />
-						Edit page
+						{labels.editPage}
 					</Button>
 					<Button
 						variant="outline"
 						size="sm"
-						class="rounded-full h-[30px] gap-1.5 px-3 font-medium bg-background"
+						class="mdf-deploy-preview__btn rounded-full h-[30px] gap-1.5 px-3 font-medium"
 						onclick={onDropFiles}
 					>
 						<FileUpIcon class="size-3.5" aria-hidden="true" />
-						Drop new files
+						{labels.dropFiles}
 					</Button>
 				{/if}
 
@@ -144,14 +188,14 @@
 					options={previewOptions}
 					bind:value={previewMode}
 					size="icon"
-					ariaLabel="Preview panel views"
+					ariaLabel={labels.previewViews}
 				/>
 
 				{#if showToolbarExtras}
 					<SegmentedControl
 						options={sourceOptions}
 						bind:value={sourceMode}
-						ariaLabel="What the preview shows"
+						ariaLabel={labels.sourceAria}
 					/>
 				{/if}
 			</div>
@@ -166,8 +210,8 @@
 								{...props}
 								variant="outline"
 								size="sm"
-								class="rounded-full h-8 gap-1.5 px-3 font-semibold bg-background"
-								aria-label={`Phone model: ${activeDevice.label}`}
+								class="mdf-deploy-preview__btn rounded-full h-8 gap-1.5 px-3 font-semibold"
+								aria-label={labels.phoneModel.replace('{{label}}', activeDevice.label)}
 							>
 								{activeDevice.label}
 								<span class="mdf-deploy-preview__device-dim">
@@ -184,7 +228,7 @@
 								onclick={() => selectDevice(d.id)}
 							>
 								{d.label}
-								<span class="ml-auto text-muted-foreground text-xs">{d.width}×{d.height}</span>
+								<span class="mdf-deploy-preview__device-meta ml-auto text-xs">{d.width}×{d.height}</span>
 							</DropdownMenuItem>
 						{/each}
 					</DropdownMenuContent>
@@ -195,6 +239,8 @@
 				widthPx={frameWidth}
 				aspectWidth={activeDevice.width}
 				aspectHeight={activeDevice.height}
+				frameLabel={labels.phoneFrame}
+				resizeLabel={labels.resizePreview}
 				resizable
 				onResizePointerDown={onResizePointerDown}
 				onResizePointerMove={onResizePointerMove}
@@ -202,17 +248,17 @@
 			>
 				<iframe
 					class="mdf-deploy-preview__frame"
-					title="Deploy preview"
-					aria-label="Deploy preview"
+					title={labels.frameTitle}
+					aria-label={labels.previewAria}
 					src={previewSrc}
 				></iframe>
 			</PhoneFrame>
 		{:else}
-			<BrowserFrame addressLabel={displayUrl}>
+			<BrowserFrame addressLabel={displayUrl} frameLabel={labels.browserFrame}>
 				<iframe
 					class="mdf-deploy-preview__frame"
-					title="Deploy preview"
-					aria-label="Deploy preview"
+					title={labels.frameTitle}
+					aria-label={labels.previewAria}
 					src={previewSrc}
 				></iframe>
 			</BrowserFrame>
@@ -234,7 +280,7 @@
 		padding-inline: 0.15rem;
 		font-size: 0.875rem;
 		font-weight: 600;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-deploy-preview__actions {
@@ -254,10 +300,15 @@
 		margin-bottom: 0.75rem;
 	}
 
-	.mdf-deploy-preview__device-dim {
+	.mdf-deploy-preview__device-dim,
+	.mdf-deploy-preview__device-meta {
 		font-weight: 500;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		font-size: 0.75rem;
+	}
+
+	.mdf-deploy-preview :global(.mdf-deploy-preview__btn) {
+		background: var(--mdf-background);
 	}
 
 	.mdf-deploy-preview__frame {
@@ -266,7 +317,7 @@
 		height: 100%;
 		min-height: 16rem;
 		border: 0;
-		background: #fff;
+		background: var(--mdf-background);
 	}
 
 	:global(.mdf-studio-canvas--center) .mdf-deploy-preview__frame {

@@ -1,7 +1,15 @@
 <script lang="ts">
 	import FolderIcon from '@lucide/svelte/icons/folder';
-	import { FavoriteThumb } from '../favorite-thumb/index.js';
+	import { FavoriteThumb, type FavoriteThumbCopy } from '../favorite-thumb/index.js';
 	import { cn } from '../../lib/utils.js';
+
+	export type ProjectSummaryCopy = {
+		liveLabel: string;
+	};
+
+	const DEFAULT_COPY: ProjectSummaryCopy = {
+		liveLabel: 'Live'
+	};
 
 	interface Props {
 		name: string;
@@ -11,29 +19,39 @@
 		previewSrc?: string;
 		favorited?: boolean;
 		class?: string;
+		copy?: Partial<ProjectSummaryCopy>;
+		favoriteCopy?: Partial<FavoriteThumbCopy>;
 		onFavorite?: () => void;
 	}
 
 	let {
 		name,
-		liveLabel = 'Live',
+		liveLabel,
 		folderPath,
 		previewSrc,
 		favorited = false,
 		class: className,
+		copy,
+		favoriteCopy,
 		onFavorite
 	}: Props = $props();
+
+	const labels = $derived({
+		...DEFAULT_COPY,
+		...copy,
+		...(liveLabel !== undefined ? { liveLabel } : {})
+	});
 </script>
 
 <div class={cn('mdf-project-summary', className)} data-slot="project-summary">
-	<FavoriteThumb src={previewSrc} alt="" {favorited} {onFavorite} />
+	<FavoriteThumb src={previewSrc} alt="" {favorited} copy={favoriteCopy} {onFavorite} />
 
 	<div class="mdf-project-summary__copy">
 		<h2 class="mdf-project-summary__title">{name}</h2>
 		<div class="mdf-project-summary__meta">
 			<p class="mdf-project-summary__live">
 				<span class="mdf-project-summary__live-dot" aria-hidden="true"></span>
-				<span>{liveLabel}</span>
+				<span>{labels.liveLabel}</span>
 			</p>
 			<p class="mdf-project-summary__path">
 				<FolderIcon class="size-3.5 opacity-70 shrink-0" aria-hidden="true" />
@@ -65,7 +83,7 @@
 		font-weight: 650;
 		letter-spacing: -0.025em;
 		line-height: 1.2;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 		overflow-wrap: anywhere;
 	}
 
@@ -76,7 +94,7 @@
 		gap: 0.35rem 1rem;
 		font-size: 0.8125rem;
 		line-height: 1.35;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-project-summary__live {
@@ -90,7 +108,7 @@
 		width: 0.45rem;
 		height: 0.45rem;
 		border-radius: 9999px;
-		background: #22c55e;
+		background: var(--mdf-primary);
 		flex-shrink: 0;
 	}
 

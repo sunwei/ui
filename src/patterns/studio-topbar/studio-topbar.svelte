@@ -18,6 +18,7 @@
 		GUEST_PROFILE_MENU_ITEMS,
 		ProfileMenu,
 		type ProfileAppearance,
+		type ProfileMenuCopy,
 		type ProfileMenuItemSpec
 	} from '../profile-menu/index.js';
 	import { cn } from '../../lib/utils.js';
@@ -26,17 +27,50 @@
 	export type StudioTopbarNav = 'apps' | 'domains' | StudioTopbarBusinessNav;
 	export type StudioTopbarAuth = 'guest' | 'authenticated';
 
+	export type StudioTopbarCopy = {
+		apps: string;
+		domains: string;
+		business: string;
+		audience: string;
+		campaigns: string;
+		store: string;
+		access: string;
+		primaryNav: string;
+		activity: string;
+		search: string;
+		login: string;
+		upgrade: string;
+		profile: string;
+		brandHome: string;
+	};
+
 	type IconComponent = Component<{ class?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>;
+
+	const DEFAULT_COPY: StudioTopbarCopy = {
+		apps: 'Apps',
+		domains: 'Domains',
+		business: 'Business',
+		audience: 'Audience',
+		campaigns: 'Campaigns',
+		store: 'Store',
+		access: 'Access',
+		primaryNav: 'Primary',
+		activity: 'Activity',
+		search: 'Search',
+		login: 'Login',
+		upgrade: 'Upgrade',
+		profile: 'User profile',
+		brandHome: '{name} home'
+	};
 
 	const BUSINESS_ITEMS: Array<{
 		id: StudioTopbarBusinessNav;
-		label: string;
 		icon: IconComponent;
 	}> = [
-		{ id: 'audience', label: 'Audience', icon: UsersIcon },
-		{ id: 'campaigns', label: 'Campaigns', icon: MegaphoneIcon },
-		{ id: 'store', label: 'Store', icon: StoreIcon },
-		{ id: 'access', label: 'Access', icon: KeyRoundIcon }
+		{ id: 'audience', icon: UsersIcon },
+		{ id: 'campaigns', icon: MegaphoneIcon },
+		{ id: 'store', icon: StoreIcon },
+		{ id: 'access', icon: KeyRoundIcon }
 	];
 
 	interface Props {
@@ -77,6 +111,8 @@
 		end?: Snippet;
 		/** Extra items inserted into ProfileMenu after settings group */
 		profileMenu?: Snippet;
+		copy?: Partial<StudioTopbarCopy>;
+		profileCopy?: Partial<ProfileMenuCopy>;
 	}
 
 	let {
@@ -105,16 +141,25 @@
 		showProfileLogout,
 		start,
 		end,
-		profileMenu
+		profileMenu,
+		copy,
+		profileCopy
 	}: Props = $props();
 
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
 	const isGuest = $derived(authStatus === 'guest');
 	const resolvedProfileItems = $derived(
 		profileItems ?? (isGuest ? GUEST_PROFILE_MENU_ITEMS : undefined)
 	);
 	const resolvedShowAppearance = $derived(showProfileAppearance ?? !isGuest);
 	const resolvedShowLogout = $derived(showProfileLogout ?? !isGuest);
-	const primaryActionLabel = $derived(isGuest ? 'Login' : 'Upgrade');
+	const primaryActionLabel = $derived(isGuest ? labels.login : labels.upgrade);
+	const businessLabel = $derived({
+		audience: labels.audience,
+		campaigns: labels.campaigns,
+		store: labels.store,
+		access: labels.access
+	});
 	const businessActive = $derived(
 		BUSINESS_ITEMS.some((item) => item.id === activeNav)
 	);
@@ -136,7 +181,12 @@
 	data-slot="studio-topbar"
 >
 	<div class="topbar__inner">
-		<a class="brand" href="#/" aria-label="{brandName} home" onclick={brandClick}>
+		<a
+			class="brand"
+			href="#/"
+			aria-label={labels.brandHome.replace('{name}', brandName).replace('{{name}}', brandName)}
+			onclick={brandClick}
+		>
 			{#if brandSrc}
 				<img
 					class="brand__logo"
@@ -156,7 +206,7 @@
 			{#if start}
 				{@render start()}
 			{:else}
-				<nav class="nav" aria-label="Primary">
+				<nav class="nav" aria-label={labels.primaryNav}>
 					<Button
 						variant={activeNav === 'apps' ? 'secondary' : 'ghost'}
 						size="lg"
@@ -164,7 +214,7 @@
 						aria-current={activeNav === 'apps' ? 'page' : undefined}
 						onclick={() => onNavigate?.('apps')}
 					>
-						Apps
+						{labels.apps}
 					</Button>
 					<Button
 						variant={activeNav === 'domains' ? 'secondary' : 'ghost'}
@@ -175,7 +225,7 @@
 						aria-current={activeNav === 'domains' ? 'page' : undefined}
 						onclick={() => onNavigate?.('domains')}
 					>
-						Domains
+						{labels.domains}
 					</Button>
 					<DropdownMenu>
 						<DropdownMenuTrigger>
@@ -189,7 +239,7 @@
 										: 'font-medium'}"
 									aria-current={businessActive ? 'page' : undefined}
 								>
-									Business
+									{labels.business}
 									<ChevronDownIcon class="size-3.5 opacity-70" aria-hidden="true" />
 								</Button>
 							{/snippet}
@@ -204,7 +254,7 @@
 									onclick={() => onNavigate?.(item.id)}
 								>
 									<Icon class="size-4 opacity-80" aria-hidden="true" />
-									<span>{item.label}</span>
+									<span>{businessLabel[item.id]}</span>
 								</DropdownMenuItem>
 							{/each}
 						</DropdownMenuContent>
@@ -224,8 +274,8 @@
 							variant="outline"
 							size="sm"
 							class="rounded-full h-9 gap-1 px-3 font-medium tabular-nums"
-							aria-label="Search"
-							title="Search"
+							aria-label={labels.search}
+							title={labels.search}
 							onclick={onSearch}
 						>
 							<span aria-hidden="true">⌘</span>K
@@ -236,12 +286,12 @@
 							variant="ghost"
 							size="lg"
 							class="rounded-full gap-1.5 px-3.5 font-medium h-9"
-							aria-label="Activity"
-							title="Activity"
+							aria-label={labels.activity}
+							title={labels.activity}
 							onclick={onActivity}
 						>
 							<ActivityIcon class="size-4" aria-hidden="true" />
-							<span>Activity</span>
+							<span>{labels.activity}</span>
 						</Button>
 					{/if}
 				</div>
@@ -264,10 +314,10 @@
 							variant="ghost"
 							size="icon"
 							class="profile-trigger rounded-full"
-							aria-label="User profile"
+							aria-label={labels.profile}
 						>
-							<Avatar size="sm" class="bg-amber-300 text-amber-950 ring-2 ring-teal-500/70">
-								<AvatarFallback class="bg-amber-300 text-amber-950 text-xs font-semibold">
+							<Avatar size="sm" class="mdf-studio-avatar">
+								<AvatarFallback class="mdf-studio-avatar__fallback text-xs font-semibold">
 									{userInitials}
 								</AvatarFallback>
 							</Avatar>
@@ -283,6 +333,7 @@
 						showAppearance={resolvedShowAppearance}
 						showLogout={resolvedShowLogout}
 						bind:appearance
+						copy={profileCopy}
 						onAppearanceChange={onAppearanceChange}
 						onUserSettings={onUserSettings}
 						onLogout={onLogout}
@@ -302,8 +353,8 @@
 <style>
 	.topbar {
 		width: 100%;
-		border-bottom: 1px solid color-mix(in oklch, var(--foreground, #0f172a) 8%, transparent);
-		background: var(--background, #fff);
+		border-bottom: 1px solid color-mix(in oklch, var(--mdf-foreground) 8%, transparent);
+		background: var(--mdf-background);
 	}
 
 	.topbar__inner {
@@ -416,5 +467,15 @@
 
 	.topbar :global(.profile-trigger) {
 		padding: 0 !important;
+	}
+
+	.topbar :global(.mdf-studio-avatar),
+	.topbar :global(.mdf-studio-avatar__fallback) {
+		background: var(--mdf-primary);
+		color: var(--mdf-primary-foreground);
+	}
+
+	.topbar :global(.mdf-studio-avatar) {
+		box-shadow: 0 0 0 2px color-mix(in oklch, var(--mdf-ring) 70%, transparent);
 	}
 </style>

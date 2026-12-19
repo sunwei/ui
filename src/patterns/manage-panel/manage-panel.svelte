@@ -19,6 +19,7 @@
 		showIntro?: boolean;
 		breadcrumbs?: ManageBreadcrumb[];
 		searchPlaceholder?: string;
+		closeLabel?: string;
 		searchQuery?: string;
 		/** When false, hide Find a setting and keep only the close button. */
 		showSearch?: boolean;
@@ -36,6 +37,7 @@
 		showIntro = true,
 		breadcrumbs = [{ label: 'Manage' }],
 		searchPlaceholder = 'Find a setting',
+		closeLabel = 'Back to the preview',
 		searchQuery = $bindable(''),
 		showSearch = true,
 		class: className,
@@ -85,8 +87,8 @@
 						variant="ghost"
 						size="icon-sm"
 						class="rounded-full"
-						aria-label="Back to the preview"
-						title="Back to the preview"
+						aria-label={closeLabel}
+						title={closeLabel}
 						onclick={onClose}
 					>
 						<XIcon class="size-4" aria-hidden="true" />
@@ -126,8 +128,8 @@
 		justify-content: space-between;
 		gap: 0.5rem 0.75rem;
 		padding: 0.65rem 1rem;
-		border-bottom: 1px solid var(--border, #e2e8f0);
-		background: var(--muted, var(--mdf-muted, #eef1f4));
+		border-bottom: 1px solid var(--mdf-border);
+		background: var(--mdf-muted);
 		flex-shrink: 0;
 	}
 
@@ -140,7 +142,7 @@
 	}
 
 	.mdf-manage-panel__crumb-sep {
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-manage-panel__crumb-link {
@@ -148,18 +150,18 @@
 		background: transparent;
 		padding: 0;
 		font: inherit;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		cursor: pointer;
 	}
 
 	.mdf-manage-panel__crumb-link:hover {
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 		text-decoration: underline;
 	}
 
 	.mdf-manage-panel__crumb-current {
 		font-weight: 600;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-manage-panel__chrome-tools {
@@ -175,15 +177,15 @@
 		min-width: 10rem;
 		max-width: 16rem;
 		padding: 0 0.55rem;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 9999px;
-		background: var(--background, #fff);
+		background: var(--mdf-background);
 	}
 
 	.mdf-manage-panel__search-hint {
 		font-size: 0.7rem;
-		color: var(--muted-foreground, #64748b);
-		border: 1px solid var(--border, #e2e8f0);
+		color: var(--mdf-muted-foreground);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.25rem;
 		padding: 0 0.3rem;
 		line-height: 1.4;
@@ -196,7 +198,7 @@
 		min-height: 0;
 		overflow: auto;
 		padding: 1.25rem 1.25rem 2rem;
-		background: var(--card, #fff);
+		background: var(--mdf-surface);
 	}
 
 	.mdf-manage-panel__intro {
@@ -214,7 +216,7 @@
 		margin: 0;
 		max-width: 40rem;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-manage-panel__toolbar {

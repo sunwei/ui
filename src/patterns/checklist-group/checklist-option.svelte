@@ -79,7 +79,7 @@
 	.mdf-checklist-option__row input {
 		margin-top: 0.2rem;
 		flex-shrink: 0;
-		accent-color: var(--primary, #0d9488);
+		accent-color: var(--mdf-primary);
 	}
 
 	.mdf-checklist-option__copy {
@@ -91,12 +91,12 @@
 
 	.mdf-checklist-option__title {
 		font-weight: 600;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 		line-height: 1.35;
 	}
 
 	.mdf-checklist-option__hint {
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		font-size: 0.8125rem;
 		line-height: 1.45;
 	}
@@ -107,7 +107,7 @@
 		gap: 0.75rem;
 		margin: 0.55rem 0 0 1.35rem;
 		padding: 0.75rem 0 0.15rem 0.75rem;
-		border-left: 2px solid var(--border, #e2e8f0);
+		border-left: 2px solid var(--mdf-border);
 		min-width: 0;
 	}
 </style>

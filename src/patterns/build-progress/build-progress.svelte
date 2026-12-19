@@ -3,6 +3,20 @@
 
 	export type BuildProgressKind = 'preview' | 'publish';
 
+	export type BuildProgressCopy = {
+		failed: string;
+		building: string;
+		publishDescription: string;
+		previewDescription: string;
+	};
+
+	const DEFAULT_COPY: BuildProgressCopy = {
+		failed: 'Build failed',
+		building: 'Building…',
+		publishDescription: 'Publish with MDFriday Digital Garden · uploading',
+		previewDescription: 'Local preview · starting local server'
+	};
+
 	interface Props {
 		kind?: BuildProgressKind;
 		title?: string;
@@ -10,6 +24,7 @@
 		percentage?: number;
 		error?: string;
 		class?: string;
+		copy?: Partial<BuildProgressCopy>;
 	}
 
 	let {
@@ -18,15 +33,14 @@
 		description,
 		percentage = 0,
 		error,
-		class: className
+		class: className,
+		copy
 	}: Props = $props();
 
-	const resolvedTitle = $derived(title ?? (error ? 'Build failed' : 'Building…'));
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
+	const resolvedTitle = $derived(title ?? (error ? labels.failed : labels.building));
 	const resolvedDescription = $derived(
-		description ??
-			(kind === 'publish'
-				? 'Publish with MDFriday Digital Garden · uploading'
-				: 'Local preview · starting local server')
+		description ?? (kind === 'publish' ? labels.publishDescription : labels.previewDescription)
 	);
 	const width = $derived(Math.max(4, Math.min(100, percentage || 0)));
 	const busy = $derived(!error && width < 100);
@@ -62,17 +76,17 @@
 		align-items: center;
 		gap: 0.55rem;
 		padding: 1.25rem 1rem 1.1rem;
-		border: 1px solid var(--border);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.85rem;
-		background: var(--background);
+		background: var(--mdf-background);
 		text-align: center;
 	}
 
 	.mdf-build-progress__spinner {
 		width: 1.35rem;
 		height: 1.35rem;
-		border: 2px solid color-mix(in oklch, var(--primary) 18%, transparent);
-		border-top-color: var(--primary);
+		border: 2px solid color-mix(in oklch, var(--mdf-primary) 18%, transparent);
+		border-top-color: var(--mdf-primary);
 		border-radius: 9999px;
 		animation: mdf-build-progress-spin 0.8s linear infinite;
 	}
@@ -81,19 +95,19 @@
 		margin: 0;
 		font-size: 0.9375rem;
 		font-weight: 650;
-		color: var(--foreground);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-build-progress__desc {
 		margin: 0;
 		font-size: 0.8125rem;
 		line-height: 1.4;
-		color: var(--muted-foreground);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-build-progress--error .mdf-build-progress__title,
 	.mdf-build-progress--error .mdf-build-progress__desc {
-		color: var(--destructive);
+		color: var(--mdf-danger);
 	}
 
 	.mdf-build-progress__track {
@@ -101,13 +115,13 @@
 		height: 0.4rem;
 		overflow: hidden;
 		border-radius: 9999px;
-		background: var(--muted);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-build-progress__fill {
 		height: 100%;
 		border-radius: inherit;
-		background: var(--primary);
+		background: var(--mdf-primary);
 		transition: width 0.2s ease;
 	}
 

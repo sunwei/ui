@@ -101,7 +101,7 @@
 	.mdf-settings-image__hint {
 		margin: 0.2rem 0 0;
 		font-size: 0.8125rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-settings-image__preview {
@@ -110,9 +110,9 @@
 		width: 7.5rem;
 		height: 7.5rem;
 		border-radius: 0.75rem;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		overflow: hidden;
-		background: var(--muted, #f8fafc);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-settings-image__preview img {

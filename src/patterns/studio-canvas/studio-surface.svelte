@@ -30,10 +30,10 @@
 		flex: 1;
 		height: 100%;
 		width: 100%;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.75rem;
 		overflow: hidden;
-		background: var(--card, #fff);
-		box-shadow: 0 1px 3px color-mix(in oklch, var(--foreground, #0f172a) 8%, transparent);
+		background: var(--mdf-surface);
+		box-shadow: 0 1px 3px color-mix(in oklch, var(--mdf-foreground) 8%, transparent);
 	}
 </style>

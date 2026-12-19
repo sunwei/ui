@@ -6,7 +6,6 @@
 	import LayersIcon from '@lucide/svelte/icons/layers';
 	import KeyRoundIcon from '@lucide/svelte/icons/key-round';
 	import StoreIcon from '@lucide/svelte/icons/store';
-	import { ManagePanel } from '../manage-panel/index.js';
 	import { ProjectSummary } from '../project-summary/index.js';
 	import { SettingsSection } from '../settings-section/index.js';
 	import { SettingsNavCard } from '../settings-nav-card/index.js';
@@ -28,6 +27,67 @@
 		status: string;
 	};
 
+	export type ManageHubCopy = {
+		title: string;
+		breadcrumb: string;
+		liveLabel: string;
+		sectionTitle: string;
+		sectionDescription: string;
+		closeLabel: string;
+		searchPlaceholder: string;
+		brandingTitle: string;
+		brandingDescription: string;
+		brandingStatus: string;
+		themeTitle: string;
+		themeDescription: string;
+		themeStatus: string;
+		formsTitle: string;
+		formsDescription: string;
+		formsStatus: string;
+		resourcesTitle: string;
+		resourcesDescription: string;
+		resourcesStatus: string;
+		accessTitle: string;
+		accessDescription: string;
+		accessStatus: string;
+		storeTitle: string;
+		storeDescription: string;
+		storeStatus: string;
+		favoriteLabel: string;
+		unfavoriteLabel: string;
+	};
+
+	const DEFAULT_COPY: ManageHubCopy = {
+		title: 'Manage',
+		breadcrumb: 'Manage',
+		liveLabel: 'Live',
+		sectionTitle: 'Your app',
+		sectionDescription:
+			'Branding, theme, forms, resources, access, and store settings for this site.',
+		closeLabel: 'Back to the preview',
+		searchPlaceholder: 'Find a setting',
+		brandingTitle: 'Branding',
+		brandingDescription: 'Title, logo, favicon, and navigation links',
+		brandingStatus: 'Not set',
+		themeTitle: 'Theme',
+		themeDescription: 'The look visitors see on this site',
+		themeStatus: 'Not set',
+		formsTitle: 'Forms',
+		formsDescription: 'Create forms that collect visitor contacts',
+		formsStatus: 'Off',
+		resourcesTitle: 'Resources',
+		resourcesDescription: 'Named access groups for protected pages and products',
+		resourcesStatus: 'Off',
+		accessTitle: 'Access',
+		accessDescription: 'Create keys, choose resources, and assign optional Audience contacts',
+		accessStatus: 'Off',
+		storeTitle: 'Store',
+		storeDescription: 'Sell products and digital goods from this site',
+		storeStatus: 'Off',
+		favoriteLabel: 'Add to favorites',
+		unfavoriteLabel: 'Remove from favorites'
+	};
+
 	interface Props {
 		name: string;
 		liveLabel?: string;
@@ -35,49 +95,11 @@
 		previewSrc?: string;
 		favorited?: boolean;
 		cards?: ManageHubCard[];
+		copy?: Partial<ManageHubCopy>;
 		onClose?: () => void;
 		onFavorite?: () => void;
 		onOpen?: (id: ManageHubCardId) => void;
 	}
-
-	const DEFAULT_CARDS: ManageHubCard[] = [
-		{
-			id: 'branding',
-			title: 'Branding',
-			description: 'Title, logo, favicon, and navigation links',
-			status: 'Not set'
-		},
-		{
-			id: 'theme',
-			title: 'Theme',
-			description: 'The look visitors see on this site',
-			status: 'Not set'
-		},
-		{
-			id: 'forms',
-			title: 'Forms',
-			description: 'Create forms that collect visitor contacts',
-			status: 'Off'
-		},
-		{
-			id: 'resources',
-			title: 'Resources',
-			description: 'Named access groups for protected pages and products',
-			status: 'Off'
-		},
-		{
-			id: 'access',
-			title: 'Access',
-			description: 'Create keys, choose resources, and assign optional Audience contacts',
-			status: 'Off'
-		},
-		{
-			id: 'store',
-			title: 'Store',
-			description: 'Sell products and digital goods from this site',
-			status: 'Off'
-		}
-	];
 
 	const ICONS: Record<ManageHubCardId, IconComponent> = {
 		branding: ImageIcon,
@@ -90,33 +112,77 @@
 
 	let {
 		name,
-		liveLabel = 'Live',
+		liveLabel,
 		folderPath,
 		previewSrc,
 		favorited = false,
 		cards,
+		copy,
 		onClose,
 		onFavorite,
 		onOpen
 	}: Props = $props();
 
-	const items = $derived(cards?.length ? cards : DEFAULT_CARDS);
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
+
+	const defaultCards = $derived<ManageHubCard[]>([
+		{
+			id: 'branding',
+			title: labels.brandingTitle,
+			description: labels.brandingDescription,
+			status: labels.brandingStatus
+		},
+		{
+			id: 'theme',
+			title: labels.themeTitle,
+			description: labels.themeDescription,
+			status: labels.themeStatus
+		},
+		{
+			id: 'forms',
+			title: labels.formsTitle,
+			description: labels.formsDescription,
+			status: labels.formsStatus
+		},
+		{
+			id: 'resources',
+			title: labels.resourcesTitle,
+			description: labels.resourcesDescription,
+			status: labels.resourcesStatus
+		},
+		{
+			id: 'access',
+			title: labels.accessTitle,
+			description: labels.accessDescription,
+			status: labels.accessStatus
+		},
+		{
+			id: 'store',
+			title: labels.storeTitle,
+			description: labels.storeDescription,
+			status: labels.storeStatus
+		}
+	]);
+
+	const items = $derived(cards?.length ? cards : defaultCards);
+	const summaryLive = $derived(liveLabel ?? labels.liveLabel);
 </script>
 
 <div class="mdf-manage-hub">
-	<ManagePanel
-		title="Manage"
-		showIntro={false}
-		showSearch={false}
-		breadcrumbs={[{ label: 'Manage' }]}
-		{onClose}
-	>
-		<ProjectSummary {name} {liveLabel} {folderPath} {previewSrc} {favorited} {onFavorite} />
+			<ProjectSummary
+			{name}
+			liveLabel={summaryLive}
+			{folderPath}
+			{previewSrc}
+			{favorited}
+			favoriteCopy={{
+				favoriteLabel: labels.favoriteLabel,
+				unfavoriteLabel: labels.unfavoriteLabel
+			}}
+			{onFavorite}
+		/>
 
-		<SettingsSection
-			title="Your app"
-			description="Branding, theme, forms, resources, access, and store settings for this site."
-		>
+		<SettingsSection title={labels.sectionTitle} description={labels.sectionDescription}>
 			<div class="mdf-manage-hub__grid">
 				{#each items as card (card.id)}
 					<SettingsNavCard
@@ -129,7 +195,7 @@
 				{/each}
 			</div>
 		</SettingsSection>
-	</ManagePanel>
+	
 </div>
 
 <style>

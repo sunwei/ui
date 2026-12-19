@@ -39,6 +39,14 @@
 						favorited={app.favorited}
 						href={`#/apps/${app.id}/new-version`}
 						newVersionHref={`#/apps/${app.id}/new-version`}
+						liveLabel="Live"
+						localLabel="Local"
+						newVersionLabel="New version"
+						favoriteLabel={`Favorite ${app.name}`}
+						unfavoriteLabel={`Unfavorite ${app.name}`}
+						openLabel={`Open ${app.name}`}
+						openUrlLabel={`Open ${app.url} in a new tab`}
+						moreLabel={`More actions for ${app.name}`}
 						onFavorite={() => onFavorite(app.id)}
 						onOpen={() => onOpen(app.id)}
 						onNewVersion={() => onNewVersion?.(app.id)}
@@ -56,12 +64,12 @@
 		font-size: 1.125rem;
 		font-weight: 600;
 		letter-spacing: -0.01em;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.apps__empty {
 		margin: 0;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		font-size: 0.9375rem;
 	}
 

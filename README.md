@@ -61,6 +61,24 @@ pnpm consume:smoke   # 从 npm registry 安装并构建冒烟
 
 `vite build`（production）**不**走 src alias，只走 package exports → `dist`。
 
+## Copy injection
+
+Studio-facing patterns keep English defaults for isolated use, and accept a `copy` object (or labeled props) from the host. Runtime pages own layout and pass translated strings; do not hardcode visible text, placeholders, or aria labels in new Studio patterns.
+
+```svelte
+<AppCard
+  name={app.name}
+  url={app.url}
+  published={app.published}
+  liveLabel="Live"
+  localLabel="Local"
+  favoriteLabel={`Favorite ${app.name}`}
+  unfavoriteLabel={`Unfavorite ${app.name}`}
+/>
+```
+
+Playground pages may pass English copy explicitly, the same way Studio pages pass `studioT(...)` results. Styles use `--mdf-*` tokens only.
+
 ## Consumer imports
 
 ```ts

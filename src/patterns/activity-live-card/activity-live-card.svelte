@@ -66,9 +66,9 @@
 		flex-direction: column;
 		gap: 0.75rem;
 		padding: 1rem 1.15rem;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.875rem;
-		background: var(--background, #fff);
+		background: var(--mdf-background);
 	}
 
 	.mdf-activity-live__eyebrow {
@@ -89,7 +89,7 @@
 	.mdf-activity-live__meta {
 		margin: 0.2rem 0 0;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-activity-live__links,
@@ -102,8 +102,8 @@
 
 	.mdf-activity-live__summary {
 		padding-top: 0.75rem;
-		border-top: 1px solid var(--border, #e2e8f0);
+		border-top: 1px solid var(--mdf-border);
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 </style>

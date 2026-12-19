@@ -51,7 +51,7 @@
 		height: 100%;
 		padding: 0.85rem 1.25rem 1.15rem;
 		gap: 0.75rem;
-		background: var(--mdf-studio-canvas-bg, var(--muted, var(--mdf-muted, #f4f6f8)));
+		background: var(--mdf-studio-canvas-bg, var(--mdf-muted));
 		box-sizing: border-box;
 	}
 

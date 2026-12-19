@@ -70,8 +70,8 @@
 		justify-content: space-between;
 		gap: 0.75rem;
 		padding: 0.85rem 1rem;
-		border: 1px solid var(--border, #e2e8f0);
-		background: var(--background, #fff);
+		border: 1px solid var(--mdf-border);
+		background: var(--mdf-background);
 	}
 
 	.mdf-settings-item:first-child {
@@ -108,20 +108,20 @@
 		margin: 0;
 		font-size: 0.875rem;
 		font-weight: 600;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-settings-item__value-text,
 	.mdf-settings-item__value {
 		margin: 0.15rem 0 0;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-settings-item__hint {
 		margin: 0.25rem 0 0;
 		font-size: 0.75rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-settings-item__extra {
@@ -139,7 +139,7 @@
 	.mdf-settings-item--card .mdf-settings-item__actions {
 		margin-top: 0.75rem;
 		padding-top: 0.75rem;
-		border-top: 1px solid var(--border, #e2e8f0);
+		border-top: 1px solid var(--mdf-border);
 		justify-content: flex-start;
 	}
 </style>

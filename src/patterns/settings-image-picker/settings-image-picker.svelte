@@ -8,6 +8,30 @@
 	} from '../image-search-dialog/index.js';
 	import { cn } from '../../lib/utils.js';
 
+	export type SettingsImagePickerCopy = {
+		label: string;
+		chooseLabel: string;
+		clearLabel: string;
+		emptyLabel: string;
+		dialogTitle: string;
+		dialogDescription: string;
+		dialogPlaceholder: string;
+		dialogEmpty: string;
+		dialogNoMatch: string;
+	};
+
+	const DEFAULT_COPY: SettingsImagePickerCopy = {
+		label: 'Image',
+		chooseLabel: 'Change image',
+		clearLabel: 'Clear',
+		emptyLabel: 'Not set',
+		dialogTitle: 'Choose {{label}}',
+		dialogDescription: 'Search vault images by path.',
+		dialogPlaceholder: 'Search images',
+		dialogEmpty: 'No images in this vault yet.',
+		dialogNoMatch: 'No images match that search.'
+	};
+
 	interface Props {
 		label?: string;
 		path?: string;
@@ -18,21 +42,36 @@
 		emptyLabel?: string;
 		dialogTitle?: string;
 		class?: string;
+		copy?: Partial<SettingsImagePickerCopy>;
 		onChange?: (path: string) => void;
 	}
 
 	let {
-		label = 'Image',
+		label,
 		path = '',
 		src = null,
 		images = [],
-		chooseLabel = 'Change image',
-		clearLabel = 'Clear',
-		emptyLabel = 'Not set',
+		chooseLabel,
+		clearLabel,
+		emptyLabel,
 		dialogTitle,
 		class: className,
+		copy,
 		onChange
 	}: Props = $props();
+
+	const labels = $derived({
+		...DEFAULT_COPY,
+		...copy,
+		...(label !== undefined ? { label } : {}),
+		...(chooseLabel !== undefined ? { chooseLabel } : {}),
+		...(clearLabel !== undefined ? { clearLabel } : {}),
+		...(emptyLabel !== undefined ? { emptyLabel } : {})
+	});
+
+	const resolvedDialogTitle = $derived(
+		dialogTitle || labels.dialogTitle.replace('{{label}}', labels.label.toLowerCase())
+	);
 
 	let pickerOpen = $state(false);
 
@@ -54,7 +93,7 @@
 		{#if path}
 			<p class="mdf-settings-image-picker__path">{path}</p>
 		{:else}
-			<p class="mdf-settings-image-picker__empty">{emptyLabel}</p>
+			<p class="mdf-settings-image-picker__empty">{labels.emptyLabel}</p>
 		{/if}
 		<div class="mdf-settings-image-picker__actions">
 			<Button
@@ -64,7 +103,7 @@
 				class="rounded-full h-8 gap-1.5 px-3.5 font-semibold"
 				onclick={() => (pickerOpen = true)}
 			>
-				{chooseLabel}
+				{labels.chooseLabel}
 				<UploadIcon class="size-3.5" aria-hidden="true" />
 			</Button>
 			{#if path}
@@ -75,7 +114,7 @@
 					class="rounded-full h-8 px-3 font-semibold"
 					onclick={clear}
 				>
-					{clearLabel}
+					{labels.clearLabel}
 				</Button>
 			{/if}
 		</div>
@@ -84,7 +123,11 @@
 
 <ImageSearchDialog
 	bind:open={pickerOpen}
-	title={dialogTitle || `Choose ${label.toLowerCase()}`}
+	title={resolvedDialogTitle}
+	description={labels.dialogDescription}
+	placeholder={labels.dialogPlaceholder}
+	emptyText={labels.dialogEmpty}
+	noMatchText={labels.dialogNoMatch}
 	{images}
 	onSelect={(item) => onChange?.(item.path)}
 />
@@ -105,8 +148,8 @@
 		flex-shrink: 0;
 		overflow: hidden;
 		border-radius: 9999px;
-		border: 1px solid var(--border, #e2e8f0);
-		background: var(--muted, #f8fafc);
+		border: 1px solid var(--mdf-border);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-settings-image-picker__preview img {
@@ -129,7 +172,7 @@
 		max-width: 100%;
 		font-size: 0.8125rem;
 		line-height: 1.35;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 		word-break: break-all;
 	}
 

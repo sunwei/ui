@@ -15,6 +15,22 @@
 		src: string;
 	};
 
+	export type ImageSearchDialogCopy = {
+		title: string;
+		description: string;
+		placeholder: string;
+		emptyText: string;
+		noMatchText: string;
+	};
+
+	const DEFAULT_COPY: ImageSearchDialogCopy = {
+		title: 'Choose image',
+		description: 'Search vault images by path.',
+		placeholder: 'Search images',
+		emptyText: 'No images in this vault yet.',
+		noMatchText: 'No images match that search.'
+	};
+
 	interface Props {
 		open?: boolean;
 		title?: string;
@@ -24,20 +40,32 @@
 		noMatchText?: string;
 		images?: ImageSearchItem[];
 		class?: string;
+		copy?: Partial<ImageSearchDialogCopy>;
 		onSelect?: (item: ImageSearchItem) => void;
 	}
 
 	let {
 		open = $bindable(false),
-		title = 'Choose image',
-		description = 'Search vault images by path.',
-		placeholder = 'Search images',
-		emptyText = 'No images in this vault yet.',
-		noMatchText = 'No images match that search.',
+		title,
+		description,
+		placeholder,
+		emptyText,
+		noMatchText,
 		images = [],
 		class: className,
+		copy,
 		onSelect
 	}: Props = $props();
+
+	const labels = $derived({
+		...DEFAULT_COPY,
+		...copy,
+		...(title !== undefined ? { title } : {}),
+		...(description !== undefined ? { description } : {}),
+		...(placeholder !== undefined ? { placeholder } : {}),
+		...(emptyText !== undefined ? { emptyText } : {}),
+		...(noMatchText !== undefined ? { noMatchText } : {})
+	});
 
 	let query = $state('');
 
@@ -61,9 +89,9 @@
 <Dialog bind:open>
 	<DialogContent class={cn('mdf-image-search sm:max-w-lg', className)} showCloseButton={true}>
 		<DialogHeader>
-			<DialogTitle>{title}</DialogTitle>
-			{#if description}
-				<DialogDescription>{description}</DialogDescription>
+			<DialogTitle>{labels.title}</DialogTitle>
+			{#if labels.description}
+				<DialogDescription>{labels.description}</DialogDescription>
 			{/if}
 		</DialogHeader>
 
@@ -71,17 +99,17 @@
 			<SearchIcon class="size-3.5 opacity-60 shrink-0" aria-hidden="true" />
 			<Input
 				class="min-w-0 flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0 h-8 text-sm"
-				aria-label={placeholder}
-				{placeholder}
+				aria-label={labels.placeholder}
+				placeholder={labels.placeholder}
 				bind:value={query}
 			/>
 		</label>
 
-		<div class="mdf-image-search__list" aria-label={title}>
+		<div class="mdf-image-search__list" aria-label={labels.title}>
 			{#if images.length === 0}
-				<p class="mdf-image-search__empty">{emptyText}</p>
+				<p class="mdf-image-search__empty">{labels.emptyText}</p>
 			{:else if filtered.length === 0}
-				<p class="mdf-image-search__empty">{noMatchText}</p>
+				<p class="mdf-image-search__empty">{labels.noMatchText}</p>
 			{:else}
 				{#each filtered as item (item.path)}
 					<button
@@ -106,9 +134,9 @@
 		align-items: center;
 		gap: 0.4rem;
 		padding: 0 0.65rem;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.65rem;
-		background: var(--background, #fff);
+		background: var(--mdf-background);
 	}
 
 	.mdf-image-search__field :global(input) {
@@ -131,7 +159,7 @@
 		padding: 1.25rem 0.5rem;
 		text-align: center;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-image-search__row {
@@ -153,7 +181,7 @@
 
 	.mdf-image-search__row:hover,
 	.mdf-image-search__row:focus-visible {
-		background: var(--muted, #f1f5f9);
+		background: var(--mdf-muted);
 		outline: none;
 	}
 
@@ -165,8 +193,8 @@
 		flex-shrink: 0;
 		overflow: hidden;
 		border-radius: 0.4rem;
-		border: 1px solid var(--border, #e2e8f0);
-		background: var(--muted, #f8fafc);
+		border: 1px solid var(--mdf-border);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-image-search__thumb img {

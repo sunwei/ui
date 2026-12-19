@@ -387,6 +387,7 @@
   "scripts": {
     "build": "node scripts/rewrite-lib-imports.mjs && svelte-package -i src && node scripts/copy-css.mjs",
     "check": "svelte-check --tsconfig ./tsconfig.json",
+    "scan:studio": "node scripts/scan-studio-ui-contract.mjs",
     "publint": "publint",
     "pack:smoke": "node scripts/npm-pack-smoke.mjs",
     "bundle:compare": "node scripts/bundle-compare.mjs",

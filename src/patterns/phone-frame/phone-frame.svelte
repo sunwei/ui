@@ -11,6 +11,8 @@
 		/** Show drag edges for resizing the shell */
 		resizable?: boolean;
 		class?: string;
+		frameLabel?: string;
+		resizeLabel?: string;
 		children: Snippet;
 		onResizePointerDown?: (e: PointerEvent) => void;
 		onResizePointerMove?: (e: PointerEvent) => void;
@@ -23,6 +25,8 @@
 		aspectHeight = 874,
 		resizable = false,
 		class: className,
+		frameLabel = 'Phone preview frame',
+		resizeLabel = 'Resize preview',
 		children,
 		onResizePointerDown,
 		onResizePointerMove,
@@ -35,14 +39,14 @@
 	class={cn('mdf-phone-frame', className)}
 	data-slot="phone-frame"
 	role="img"
-	aria-label="Phone preview frame"
+	aria-label={frameLabel}
 	style={`width: ${widthPx}px; aspect-ratio: ${aspectWidth} / ${aspectHeight}`}
 >
 	{#if resizable}
 		<button
 			type="button"
 			class="mdf-phone-frame__edge mdf-phone-frame__edge--left"
-			aria-label="Resize preview"
+			aria-label={resizeLabel}
 			onpointerdown={onResizePointerDown}
 			onpointermove={onResizePointerMove}
 			onpointerup={onResizePointerUp}
@@ -51,7 +55,7 @@
 		<button
 			type="button"
 			class="mdf-phone-frame__edge mdf-phone-frame__edge--right"
-			aria-label="Resize preview"
+			aria-label={resizeLabel}
 			onpointerdown={onResizePointerDown}
 			onpointermove={onResizePointerMove}
 			onpointerup={onResizePointerUp}
@@ -73,11 +77,11 @@
 		max-width: 100%;
 		max-height: 100%;
 		border-radius: 2rem;
-		border: 3px solid #111;
-		background: #111;
+		border: 3px solid var(--mdf-foreground);
+		background: var(--mdf-foreground);
 		box-shadow:
-			0 16px 48px color-mix(in oklch, var(--foreground, #0f172a) 16%, transparent),
-			inset 0 0 0 1px color-mix(in oklch, #fff 12%, transparent);
+			0 16px 48px color-mix(in oklch, var(--mdf-foreground) 16%, transparent),
+			inset 0 0 0 1px color-mix(in oklch, var(--mdf-background) 12%, transparent);
 		overflow: hidden;
 	}
 
@@ -91,7 +95,7 @@
 		height: 0.55rem;
 		transform: translateX(-50%);
 		border-radius: 9999px;
-		background: #0a0a0a;
+		background: var(--mdf-foreground);
 		pointer-events: none;
 	}
 
@@ -101,7 +105,7 @@
 		margin: 0.55rem;
 		border-radius: 1.35rem;
 		overflow: hidden;
-		background: #fff;
+		background: var(--mdf-background);
 	}
 
 	.mdf-phone-frame__edge {
@@ -114,7 +118,7 @@
 		padding: 0;
 		border: 0;
 		border-radius: 9999px;
-		background: color-mix(in oklch, #fff 35%, transparent);
+		background: color-mix(in oklch, var(--mdf-background) 35%, transparent);
 		cursor: ew-resize;
 		opacity: 0;
 		transition: opacity 0.15s ease;

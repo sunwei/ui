@@ -4,21 +4,29 @@
 
 	interface Props {
 		disabled?: boolean;
+		publishLabel?: string;
+		previewLabel?: string;
 		onPublish?: () => void;
 		onPreview?: () => void;
 	}
 
-	let { disabled = false, onPublish, onPreview }: Props = $props();
+	let {
+		disabled = false,
+		publishLabel = 'Publish',
+		previewLabel = 'Preview',
+		onPublish,
+		onPreview
+	}: Props = $props();
 </script>
 
 <SplitActionButton
-	label="Publish"
+	label={publishLabel}
 	icon={UploadIcon}
 	{disabled}
 	menuItems={[
 		{
 			id: 'preview',
-			label: 'Preview',
+			label: previewLabel,
 			onclick: onPreview
 		}
 	]}

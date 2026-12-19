@@ -11,6 +11,7 @@
 	import {
 		AddDomainFlow,
 		type AddDomainChoice,
+		type AddDomainFlowCopy,
 		type AddDomainResult,
 		type AddDomainStage
 	} from '../add-domain-flow/index.js';
@@ -18,12 +19,48 @@
 		formatCampaignFromAddress,
 		type CampaignSenderOption
 	} from '../campaigns-shared/index.js';
+	import type { BuildProgressCopy } from '../build-progress/index.js';
 	import type { DomainAutoPhase, DomainDnsRecord } from '../domains-shared/index.js';
 	import { cn } from '../../lib/utils.js';
+
+	export type AddSendingAddressDialogCopy = {
+		title: string;
+		description: string;
+		domainReadyBefore: string;
+		domainReadyMiddle: string;
+		domainReadyAfter: string;
+		defaultMailbox: string;
+		mailboxName: string;
+		displayName: string;
+		replyTo: string;
+		replyToPlaceholder: string;
+		fromAddress: string;
+		back: string;
+		useAddress: string;
+	};
+
+	const DEFAULT_COPY: AddSendingAddressDialogCopy = {
+		title: 'Add sending address',
+		description: 'Verify an email domain, then choose the mailbox name used in From.',
+		domainReadyBefore: 'Domain',
+		domainReadyMiddle: ' is ready. Set the local part (defaults to',
+		domainReadyAfter: ').',
+		defaultMailbox: 'newsletter',
+		mailboxName: 'Mailbox name',
+		displayName: 'Display name',
+		replyTo: 'Default reply-to (optional)',
+		replyToPlaceholder: 'you@company.com',
+		fromAddress: 'From address:',
+		back: 'Back',
+		useAddress: 'Use this address'
+	};
 
 	interface Props {
 		open?: boolean;
 		class?: string;
+		copy?: Partial<AddSendingAddressDialogCopy>;
+		addDomainCopy?: Partial<AddDomainFlowCopy>;
+		progressCopy?: Partial<BuildProgressCopy>;
 		/** Fake/real domain setup state — host page drives these */
 		domainStage?: AddDomainStage;
 		hostname?: string;
@@ -45,6 +82,9 @@
 	let {
 		open = $bindable(false),
 		class: className,
+		copy,
+		addDomainCopy,
+		progressCopy,
 		domainStage = $bindable<'choose' | 'configure' | 'done'>('choose'),
 		hostname = $bindable(''),
 		ownershipRecords = [],
@@ -61,6 +101,8 @@
 		onDomainDone,
 		onComplete
 	}: Props = $props();
+
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
 
 	type Step = 'domain' | 'mailbox';
 
@@ -109,15 +151,17 @@
 		showCloseButton={true}
 	>
 		<DialogHeader>
-			<DialogTitle>Add sending address</DialogTitle>
+			<DialogTitle>{labels.title}</DialogTitle>
 			<DialogDescription>
-				Verify an email domain, then choose the mailbox name used in From.
+				{labels.description}
 			</DialogDescription>
 		</DialogHeader>
 
 		{#if step === 'domain'}
 			<AddDomainFlow
 				lockedPurpose="email"
+				copy={addDomainCopy}
+				{progressCopy}
 				bind:stage={domainStage}
 				bind:hostname
 				{ownershipRecords}
@@ -136,33 +180,33 @@
 		{:else}
 			<div class="mdf-add-sender__mailbox">
 				<p class="mdf-add-sender__lead">
-					Domain <strong>{domainHost}</strong> is ready. Set the local part (defaults to
-					<code>newsletter</code>).
+					{labels.domainReadyBefore} <strong>{domainHost}</strong>{labels.domainReadyMiddle}
+					<code>{labels.defaultMailbox}</code>{labels.domainReadyAfter}
 				</p>
 				<label class="mdf-add-sender__field">
-					<span>Mailbox name</span>
+					<span>{labels.mailboxName}</span>
 					<Input class="h-9" value={localPart} oninput={(e) => (localPart = e.currentTarget.value)} />
 				</label>
 				<label class="mdf-add-sender__field">
-					<span>Display name</span>
+					<span>{labels.displayName}</span>
 					<Input class="h-9" value={fromName} oninput={(e) => (fromName = e.currentTarget.value)} />
 				</label>
 				<label class="mdf-add-sender__field">
-					<span>Default reply-to (optional)</span>
+					<span>{labels.replyTo}</span>
 					<Input
 						class="h-9"
 						type="email"
-						placeholder="you@company.com"
+						placeholder={labels.replyToPlaceholder}
 						value={replyTo}
 						oninput={(e) => (replyTo = e.currentTarget.value)}
 					/>
 				</label>
 				<p class="mdf-add-sender__preview">
-					From address: <strong>{previewAddress}</strong>
+					{labels.fromAddress} <strong>{previewAddress}</strong>
 				</p>
 				<div class="mdf-add-sender__actions">
 					<Button type="button" variant="outline" class="rounded-full" onclick={() => (step = 'domain')}>
-						Back
+						{labels.back}
 					</Button>
 					<Button
 						type="button"
@@ -170,7 +214,7 @@
 						disabled={!localPart.trim() || !fromName.trim()}
 						onclick={finish}
 					>
-						Use this address
+						{labels.useAddress}
 					</Button>
 				</div>
 			</div>
@@ -188,7 +232,7 @@
 	.mdf-add-sender__lead {
 		margin: 0;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-add-sender__field {
@@ -202,7 +246,7 @@
 	.mdf-add-sender__preview {
 		margin: 0;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-add-sender__actions {

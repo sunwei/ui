@@ -32,16 +32,16 @@
 		gap: 0.75rem;
 		min-width: 0;
 		padding: 1rem;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.875rem;
-		background: var(--background, #fff);
+		background: var(--mdf-background);
 	}
 
 	.mdf-insight-card__title {
 		margin: 0;
 		font-size: 1rem;
 		font-weight: 600;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-insight-card__body {

@@ -65,9 +65,9 @@
 <style>
 	.mdf-activity-week {
 		overflow: hidden;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.75rem;
-		background: var(--background, #fff);
+		background: var(--mdf-background);
 	}
 
 	.mdf-activity-week__head {
@@ -89,7 +89,7 @@
 	}
 
 	.mdf-activity-week__toggle:hover {
-		background: color-mix(in oklch, var(--muted, #f8fafc) 70%, transparent);
+		background: color-mix(in oklch, var(--mdf-muted) 70%, transparent);
 	}
 
 	.mdf-activity-week__copy {
@@ -102,13 +102,13 @@
 	.mdf-activity-week__title {
 		font-size: 0.875rem;
 		font-weight: 600;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-activity-week__summary {
 		margin-top: 0.15rem;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-activity-week__hint {
@@ -117,7 +117,7 @@
 		gap: 0.35rem;
 		flex-shrink: 0;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-activity-week__body {

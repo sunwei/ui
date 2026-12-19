@@ -6,6 +6,8 @@
 	interface Props {
 		manageOpen?: boolean;
 		analyticsOpen?: boolean;
+		manageLabel?: string;
+		analyticsLabel?: string;
 		onManage?: () => void;
 		onAnalytics?: () => void;
 	}
@@ -13,6 +15,8 @@
 	let {
 		manageOpen = false,
 		analyticsOpen = false,
+		manageLabel = 'Manage',
+		analyticsLabel = 'Analytics',
 		onManage,
 		onAnalytics
 	}: Props = $props();
@@ -25,22 +29,22 @@
 	size="lg"
 	class={chromeTabClass}
 	aria-pressed={manageOpen}
-	aria-label="Manage"
-	title="Manage"
+	aria-label={manageLabel}
+	title={manageLabel}
 	onclick={() => onManage?.()}
 >
 	<SlidersHorizontalIcon class="size-4" aria-hidden="true" />
-	<span class="mdf-chrome-label">Manage</span>
+	<span class="mdf-chrome-label">{manageLabel}</span>
 </Button>
 <Button
 	variant={analyticsOpen ? 'secondary' : 'ghost'}
 	size="lg"
 	class={chromeTabClass}
 	aria-pressed={analyticsOpen}
-	aria-label="Analytics"
-	title="Analytics"
+	aria-label={analyticsLabel}
+	title={analyticsLabel}
 	onclick={() => onAnalytics?.()}
 >
 	<TrendingUpIcon class="size-4" aria-hidden="true" />
-	<span class="mdf-chrome-label">Analytics</span>
+	<span class="mdf-chrome-label">{analyticsLabel}</span>
 </Button>

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import PlusIcon from '@lucide/svelte/icons/plus';
-	import { ManagePanel } from '../manage-panel/index.js';
 	import { SettingsSection } from '../settings-section/index.js';
 	import { Button } from '../../primitives/button/index.js';
 	import {
@@ -10,22 +9,87 @@
 		SheetHeader,
 		SheetTitle
 	} from '../../primitives/sheet/index.js';
-	import { AccessKeyEditor } from '../access-key-editor/index.js';
-	import { AudienceCreateSheet } from '../audience-create-sheet/index.js';
+	import { AccessKeyEditor, type AccessKeyEditorCopy } from '../access-key-editor/index.js';
+	import type { ProductResourceChecklistCopy } from '../product-resource-checklist/index.js';
 	import {
-		accessKeyAssignedLabel,
+		AudienceCreateSheet,
+		type AudienceCreateSheetCopy
+	} from '../audience-create-sheet/index.js';
+	import {
 		accessKeyIsAssigned,
-		accessKeyStatusLabel,
 		type AccessKeyEditorDraft,
 		type AccessKeyRow,
 		type AccessPersonSuggestion,
 		type AccessResourceChoice,
+		type AccessKeyStatus,
 		type GrantAccessResult
 	} from '../access-shared/index.js';
 	import type { AudiencePersonDraft, AudiencePersonRow } from '../audience-shared/index.js';
 	import { cn } from '../../lib/utils.js';
 
 	export type ManageAccessKeyItem = AccessKeyRow;
+
+	export type ManageAccessCopy = {
+		title: string;
+		manage: string;
+		breadcrumb: string;
+		closeLabel: string;
+		searchPlaceholder: string;
+		sectionTitle: string;
+		sectionDescription: string;
+		newKey: string;
+		loading: string;
+		empty: string;
+		colKey: string;
+		colAssigned: string;
+		colStatus: string;
+		colResources: string;
+		colExpires: string;
+		unassigned: string;
+		never: string;
+		emptyResources: string;
+		statusActive: string;
+		statusPaused: string;
+		statusRevoked: string;
+		createdTitle: string;
+		editKey: string;
+		newKeyTitle: string;
+		createdDescription: string;
+		editDescription: string;
+		createDescription: string;
+	};
+
+	const DEFAULT_COPY: ManageAccessCopy = {
+		title: 'Access',
+		manage: 'Manage',
+		breadcrumb: 'Access',
+		closeLabel: 'Back to the preview',
+		searchPlaceholder: 'Find a setting',
+		sectionTitle: 'Access keys',
+		sectionDescription:
+			'Create keys for this site, choose resources, and optionally assign a key to someone in Audience.',
+		newKey: 'New key',
+		loading: 'Loading keys…',
+		empty: 'No access keys yet. Create one to unlock protected resources.',
+		colKey: 'Key',
+		colAssigned: 'Assigned to',
+		colStatus: 'Status',
+		colResources: 'Resources',
+		colExpires: 'Expires',
+		unassigned: 'Unassigned',
+		never: 'Never',
+		emptyResources: '—',
+		statusActive: 'Active',
+		statusPaused: 'Paused',
+		statusRevoked: 'Revoked',
+		createdTitle: 'Access key created',
+		editKey: 'Edit key',
+		newKeyTitle: 'New access key',
+		createdDescription: 'Copy the secret now — it is shown only once.',
+		editDescription: 'Update resources on this key, and optionally assign it to a person.',
+		createDescription:
+			'Choose resources, generate a key, and optionally assign it to an Audience contact.'
+	};
 
 	interface Props {
 		keys?: ManageAccessKeyItem[];
@@ -37,6 +101,10 @@
 		error?: string;
 		personError?: string;
 		result?: GrantAccessResult | null;
+		copy?: Partial<ManageAccessCopy>;
+		editorCopy?: Partial<AccessKeyEditorCopy>;
+		personCopy?: Partial<AudienceCreateSheetCopy>;
+		checklistCopy?: Partial<ProductResourceChecklistCopy>;
 		onClose?: () => void;
 		onBackToHub?: () => void;
 		onCreate?: (draft: AccessKeyEditorDraft) => boolean | void | Promise<boolean | void>;
@@ -58,6 +126,10 @@
 		error = '',
 		personError = '',
 		result = null,
+		copy,
+		editorCopy,
+		personCopy,
+		checklistCopy,
 		onClose,
 		onBackToHub,
 		onCreate,
@@ -66,6 +138,8 @@
 		onCopySecret,
 		onResetResult
 	}: Props = $props();
+
+	const labels = $derived({ ...DEFAULT_COPY, ...copy });
 
 	let sheetOpen = $state(false);
 	let editingId = $state<string | null>(null);
@@ -113,7 +187,20 @@
 	}
 
 	function expiresLabel(key: ManageAccessKeyItem): string {
-		return key.expiresAtLabel?.trim() || 'Never';
+		return key.expiresAtLabel?.trim() || labels.never;
+	}
+
+	function assignedLabel(key: ManageAccessKeyItem): string {
+		if (key.assignedEmail || key.assignedName) {
+			return key.assignedName?.trim() || key.assignedEmail || labels.unassigned;
+		}
+		return labels.unassigned;
+	}
+
+	function statusLabel(status: AccessKeyStatus): string {
+		if (status === 'paused') return labels.statusPaused;
+		if (status === 'revoked') return labels.statusRevoked;
+		return labels.statusActive;
 	}
 
 	async function onEditorSubmit(draft: AccessKeyEditorDraft) {
@@ -143,41 +230,28 @@
 </script>
 
 <div class="mdf-manage-access">
-	<ManagePanel
-		title="Access"
-		showIntro={false}
-		showSearch={false}
-		breadcrumbs={[
-			{ label: 'Manage', onclick: onBackToHub },
-			{ label: 'Access' }
-		]}
-		{onClose}
-	>
-		<SettingsSection
-			title="Access keys"
-			description="Create keys for this site, choose resources, and optionally assign a key to someone in Audience."
-		>
+			<SettingsSection title={labels.sectionTitle} description={labels.sectionDescription}>
 			{#snippet headerEnd()}
 				<Button type="button" size="sm" class="rounded-full" onclick={openCreate}>
 					<PlusIcon class="size-3.5" aria-hidden="true" />
-					New key
+					{labels.newKey}
 				</Button>
 			{/snippet}
 
 			{#if loading}
-				<p class="mdf-access-status">Loading keys…</p>
+				<p class="mdf-access-status">{labels.loading}</p>
 			{:else if keys.length === 0}
-				<p class="mdf-access-status">No access keys yet. Create one to unlock protected resources.</p>
+				<p class="mdf-access-status">{labels.empty}</p>
 			{:else}
 				<div class="mdf-access-table-wrap">
 					<table class="mdf-access-table">
 						<thead>
 							<tr>
-								<th>Key</th>
-								<th>Assigned to</th>
-								<th>Status</th>
-								<th>Resources</th>
-								<th>Expires</th>
+								<th>{labels.colKey}</th>
+								<th>{labels.colAssigned}</th>
+								<th>{labels.colStatus}</th>
+								<th>{labels.colResources}</th>
+								<th>{labels.colExpires}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -200,16 +274,16 @@
 									</td>
 									<td>
 										{#if accessKeyIsAssigned(key)}
-											{accessKeyAssignedLabel(key)}
+											{assignedLabel(key)}
 										{:else}
-											Unassigned
+											{labels.unassigned}
 										{/if}
 									</td>
-									<td>{accessKeyStatusLabel(key.status)}</td>
+									<td>{statusLabel(key.status)}</td>
 									<td>
 										{key.grantsSummary.length
 											? key.grantsSummary.join(', ')
-											: '—'}
+											: labels.emptyResources}
 									</td>
 									<td>{expiresLabel(key)}</td>
 								</tr>
@@ -219,7 +293,7 @@
 				</div>
 			{/if}
 		</SettingsSection>
-	</ManagePanel>
+	
 </div>
 
 <Sheet bind:open={sheetOpen}>
@@ -232,20 +306,20 @@
 		<SheetHeader>
 			<SheetTitle>
 				{#if result && !isEditing}
-					Access key created
+					{labels.createdTitle}
 				{:else if isEditing}
-					{editingKey?.label || 'Edit key'}
+					{editingKey?.label || labels.editKey}
 				{:else}
-					New access key
+					{labels.newKeyTitle}
 				{/if}
 			</SheetTitle>
 			<SheetDescription>
 				{#if result && !isEditing}
-					Copy the secret now — it is shown only once.
+					{labels.createdDescription}
 				{:else if isEditing}
-					Update resources on this key, and optionally assign it to a person.
+					{labels.editDescription}
 				{:else}
-					Choose resources, generate a key, and optionally assign it to an Audience contact.
+					{labels.createDescription}
 				{/if}
 			</SheetDescription>
 		</SheetHeader>
@@ -264,6 +338,8 @@
 						{error}
 						result={isEditing ? null : result}
 						{assignPerson}
+						copy={editorCopy}
+						{checklistCopy}
 						onSubmit={onEditorSubmit}
 						{onCopySecret}
 						onDone={closeSheet}
@@ -279,6 +355,7 @@
 	bind:open={createPersonOpen}
 	saving={creatingPerson}
 	error={personError}
+	copy={personCopy}
 	onSave={onCreateAudience}
 />
 
@@ -293,12 +370,12 @@
 	.mdf-access-status {
 		margin: 0;
 		font-size: 0.875rem;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-access-table-wrap {
 		overflow: auto;
-		border: 1px solid var(--border, #e2e8f0);
+		border: 1px solid var(--mdf-border);
 		border-radius: 0.75rem;
 	}
 
@@ -311,7 +388,7 @@
 	.mdf-access-table th,
 	.mdf-access-table td {
 		padding: 0.7rem 0.8rem;
-		border-bottom: 1px solid var(--border, #e2e8f0);
+		border-bottom: 1px solid var(--mdf-border);
 		text-align: left;
 		vertical-align: middle;
 	}
@@ -319,8 +396,8 @@
 	.mdf-access-table th {
 		font-size: 0.72rem;
 		font-weight: 600;
-		color: var(--muted-foreground, #64748b);
-		background: var(--muted, #f8fafc);
+		color: var(--mdf-muted-foreground);
+		background: var(--mdf-muted);
 	}
 
 	.mdf-access-table tbody tr {
@@ -329,7 +406,7 @@
 
 	.mdf-access-table tbody tr:hover,
 	.mdf-access-table tbody tr:focus-visible {
-		background: var(--muted, #f8fafc);
+		background: var(--mdf-muted);
 		outline: none;
 	}
 
@@ -342,13 +419,13 @@
 		flex-direction: column;
 		gap: 0.1rem;
 		font-weight: 600;
-		color: var(--foreground, #0f172a);
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-access-table__title small {
 		font-size: 0.72rem;
 		font-weight: 500;
-		color: var(--muted-foreground, #64748b);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-manage-access-sheet__body {
