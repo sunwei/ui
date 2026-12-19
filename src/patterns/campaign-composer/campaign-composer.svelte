@@ -18,8 +18,9 @@
 		type CampaignFileOption,
 		type CampaignFormOption,
 		type CampaignSendPhase,
-		type CampaignSenderOption,
-		type CampaignThemeOption
+		type CampaignEmailDomainOption,
+		type CampaignThemeOption,
+		formatCampaignFromAddress
 	} from '../campaigns-shared/index.js';
 	import { cn } from '../../lib/utils.js';
 
@@ -58,8 +59,11 @@
 		identityTitle: string;
 		identityDescription: string;
 		fromAddress: string;
-		selectSender: string;
-		addSendingAddress: string;
+		emailDomain: string;
+		selectDomain: string;
+		mailbox: string;
+		mailboxPlaceholder: string;
+		addEmailDomain: string;
 		replyTo: string;
 		replyToPlaceholder: string;
 		testSendTitle: string;
@@ -118,8 +122,11 @@
 		identityTitle: '4. Sending identity',
 		identityDescription: 'From address uses a verified email domain. Reply-to reaches your inbox.',
 		fromAddress: 'From address',
-		selectSender: 'Select a sender…',
-		addSendingAddress: '+ Add sending address',
+		emailDomain: 'Email domain',
+		selectDomain: 'Select a domain…',
+		mailbox: 'Mailbox',
+		mailboxPlaceholder: 'newsletter',
+		addEmailDomain: '+ Add email domain',
 		replyTo: 'Reply-to',
 		replyToPlaceholder: 'you@company.com',
 		testSendTitle: '5. Test & send',
@@ -148,7 +155,7 @@
 		forms?: CampaignFormOption[];
 		themes?: CampaignThemeOption[];
 		files?: CampaignFileOption[];
-		senders?: CampaignSenderOption[];
+		emailDomains?: CampaignEmailDomainOption[];
 		/** Local preview URL after note+theme build (Agent-style). */
 		previewSrc?: string;
 		previewBuilding?: boolean;
@@ -185,13 +192,15 @@
 			fileId: '',
 			themeId: '',
 			senderId: '',
+			senderDomainId: '',
+			senderLocalPart: 'newsletter',
 			replyTo: '',
 			testEmail: ''
 		}),
 		forms = [],
 		themes = [],
 		files = [],
-		senders = [],
+		emailDomains = [],
 		previewSrc = '',
 		previewBuilding = false,
 		previewPercentage = 0,
@@ -224,7 +233,14 @@
 
 	const selectedForm = $derived(forms.find((f) => f.id === draft.formId) ?? null);
 	const selectedFile = $derived(files.find((f) => f.id === draft.fileId) ?? null);
-	const selectedSender = $derived(senders.find((s) => s.id === draft.senderId) ?? null);
+	const selectedDomain = $derived(
+		emailDomains.find((d) => d.id === draft.senderDomainId) ?? null
+	);
+	const composedFrom = $derived(
+		selectedDomain
+			? formatCampaignFromAddress(draft.senderLocalPart, selectedDomain.domain)
+			: ''
+	);
 	const selectedTheme = $derived(themes.find((t) => t.id === draft.themeId) ?? null);
 
 	const fileItems = $derived.by(
@@ -243,7 +259,8 @@
 				draft.formId &&
 				draft.fileId &&
 				draft.themeId &&
-				draft.senderId &&
+				draft.senderDomainId &&
+				draft.senderLocalPart.trim() &&
 				draft.replyTo.trim()
 		)
 	);
@@ -429,25 +446,29 @@
 				>
 					<label class="mdf-campaign-composer__field">
 						<span>{labels.fromAddress}</span>
-						<select
-							class="mdf-campaign-composer__select"
-							value={draft.senderId}
-							onchange={(e) => {
-								const next = e.currentTarget.value;
-								const sender = senders.find((s) => s.id === next);
-								patch({
-									senderId: next,
-									replyTo: draft.replyTo || sender?.replyTo || ''
-								});
-							}}
-						>
-							<option value="">{labels.selectSender}</option>
-							{#each senders as sender (sender.id)}
-								<option value={sender.id}>
-									{sender.fromName} &lt;{sender.fromEmail}&gt;
-								</option>
-							{/each}
-						</select>
+						<div class="mdf-campaign-composer__from-row">
+							<div class="mdf-campaign-composer__local">
+								<Input
+									class="h-9"
+									aria-label={labels.mailbox}
+									placeholder={labels.mailboxPlaceholder}
+									value={draft.senderLocalPart}
+									oninput={(e) => patch({ senderLocalPart: e.currentTarget.value })}
+								/>
+							</div>
+							<span class="mdf-campaign-composer__at" aria-hidden="true">@</span>
+							<select
+								class="mdf-campaign-composer__select"
+								aria-label={labels.emailDomain}
+								value={draft.senderDomainId}
+								onchange={(e) => patch({ senderDomainId: e.currentTarget.value })}
+							>
+								<option value="">{labels.selectDomain}</option>
+								{#each emailDomains as domain (domain.id)}
+									<option value={domain.id}>{domain.domain}</option>
+								{/each}
+							</select>
+						</div>
 					</label>
 					<div class="mdf-campaign-composer__inline">
 						<Button
@@ -456,12 +477,12 @@
 							class="rounded-full"
 							onclick={() => onAddSender?.()}
 						>
-							{labels.addSendingAddress}
+							{labels.addEmailDomain}
 						</Button>
-						{#if selectedSender}
+						{#if composedFrom}
 							<span class="mdf-campaign-composer__ok">
 								<CheckIcon class="size-3.5" aria-hidden="true" />
-								{selectedSender.fromEmail}
+								{composedFrom}
 							</span>
 						{/if}
 					</div>
@@ -524,7 +545,7 @@
 
 			<div class="mdf-campaign-composer__preview">
 				<EmailPreviewPanel
-					fromLabel={selectedSender?.fromEmail || labels.previewFromFallback}
+					fromLabel={composedFrom || labels.previewFromFallback}
 					toLabel={draft.testEmail.trim() || labels.previewToFallback}
 					subject={draft.subject || labels.previewSubjectFallback}
 					{previewSrc}
@@ -628,6 +649,30 @@
 		font-size: 0.8125rem;
 		font-weight: 600;
 		color: var(--mdf-foreground);
+	}
+
+	.mdf-campaign-composer__from-row {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		min-width: 0;
+	}
+
+	.mdf-campaign-composer__local {
+		width: 9.5rem;
+		flex: 0 0 9.5rem;
+	}
+
+	.mdf-campaign-composer__at {
+		flex: 0 0 auto;
+		font-size: 0.9375rem;
+		font-weight: 600;
+		color: var(--mdf-muted-foreground);
+	}
+
+	.mdf-campaign-composer__from-row .mdf-campaign-composer__select {
+		flex: 1;
+		min-width: 0;
 	}
 
 	.mdf-campaign-composer__select {

@@ -63,6 +63,12 @@ export type CampaignSenderOption = {
 	domainHost: string;
 };
 
+/** Verified newsletter domain the composer can send from. */
+export type CampaignEmailDomainOption = {
+	id: string;
+	domain: string;
+};
+
 export type CampaignSendPhaseId =
 	| 'prepare'
 	| 'render'
@@ -100,6 +106,7 @@ export type CampaignComposerOptions = {
 	themes: CampaignThemeOption[];
 	files: CampaignFileOption[];
 	senders: CampaignSenderOption[];
+	emailDomains: CampaignEmailDomainOption[];
 };
 
 export type CampaignDraft = {
@@ -109,6 +116,8 @@ export type CampaignDraft = {
 	fileId: string;
 	themeId: string;
 	senderId: string;
+	senderDomainId: string;
+	senderLocalPart: string;
 	replyTo: string;
 	testEmail: string;
 };

@@ -292,6 +292,7 @@ export type {
 	CampaignRow,
 	CampaignSendPhase,
 	CampaignSendPhaseId,
+	CampaignEmailDomainOption,
 	CampaignSenderOption,
 	CampaignStatus,
 	CampaignThemeOption

@@ -77,6 +77,8 @@
 		onVerifyOwnership?: () => void | Promise<void>;
 		onDomainDone?: (result: AddDomainResult) => void;
 		onComplete?: (sender: CampaignSenderOption) => void;
+		/** Close after domain setup; mailbox is chosen on the campaign form. */
+		finishOnDomainReady?: boolean;
 	}
 
 	let {
@@ -99,7 +101,8 @@
 		onRegisterDomain,
 		onVerifyOwnership,
 		onDomainDone,
-		onComplete
+		onComplete,
+		finishOnDomainReady = false
 	}: Props = $props();
 
 	const labels = $derived({ ...DEFAULT_COPY, ...copy });
@@ -129,6 +132,10 @@
 	function handleDomainDone(result: AddDomainResult) {
 		domainHost = result.hostname;
 		onDomainDone?.(result);
+		if (finishOnDomainReady) {
+			open = false;
+			return;
+		}
 		step = 'mailbox';
 	}
 

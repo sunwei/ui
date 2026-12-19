@@ -14,6 +14,7 @@ export {
 	type CampaignRow,
 	type CampaignSendPhase,
 	type CampaignSendPhaseId,
+	type CampaignEmailDomainOption,
 	type CampaignSenderOption,
 	type CampaignStatus,
 	type CampaignThemeOption
