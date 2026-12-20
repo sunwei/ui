@@ -22,6 +22,7 @@
 		projectName: string;
 		projects?: ProjectSwitcherOption[];
 		favorited?: boolean;
+		showFavorite?: boolean;
 		class?: string;
 		onSelect?: (id: string) => void;
 		onToggleFavorite?: () => void;
@@ -35,6 +36,7 @@
 		projectName,
 		projects = [],
 		favorited = false,
+		showFavorite = true,
 		class: className,
 		onSelect,
 		onToggleFavorite,
@@ -79,17 +81,19 @@
 		</DropdownMenuContent>
 	</DropdownMenu>
 
-	<Button
-		type="button"
-		variant="ghost"
-		size="icon-sm"
-		class={favorited ? 'mdf-project-switcher__fav--on' : ''}
-		aria-label={favorited ? unfavoriteLabel : favoriteLabel}
-		aria-pressed={favorited}
-		onclick={onToggleFavorite}
-	>
-		<StarIcon class={`size-4 ${favorited ? 'fill-current' : ''}`} aria-hidden="true" />
-	</Button>
+	{#if showFavorite}
+		<Button
+			type="button"
+			variant="ghost"
+			size="icon-sm"
+			class={favorited ? 'mdf-project-switcher__fav--on' : ''}
+			aria-label={favorited ? unfavoriteLabel : favoriteLabel}
+			aria-pressed={favorited}
+			onclick={onToggleFavorite}
+		>
+			<StarIcon class={`size-4 ${favorited ? 'fill-current' : ''}`} aria-hidden="true" />
+		</Button>
+	{/if}
 </div>
 
 <style>

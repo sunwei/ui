@@ -18,6 +18,7 @@
 		folderPath: string;
 		previewSrc?: string;
 		favorited?: boolean;
+		showFavorite?: boolean;
 		class?: string;
 		copy?: Partial<ProjectSummaryCopy>;
 		favoriteCopy?: Partial<FavoriteThumbCopy>;
@@ -30,6 +31,7 @@
 		folderPath,
 		previewSrc,
 		favorited = false,
+		showFavorite = true,
 		class: className,
 		copy,
 		favoriteCopy,
@@ -44,7 +46,7 @@
 </script>
 
 <div class={cn('mdf-project-summary', className)} data-slot="project-summary">
-	<FavoriteThumb src={previewSrc} alt="" {favorited} copy={favoriteCopy} {onFavorite} />
+	<FavoriteThumb src={previewSrc} alt="" {favorited} {showFavorite} copy={favoriteCopy} {onFavorite} />
 
 	<div class="mdf-project-summary__copy">
 		<h2 class="mdf-project-summary__title">{name}</h2>

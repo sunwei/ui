@@ -17,6 +17,7 @@
 		src?: string;
 		alt?: string;
 		favorited?: boolean;
+		showFavorite?: boolean;
 		class?: string;
 		onFavorite?: () => void;
 		favoriteLabel?: string;
@@ -28,6 +29,7 @@
 		src,
 		alt = '',
 		favorited = false,
+		showFavorite = true,
 		class: className,
 		onFavorite,
 		favoriteLabel,
@@ -50,27 +52,29 @@
 		<div class="mdf-fav-thumb__fallback" aria-hidden="true"></div>
 	{/if}
 
-	<Button
-		type="button"
-		variant="secondary"
-		size="icon-sm"
-		class={cn(
-			'mdf-fav-thumb__fav rounded-full shadow-sm',
-			favorited && 'mdf-fav-thumb__fav--on'
-		)}
-		aria-label={favorited ? labels.unfavoriteLabel : labels.favoriteLabel}
-		aria-pressed={favorited}
-		onclick={(e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			onFavorite?.();
-		}}
-	>
-		<StarIcon
-			class={cn('size-3.5', favorited ? 'fill-current' : 'fill-transparent')}
-			aria-hidden="true"
-		/>
-	</Button>
+	{#if showFavorite}
+		<Button
+			type="button"
+			variant="secondary"
+			size="icon-sm"
+			class={cn(
+				'mdf-fav-thumb__fav rounded-full shadow-sm',
+				favorited && 'mdf-fav-thumb__fav--on'
+			)}
+			aria-label={favorited ? labels.unfavoriteLabel : labels.favoriteLabel}
+			aria-pressed={favorited}
+			onclick={(e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				onFavorite?.();
+			}}
+		>
+			<StarIcon
+				class={cn('size-3.5', favorited ? 'fill-current' : 'fill-transparent')}
+				aria-hidden="true"
+			/>
+		</Button>
+	{/if}
 </div>
 
 <style>

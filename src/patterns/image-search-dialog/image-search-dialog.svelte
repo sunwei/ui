@@ -1,13 +1,16 @@
 <script lang="ts">
 	import SearchIcon from '@lucide/svelte/icons/search';
+	import FolderIcon from '@lucide/svelte/icons/folder';
 	import {
 		Dialog,
 		DialogContent,
 		DialogDescription,
+		DialogFooter,
 		DialogHeader,
 		DialogTitle
 	} from '../../primitives/dialog/index.js';
 	import { Input } from '../../primitives/input/index.js';
+	import { Button } from '../../primitives/button/index.js';
 	import { cn } from '../../lib/utils.js';
 
 	export type ImageSearchItem = {
@@ -39,9 +42,17 @@
 		emptyText?: string;
 		noMatchText?: string;
 		images?: ImageSearchItem[];
+		/** Image thumbnails by default. Folder mode shows a folder icon on each row. */
+		itemIcon?: 'image' | 'folder';
+		/** When set, a row click selects it and this button confirms the selection. */
+		confirmLabel?: string;
+		cancelLabel?: string;
+		confirmBusy?: boolean;
+		errorText?: string;
 		class?: string;
 		copy?: Partial<ImageSearchDialogCopy>;
 		onSelect?: (item: ImageSearchItem) => void;
+		onConfirm?: (item: ImageSearchItem) => void;
 	}
 
 	let {
@@ -52,9 +63,15 @@
 		emptyText,
 		noMatchText,
 		images = [],
+		itemIcon = 'image',
+		confirmLabel,
+		cancelLabel = 'Cancel',
+		confirmBusy = false,
+		errorText = '',
 		class: className,
 		copy,
-		onSelect
+		onSelect,
+		onConfirm
 	}: Props = $props();
 
 	const labels = $derived({
@@ -68,6 +85,9 @@
 	});
 
 	let query = $state('');
+	let selectedPath = $state('');
+	const confirmMode = $derived(Boolean(confirmLabel));
+	const selectedItem = $derived(images.find((item) => item.path === selectedPath) ?? null);
 
 	const filtered = $derived.by(() => {
 		const q = query.trim().toLowerCase();
@@ -76,13 +96,25 @@
 	});
 
 	function choose(item: ImageSearchItem) {
+		if (confirmMode) {
+			selectedPath = item.path;
+			return;
+		}
 		onSelect?.(item);
 		open = false;
 		query = '';
 	}
 
+	function confirm() {
+		if (!selectedItem || confirmBusy) return;
+		onConfirm?.(selectedItem);
+	}
+
 	$effect(() => {
-		if (!open) query = '';
+		if (!open) {
+			query = '';
+			selectedPath = '';
+		}
 	});
 </script>
 
@@ -114,17 +146,40 @@
 				{#each filtered as item (item.path)}
 					<button
 						type="button"
-						class="mdf-image-search__row"
+						class={cn(
+							'mdf-image-search__row',
+							confirmMode && selectedPath === item.path && 'mdf-image-search__row--selected'
+						)}
+						aria-pressed={confirmMode ? selectedPath === item.path : undefined}
 						onclick={() => choose(item)}
 					>
 						<span class="mdf-image-search__thumb">
-							<img src={item.src} alt="" />
+							{#if itemIcon === 'folder'}
+								<FolderIcon class="size-4" aria-hidden="true" />
+							{:else}
+								<img src={item.src} alt="" />
+							{/if}
 						</span>
 						<span class="mdf-image-search__path">{item.path}</span>
 					</button>
 				{/each}
 			{/if}
 		</div>
+
+		{#if errorText}
+			<p class="mdf-image-search__error" role="alert">{errorText}</p>
+		{/if}
+
+		{#if confirmMode}
+			<DialogFooter>
+				<Button type="button" variant="outline" onclick={() => (open = false)} disabled={confirmBusy}>
+					{cancelLabel}
+				</Button>
+				<Button type="button" onclick={confirm} disabled={!selectedItem || confirmBusy}>
+					{confirmLabel}
+				</Button>
+			</DialogFooter>
+		{/if}
 	</DialogContent>
 </Dialog>
 
@@ -185,6 +240,12 @@
 		outline: none;
 	}
 
+	.mdf-image-search__row--selected,
+	.mdf-image-search__row--selected:hover {
+		background: color-mix(in oklch, var(--mdf-primary) 14%, var(--mdf-background));
+		box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--mdf-primary) 45%, transparent);
+	}
+
 	.mdf-image-search__thumb {
 		display: grid;
 		place-items: center;
@@ -195,6 +256,7 @@
 		border-radius: 0.4rem;
 		border: 1px solid var(--mdf-border);
 		background: var(--mdf-muted);
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-image-search__thumb img {
@@ -208,5 +270,11 @@
 		font-size: 0.8125rem;
 		line-height: 1.35;
 		word-break: break-all;
+	}
+
+	.mdf-image-search__error {
+		margin: 0;
+		font-size: 0.8125rem;
+		color: var(--mdf-destructive, #b42318);
 	}
 </style>

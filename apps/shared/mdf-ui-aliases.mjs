@@ -35,6 +35,7 @@ export function mdfUiSrcAliases() {
 		'@mdfriday/ui/segmented-control': path.join(uiRoot, 'src/patterns/segmented-control/index.ts'),
 		'@mdfriday/ui/dropped-files-status': path.join(uiRoot, 'src/patterns/dropped-files-status/index.ts'),
 		'@mdfriday/ui/live-site-card': path.join(uiRoot, 'src/patterns/live-site-card/index.ts'),
+		'@mdfriday/ui/deployment-history': path.join(uiRoot, 'src/patterns/deployment-history/index.ts'),
 		'@mdfriday/ui/next-step-callout': path.join(uiRoot, 'src/patterns/next-step-callout/index.ts'),
 		'@mdfriday/ui/agent-prompt-composer': path.join(uiRoot, 'src/patterns/agent-prompt-composer/index.ts'),
 		'@mdfriday/ui/browser-frame': path.join(uiRoot, 'src/patterns/browser-frame/index.ts'),

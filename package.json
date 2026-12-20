@@ -305,6 +305,10 @@
       "types": "./dist/patterns/settings-image-picker/index.d.ts",
       "svelte": "./dist/patterns/settings-image-picker/index.js"
     },
+    "./deployment-history": {
+      "types": "./dist/patterns/deployment-history/index.d.ts",
+      "svelte": "./dist/patterns/deployment-history/index.js"
+    },
     "./image-search-dialog": {
       "types": "./dist/patterns/image-search-dialog/index.d.ts",
       "svelte": "./dist/patterns/image-search-dialog/index.js"

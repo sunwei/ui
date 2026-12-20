@@ -7,9 +7,11 @@
 	import StarIcon from '@lucide/svelte/icons/star';
 	import GlobeIcon from '@lucide/svelte/icons/globe';
 	import HardDriveIcon from '@lucide/svelte/icons/hard-drive';
+	import LinkIcon from '@lucide/svelte/icons/link';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+	import { onDestroy } from 'svelte';
 	import { Card, CardFooter } from '../../primitives/card/index.js';
 	import { Badge } from '../../primitives/badge/index.js';
 	import { Button } from '../../primitives/button/index.js';
@@ -21,11 +23,16 @@
 		name: string;
 		url: string;
 		published: string;
+		/** Vault-relative source path. When set, shown instead of the site URL. */
+		path?: string;
+		/** Published site URL used by Visit / Copy. */
+		siteUrl?: string;
 		previewSrc?: string;
 		previewAlt?: string;
 		/** Live (published) vs Local (unpublished draft) */
 		status?: AppCardStatus;
 		favorited?: boolean;
+		showFavorite?: boolean;
 		href?: string;
 		urlHref?: string;
 		newVersionHref?: string;
@@ -34,6 +41,8 @@
 		onOpen?: () => void;
 		onNewVersion?: () => void;
 		onMore?: () => void;
+		onVisit?: () => void;
+		onCopyUrl?: () => void | boolean | Promise<void | boolean>;
 		liveLabel?: string;
 		localLabel?: string;
 		newVersionLabel?: string;
@@ -42,16 +51,22 @@
 		openLabel?: string;
 		openUrlLabel?: string;
 		moreLabel?: string;
+		visitLabel?: string;
+		copyUrlLabel?: string;
+		copiedUrlLabel?: string;
 	}
 
 	let {
 		name,
 		url,
 		published,
+		path,
+		siteUrl,
 		previewSrc,
 		previewAlt = '',
 		status = 'live',
 		favorited = false,
+		showFavorite = true,
 		href = '#',
 		urlHref,
 		newVersionHref,
@@ -60,6 +75,8 @@
 		onOpen,
 		onNewVersion,
 		onMore,
+		onVisit,
+		onCopyUrl,
 		liveLabel = 'Live',
 		localLabel = 'Local',
 		newVersionLabel = 'New version',
@@ -67,10 +84,35 @@
 		unfavoriteLabel,
 		openLabel,
 		openUrlLabel,
-		moreLabel
+		moreLabel,
+		visitLabel,
+		copyUrlLabel,
+		copiedUrlLabel
 	}: Props = $props();
 
 	const resolvedUrlHref = $derived(urlHref ?? `https://${url}`);
+	const showPath = $derived(Boolean(path));
+	const showSiteActions = $derived(Boolean(visitLabel && copyUrlLabel));
+	const canOpenSite = $derived(Boolean(siteUrl));
+	let copied = $state(false);
+	let copyTimer: ReturnType<typeof setTimeout> | undefined;
+
+	onDestroy(() => {
+		if (copyTimer) clearTimeout(copyTimer);
+	});
+
+	async function copySiteUrl(e: MouseEvent) {
+		e.preventDefault();
+		e.stopPropagation();
+		if (!canOpenSite) return;
+		const result = await onCopyUrl?.();
+		if (result === false) return;
+		copied = true;
+		if (copyTimer) clearTimeout(copyTimer);
+		copyTimer = setTimeout(() => {
+			copied = false;
+		}, 2000);
+	}
 
 	function open(e: MouseEvent) {
 		if (onOpen) {
@@ -85,7 +127,7 @@
 		<!-- Decorative hit target: a nested/hidden <a> can still take focus on click. -->
 		<div class="mdf-app-card__preview" aria-hidden="true" onclick={open}>
 			{#if previewSrc}
-				<img src={previewSrc} alt="" width="400" height="250" loading="lazy" />
+				<img src={previewSrc} alt={previewAlt} width="400" height="250" loading="lazy" />
 			{:else}
 				<div class="mdf-app-card__preview-fallback"></div>
 			{/if}
@@ -100,42 +142,50 @@
 				<h3 class="mdf-app-card__title">
 					<a class="mdf-app-card__name" {href} title={name} onclick={open}>{name}</a>
 				</h3>
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon"
-					class={cn('mdf-app-card__fav', favorited && 'mdf-app-card__fav--on')}
-					aria-label={
-						favorited
-							? (unfavoriteLabel ?? `Unfavorite ${name}`)
-							: (favoriteLabel ?? `Favorite ${name}`)
-					}
-					aria-pressed={favorited}
-					onclick={(e) => {
-						e.preventDefault();
-						e.stopPropagation();
-						onFavorite?.();
-					}}
-				>
-					<!-- resources: --icon-width/height 1rem -->
-					<StarIcon
-						class={cn('size-4', favorited ? 'fill-current' : 'fill-transparent')}
-						aria-hidden="true"
-					/>
-				</Button>
+				{#if showFavorite}
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon"
+						class={cn('mdf-app-card__fav', favorited && 'mdf-app-card__fav--on')}
+						aria-label={
+							favorited
+								? (unfavoriteLabel ?? `Unfavorite ${name}`)
+								: (favoriteLabel ?? `Favorite ${name}`)
+						}
+						aria-pressed={favorited}
+						onclick={(e) => {
+							e.preventDefault();
+							e.stopPropagation();
+							onFavorite?.();
+						}}
+					>
+						<!-- resources: --icon-width/height 1rem -->
+						<StarIcon
+							class={cn('size-4', favorited ? 'fill-current' : 'fill-transparent')}
+							aria-hidden="true"
+						/>
+					</Button>
+				{/if}
 			</div>
 
-			<p class="mdf-app-card__url-wrap">
-				<a
-					class="mdf-app-card__url"
-					href={resolvedUrlHref}
-					target="_blank"
-					rel="noreferrer"
-					aria-label={openUrlLabel ?? `Open ${url} in a new tab`}
-				>
-					{url}
-				</a>
-			</p>
+			{#if showPath}
+				<p class="mdf-app-card__url-wrap">
+					<span class="mdf-app-card__url mdf-app-card__path" title={path}>{path}</span>
+				</p>
+			{:else}
+				<p class="mdf-app-card__url-wrap">
+					<a
+						class="mdf-app-card__url"
+						href={resolvedUrlHref}
+						target="_blank"
+						rel="noreferrer"
+						aria-label={openUrlLabel ?? `Open ${url} in a new tab`}
+					>
+						{url}
+					</a>
+				</p>
+			{/if}
 
 			<p class="mdf-app-card__meta">{published}</p>
 
@@ -162,34 +212,60 @@
 		</div>
 
 		<CardFooter class="gap-2">
-			<Button
-				variant="outline"
-				size="lg"
-				class="rounded-full px-4 font-semibold"
-				href={newVersionHref}
-				onclick={(e) => {
-					if (onNewVersion) e.preventDefault();
-					onNewVersion?.();
-				}}
-			>
-				<PlusIcon data-icon="inline-start" class="size-3.5" aria-hidden="true" />
-				{newVersionLabel}
-			</Button>
+			{#if showSiteActions}
+				<Button
+					size="sm"
+					class="rounded-full h-[30px] gap-[7px] px-3 font-semibold"
+					disabled={!canOpenSite}
+					onclick={(e) => {
+						e.preventDefault();
+						e.stopPropagation();
+						if (canOpenSite) onVisit?.();
+					}}
+				>
+					<GlobeIcon class="size-3.5" aria-hidden="true" />
+					{visitLabel}
+				</Button>
+				<Button
+					variant="outline"
+					size="sm"
+					class="rounded-full h-[30px] gap-[7px] px-3 font-semibold"
+					disabled={!canOpenSite}
+					onclick={(e) => void copySiteUrl(e)}
+				>
+					<LinkIcon class="size-3.5" aria-hidden="true" />
+					{copied ? (copiedUrlLabel ?? copyUrlLabel) : copyUrlLabel}
+				</Button>
+			{:else}
+				<Button
+					variant="outline"
+					size="lg"
+					class="rounded-full px-4 font-semibold"
+					href={newVersionHref}
+					onclick={(e) => {
+						if (onNewVersion) e.preventDefault();
+						onNewVersion?.();
+					}}
+				>
+					<PlusIcon data-icon="inline-start" class="size-3.5" aria-hidden="true" />
+					{newVersionLabel}
+				</Button>
 
-			<Button
-				type="button"
-				variant="outline"
-				size="icon-lg"
-				class="rounded-full"
-				aria-label={moreLabel ?? `More actions for ${name}`}
-				onclick={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					onMore?.();
-				}}
-			>
-				<EllipsisIcon class="size-4" aria-hidden="true" />
-			</Button>
+				<Button
+					type="button"
+					variant="outline"
+					size="icon-lg"
+					class="rounded-full"
+					aria-label={moreLabel ?? `More actions for ${name}`}
+					onclick={(e) => {
+						e.preventDefault();
+						e.stopPropagation();
+						onMore?.();
+					}}
+				>
+					<EllipsisIcon class="size-4" aria-hidden="true" />
+				</Button>
+			{/if}
 
 			<a class="mdf-app-card__chevron" {href} aria-label={openLabel ?? `Open ${name}`} onclick={open}>
 				<ChevronRightIcon class="size-5" aria-hidden="true" />
@@ -309,6 +385,11 @@
 		color: var(--mdf-foreground);
 		text-decoration: underline;
 		text-underline-offset: 2px;
+	}
+
+	.mdf-app-card__path:hover {
+		color: var(--mdf-muted-foreground);
+		text-decoration: none;
 	}
 
 	.mdf-app-card__meta {

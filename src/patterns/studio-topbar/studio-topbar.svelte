@@ -15,7 +15,6 @@
 		DropdownMenuTrigger
 	} from '../../primitives/dropdown-menu/index.js';
 	import {
-		GUEST_PROFILE_MENU_ITEMS,
 		ProfileMenu,
 		type ProfileAppearance,
 		type ProfileMenuCopy,
@@ -93,10 +92,12 @@
 		onLogin?: () => void;
 		onLogout?: () => void;
 		onUserSettings?: () => void;
+		onDocs?: () => void;
+		onSupport?: () => void;
 		onAppearanceChange?: (value: ProfileAppearance) => void;
 		onSearch?: () => void;
 		onActivity?: () => void;
-		/** Override profile dropdown items. Guest default: User settings only. */
+		/** Override profile dropdown items. Default: User settings, then Docs and Support. */
 		profileItems?: ProfileMenuItemSpec[];
 		showProfileAppearance?: boolean;
 		showProfileLogout?: boolean;
@@ -106,7 +107,7 @@
 		 */
 		start?: Snippet;
 		/**
-		 * Before shared Upgrade + profile (Manage / Publish / ⌘K / Activity…).
+		 * Before shared guest Login / Upgrade + profile (Manage / Publish / ⌘K / Activity…).
 		 */
 		end?: Snippet;
 		/** Extra items inserted into ProfileMenu after settings group */
@@ -133,6 +134,8 @@
 		onLogin,
 		onLogout,
 		onUserSettings,
+		onDocs,
+		onSupport,
 		onAppearanceChange,
 		onSearch,
 		onActivity,
@@ -148,12 +151,12 @@
 
 	const labels = $derived({ ...DEFAULT_COPY, ...copy });
 	const isGuest = $derived(authStatus === 'guest');
-	const resolvedProfileItems = $derived(
-		profileItems ?? (isGuest ? GUEST_PROFILE_MENU_ITEMS : undefined)
-	);
-	const resolvedShowAppearance = $derived(showProfileAppearance ?? !isGuest);
+	const resolvedShowAppearance = $derived(showProfileAppearance ?? false);
 	const resolvedShowLogout = $derived(showProfileLogout ?? !isGuest);
-	const primaryActionLabel = $derived(isGuest ? labels.login : labels.upgrade);
+
+	function openProfileLink(url: string) {
+		window.open(url, '_blank', 'noreferrer');
+	}
 	const businessLabel = $derived({
 		audience: labels.audience,
 		campaigns: labels.campaigns,
@@ -163,16 +166,13 @@
 	const businessActive = $derived(
 		BUSINESS_ITEMS.some((item) => item.id === activeNav)
 	);
+	const appsActive = $derived(activeNav === 'apps');
+	const domainsActive = $derived(activeNav === 'domains');
 
 	function brandClick(e: MouseEvent) {
 		e.preventDefault();
 		onBrandClick?.();
 		if (!onBrandClick) onNavigate?.('apps');
-	}
-
-	function primaryAction() {
-		if (isGuest) onLogin?.();
-		else onUpgrade?.();
 	}
 </script>
 
@@ -208,21 +208,19 @@
 			{:else}
 				<nav class="nav" aria-label={labels.primaryNav}>
 					<Button
-						variant={activeNav === 'apps' ? 'secondary' : 'ghost'}
+						variant={appsActive ? 'secondary' : 'ghost'}
 						size="lg"
-						class="nav-item rounded-full px-4 font-semibold"
-						aria-current={activeNav === 'apps' ? 'page' : undefined}
+						class="nav-item rounded-full px-4 {appsActive ? 'font-semibold' : 'font-medium'}"
+						aria-current={appsActive ? 'page' : undefined}
 						onclick={() => onNavigate?.('apps')}
 					>
 						{labels.apps}
 					</Button>
 					<Button
-						variant={activeNav === 'domains' ? 'secondary' : 'ghost'}
+						variant={domainsActive ? 'secondary' : 'ghost'}
 						size="lg"
-						class="nav-item rounded-full px-4 {activeNav === 'domains'
-							? 'font-semibold'
-							: 'font-medium'}"
-						aria-current={activeNav === 'domains' ? 'page' : undefined}
+						class="nav-item rounded-full px-4 {domainsActive ? 'font-semibold' : 'font-medium'}"
+						aria-current={domainsActive ? 'page' : undefined}
 						onclick={() => onNavigate?.('domains')}
 					>
 						{labels.domains}
@@ -297,14 +295,24 @@
 				</div>
 			{/if}
 
-			<!-- Shared chrome: Login (guest) / Upgrade (signed in) + profile -->
-			<Button
-				size="lg"
-				class="upgrade-btn rounded-full px-4 font-semibold"
-				onclick={primaryAction}
-			>
-				{primaryActionLabel}
-			</Button>
+			<!-- Shared chrome: guest Login + Upgrade; signed-in profile only -->
+			{#if isGuest}
+				<Button
+					variant="outline"
+					size="lg"
+					class="login-btn rounded-full px-4 font-semibold"
+					onclick={() => onLogin?.()}
+				>
+					{labels.login}
+				</Button>
+				<Button
+					size="lg"
+					class="upgrade-btn rounded-full px-4 font-semibold"
+					onclick={() => onUpgrade?.()}
+				>
+					{labels.upgrade}
+				</Button>
+			{/if}
 
 			<DropdownMenu>
 				<DropdownMenuTrigger>
@@ -329,13 +337,15 @@
 						{userName}
 						{userEmail}
 						{userInitials}
-						items={resolvedProfileItems}
+						items={profileItems}
 						showAppearance={resolvedShowAppearance}
 						showLogout={resolvedShowLogout}
 						bind:appearance
 						copy={profileCopy}
 						onAppearanceChange={onAppearanceChange}
 						onUserSettings={onUserSettings}
+						onDocs={() => (onDocs ? onDocs() : openProfileLink('https://help.mdfriday.com'))}
+						onSupport={() => (onSupport ? onSupport() : openProfileLink('https://t.me/sunweixyz'))}
 						onLogout={onLogout}
 					>
 						{#snippet extra()}
@@ -418,6 +428,17 @@
 
 	.topbar :global(.nav-item--business) {
 		gap: 0.3rem;
+	}
+
+	.topbar :global(.nav-item[aria-current='page']) {
+		background: var(--mdf-secondary);
+		color: var(--mdf-secondary-foreground);
+		font-weight: 600;
+	}
+
+	.topbar :global(.nav-item:not([aria-current='page'])) {
+		background: transparent;
+		font-weight: 500;
 	}
 
 	.topbar__actions {

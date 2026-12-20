@@ -57,19 +57,17 @@ export const DEFAULT_PROFILE_MENU_GROUPS: ProfileMenuGroupSpec[] = [
 	{
 		id: 'settings',
 		label: 'Settings',
-		items: [{ id: 'user-settings' }, { id: 'team-settings' }, { id: 'billing' }]
+		items: [{ id: 'user-settings' }]
 	},
 	{
 		id: 'resources',
 		label: 'Resources',
-		items: [
-			{ id: 'keyboard-shortcuts', trailing: '?' },
-			{ id: 'getting-started' },
-			{ id: 'news' },
-			{ id: 'docs' },
-			{ id: 'support' }
-		]
+		items: [{ id: 'docs' }, { id: 'support' }]
 	}
 ];
 
-export const GUEST_PROFILE_MENU_ITEMS: ProfileMenuItemSpec[] = [{ id: 'user-settings' }];
+export const GUEST_PROFILE_MENU_ITEMS: ProfileMenuItemSpec[] = [
+	{ id: 'user-settings' },
+	{ id: 'docs' },
+	{ id: 'support' }
+];

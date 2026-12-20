@@ -94,6 +94,7 @@
 		folderPath: string;
 		previewSrc?: string;
 		favorited?: boolean;
+		showFavorite?: boolean;
 		cards?: ManageHubCard[];
 		copy?: Partial<ManageHubCopy>;
 		onClose?: () => void;
@@ -116,6 +117,7 @@
 		folderPath,
 		previewSrc,
 		favorited = false,
+		showFavorite = true,
 		cards,
 		copy,
 		onClose,
@@ -175,6 +177,7 @@
 			{folderPath}
 			{previewSrc}
 			{favorited}
+			{showFavorite}
 			favoriteCopy={{
 				favoriteLabel: labels.favoriteLabel,
 				unfavoriteLabel: labels.unfavoriteLabel

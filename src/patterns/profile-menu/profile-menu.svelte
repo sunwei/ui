@@ -101,7 +101,7 @@
 		gettingStartedProgress = '1 of 3',
 		items,
 		groups,
-		showAppearance = true,
+		showAppearance = false,
 		showLogout = true,
 		class: className,
 		extra,
