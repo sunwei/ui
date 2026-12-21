@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Trash2Icon from '@lucide/svelte/icons/trash-2';
+	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 	import { Button } from '../../primitives/button/index.js';
 	import { Input } from '../../primitives/input/index.js';
 	import {
@@ -30,6 +31,8 @@
 		cancel: string;
 		confirmDisable: string;
 		confirmDelete: string;
+		disabling: string;
+		deleting: string;
 	};
 
 	const DEFAULT_COPY: ProjectManagementCopy = {
@@ -49,7 +52,9 @@
 		confirmPrompt: 'Project name',
 		cancel: 'Cancel',
 		confirmDisable: 'Disable',
-		confirmDelete: 'Delete app'
+		confirmDelete: 'Delete app',
+		disabling: 'Disabling…',
+		deleting: 'Deleting…'
 	};
 
 	interface Props {
@@ -74,8 +79,11 @@
 	let open = $state(false);
 	let action = $state<ProjectManagementAction>('disable');
 	let typedName = $state('');
+	let pending = $state(false);
+	let nameInput = $state<HTMLInputElement | null>(null);
 
 	const matches = $derived(typedName === projectName);
+	const working = $derived(busy || pending);
 
 	function fill(template: string): string {
 		return template.replaceAll('{{name}}', projectName);
@@ -88,9 +96,23 @@
 	}
 
 	async function confirm() {
-		if (!matches || busy) return;
-		const result = await onConfirm?.(action);
-		if (result !== false) open = false;
+		if (!matches || working) return;
+		pending = true;
+		try {
+			const result = await onConfirm?.(action);
+			if (result !== false) open = false;
+		} finally {
+			pending = false;
+		}
+	}
+
+	function focusNameInput(event: Event) {
+		event.preventDefault();
+		nameInput?.focus();
+	}
+
+	function keepOpenWhileWorking(event: Event) {
+		if (working) event.preventDefault();
 	}
 </script>
 
@@ -105,7 +127,7 @@
 				type="button"
 				variant="outline"
 				class="mdf-project-management__danger"
-				disabled={disabled || busy}
+				disabled={disabled || working}
 				onclick={() => openDialog('disable')}
 			>
 				{labels.disableButton}
@@ -120,7 +142,7 @@
 				type="button"
 				variant="outline"
 				class="mdf-project-management__danger"
-				disabled={busy}
+				disabled={working}
 				onclick={() => openDialog('delete')}
 			>
 				<Trash2Icon class="size-4" aria-hidden="true" />
@@ -130,8 +152,18 @@
 	</div>
 </SettingsSection>
 
-<Dialog bind:open>
-	<DialogContent class="mdf-ui mdf-project-management__dialog">
+<Dialog
+	bind:open
+	onOpenChange={(next) => {
+		if (!next && working) open = true;
+	}}
+>
+	<DialogContent
+		class="mdf-project-management__dialog"
+		onOpenAutoFocus={focusNameInput}
+		onEscapeKeydown={keepOpenWhileWorking}
+		onInteractOutside={keepOpenWhileWorking}
+	>
 		<DialogHeader>
 			<DialogTitle>
 				{fill(action === 'disable' ? labels.disableDialogTitle : labels.deleteDialogTitle)}
@@ -143,7 +175,9 @@
 		<label class="mdf-project-management__field">
 			<span>{labels.confirmPrompt}</span>
 			<Input
+				bind:ref={nameInput}
 				bind:value={typedName}
+				disabled={working}
 				placeholder={projectName}
 				autocomplete="off"
 				aria-label={labels.confirmPrompt}
@@ -156,16 +190,22 @@
 			<p class="mdf-project-management__error" role="alert">{error}</p>
 		{/if}
 		<DialogFooter>
-			<Button type="button" variant="outline" disabled={busy} onclick={() => (open = false)}>
+			<Button type="button" variant="outline" disabled={working} onclick={() => (open = false)}>
 				{labels.cancel}
 			</Button>
 			<Button
 				type="button"
 				variant="destructive"
-				disabled={!matches || busy}
+				disabled={!matches || working}
+				aria-busy={working}
 				onclick={() => void confirm()}
 			>
-				{action === 'disable' ? labels.confirmDisable : labels.confirmDelete}
+				{#if working}
+					<LoaderCircleIcon class="mdf-project-management__spinner size-4" aria-hidden="true" />
+					{action === 'disable' ? labels.disabling : labels.deleting}
+				{:else}
+					{action === 'disable' ? labels.confirmDisable : labels.confirmDelete}
+				{/if}
 			</Button>
 		</DialogFooter>
 	</DialogContent>
@@ -227,5 +267,29 @@
 	.mdf-project-management__error {
 		margin: 0;
 		color: var(--mdf-destructive, #dc2626);
+	}
+
+	:global(.mdf-project-management__dialog [data-slot='dialog-close']),
+	:global(.mdf-project-management__dialog [data-slot='dialog-close']:focus),
+	:global(.mdf-project-management__dialog [data-slot='dialog-close']:focus-visible) {
+		background-color: transparent;
+		background-image: none;
+		box-shadow: none;
+		color: var(--mdf-muted-foreground);
+	}
+
+	:global(.mdf-project-management__dialog [data-slot='dialog-close']:hover) {
+		background-color: var(--mdf-hover-background, var(--mdf-muted));
+		color: var(--mdf-foreground);
+	}
+
+	:global(.mdf-project-management__spinner) {
+		animation: mdf-project-management-spin 0.8s linear infinite;
+	}
+
+	@keyframes mdf-project-management-spin {
+		to {
+			transform: rotate(360deg);
+		}
 	}
 </style>
