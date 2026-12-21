@@ -273,6 +273,10 @@
       "types": "./dist/patterns/manage-hub/index.d.ts",
       "svelte": "./dist/patterns/manage-hub/index.js"
     },
+    "./project-management": {
+      "types": "./dist/patterns/project-management/index.d.ts",
+      "svelte": "./dist/patterns/project-management/index.js"
+    },
     "./favorite-thumb": {
       "types": "./dist/patterns/favorite-thumb/index.d.ts",
       "svelte": "./dist/patterns/favorite-thumb/index.js"

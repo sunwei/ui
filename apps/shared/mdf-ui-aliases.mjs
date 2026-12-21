@@ -115,6 +115,7 @@ export function mdfUiSrcAliases() {
 		'@mdfriday/ui/avatar': path.join(uiRoot, 'src/primitives/avatar/index.ts'),
 		'@mdfriday/ui/manage-panel': path.join(uiRoot, 'src/patterns/manage-panel/index.ts'),
 		'@mdfriday/ui/manage-hub': path.join(uiRoot, 'src/patterns/manage-hub/index.ts'),
+		'@mdfriday/ui/project-management': path.join(uiRoot, 'src/patterns/project-management/index.ts'),
 		'@mdfriday/ui/favorite-thumb': path.join(uiRoot, 'src/patterns/favorite-thumb/index.ts'),
 		'@mdfriday/ui/project-summary': path.join(uiRoot, 'src/patterns/project-summary/index.ts'),
 		'@mdfriday/ui/settings-nav-card': path.join(uiRoot, 'src/patterns/settings-nav-card/index.ts'),
