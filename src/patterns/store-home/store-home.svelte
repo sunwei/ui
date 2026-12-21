@@ -108,11 +108,9 @@
 					<li>
 						<StoreProductCard
 							name={product.name}
-							collectionLabel={product.collectionLabel}
-							resourceCount={product.resourceCount}
-							kind={product.kind}
+							description={product.description ?? ''}
+							resourceNames={product.resourceNames ?? []}
 							priceLabel={product.priceLabel}
-							salesLabel={product.salesLabel}
 							imageUrl={product.imageUrl}
 							coverTone={product.coverTone}
 							href={`#/store/${product.id}`}
@@ -173,15 +171,13 @@
 		padding: 0;
 		list-style: none;
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
 		gap: 1.1rem;
+		align-items: stretch;
 	}
 
-	@media (min-width: 768px) {
-		.mdf-store__grid {
-			grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-			gap: 1.25rem;
-		}
+	.mdf-store__grid > li {
+		min-width: 0;
 	}
 
 	.mdf-store__skel {
@@ -194,7 +190,7 @@
 	.mdf-store__skel-cover {
 		display: block;
 		width: 100%;
-		aspect-ratio: 16 / 10;
+		aspect-ratio: 4 / 5;
 		border-radius: 0;
 	}
 

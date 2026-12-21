@@ -1,53 +1,40 @@
 <script lang="ts">
 	/**
-	 * Store product card — same Card / preview / footer-chevron rhythm as AppCard,
-	 * with product-sized fields (collection, resources, kind, price, sales).
+	 * Store product card: portrait 4:5 cover, then title, description,
+	 * the names of the resources the product unlocks, and the price.
 	 */
-	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-	import { Card, CardFooter } from '../../primitives/card/index.js';
-	import {
-		storeProductKindLabel,
-		storeResourceCountLabel,
-		type StoreProductKind
-	} from '../store-shared/index.js';
+	import { Card } from '../../primitives/card/index.js';
 	import { cn } from '../../lib/utils.js';
 
 	interface Props {
 		name: string;
-		collectionLabel: string;
-		resourceCount: number;
-		kind: StoreProductKind;
+		description?: string;
+		resourceNames?: string[];
 		priceLabel: string;
-		salesLabel: string;
 		/** Cover art URL (vault asset, CDN, or data URI). */
 		imageUrl?: string;
 		imageAlt?: string;
 		coverTone?: number;
 		href?: string;
 		class?: string;
-		kindLabel?: string;
-		resourceLabel?: string;
 		openLabel?: string;
 		onOpen?: () => void;
 	}
 
 	let {
 		name,
-		collectionLabel,
-		resourceCount,
-		kind,
+		description = '',
+		resourceNames = [],
 		priceLabel,
-		salesLabel,
 		imageUrl,
 		imageAlt = '',
 		coverTone = 0,
 		href = '#',
 		class: className,
-		kindLabel,
-		resourceLabel,
-		openLabel,
 		onOpen
 	}: Props = $props();
+
+	const resourcesText = $derived(resourceNames.filter(Boolean).join(', '));
 
 	function open(e: MouseEvent) {
 		if (onOpen) {
@@ -61,7 +48,7 @@
 	class={cn('mdf-store-product-card group/store-card relative', className)}
 	data-slot="store-product-card"
 >
-	<Card class="gap-0 overflow-hidden py-0">
+	<Card class="mdf-store-product-card__surface flex h-full flex-col gap-0 overflow-hidden py-0">
 		<div
 			class="mdf-store-product-card__preview"
 			data-tone={coverTone}
@@ -69,7 +56,7 @@
 			onclick={open}
 		>
 			{#if imageUrl}
-				<img src={imageUrl} alt={imageAlt} width="400" height="250" loading="lazy" />
+				<img src={imageUrl} alt={imageAlt} width="400" height="500" loading="lazy" />
 			{:else}
 				<div class="mdf-store-product-card__preview-fallback">
 					<span class="mdf-store-product-card__mark">{name.slice(0, 1).toUpperCase()}</span>
@@ -81,37 +68,26 @@
 			<h3 class="mdf-store-product-card__title">
 				<a class="mdf-store-product-card__name" {href} title={name} onclick={open}>{name}</a>
 			</h3>
-			<p class="mdf-store-product-card__meta">
-				{collectionLabel} · {resourceLabel ?? storeResourceCountLabel(resourceCount)}
-			</p>
-			<p class="mdf-store-product-card__kind">{kindLabel ?? storeProductKindLabel(kind)}</p>
-			<div class="mdf-store-product-card__pricing">
-				<p class="mdf-store-product-card__price">{priceLabel}</p>
-				<p class="mdf-store-product-card__sales">{salesLabel}</p>
-			</div>
+			{#if description}
+				<p class="mdf-store-product-card__description">{description}</p>
+			{/if}
+			{#if resourcesText}
+				<p class="mdf-store-product-card__resources" title={resourcesText}>{resourcesText}</p>
+			{/if}
+			<p class="mdf-store-product-card__price">{priceLabel}</p>
 		</div>
-
-		<CardFooter class="gap-2">
-			<a
-				class="mdf-store-product-card__chevron"
-				{href}
-				aria-label={openLabel ?? `Open ${name}`}
-				onclick={open}
-			>
-				<ChevronRightIcon class="size-5" aria-hidden="true" />
-			</a>
-		</CardFooter>
 	</Card>
 </article>
 
 <style>
+	.mdf-store-product-card,
 	.mdf-store-product-card :global([data-slot='card']) {
 		height: 100%;
 	}
 
 	.mdf-store-product-card__preview {
 		display: block;
-		aspect-ratio: 16 / 10;
+		aspect-ratio: 4 / 5;
 		overflow: hidden;
 		border-bottom: 1px solid color-mix(in oklch, var(--mdf-border) 90%, transparent);
 		background: var(--mdf-muted);
@@ -192,9 +168,10 @@
 
 	.mdf-store-product-card__body {
 		display: flex;
+		flex: 1;
 		flex-direction: column;
 		min-width: 0;
-		padding: 0.9rem 1.1rem 0.75rem;
+		padding: 0.9rem 1.1rem 1rem;
 		box-sizing: border-box;
 	}
 
@@ -218,43 +195,30 @@
 		text-underline-offset: 4px;
 	}
 
-	.mdf-store-product-card__meta,
-	.mdf-store-product-card__kind,
-	.mdf-store-product-card__sales {
-		margin: 0.2rem 0 0;
+	.mdf-store-product-card__description,
+	.mdf-store-product-card__resources {
+		margin: 0.3rem 0 0;
 		font-size: 0.8125rem;
-		line-height: 1.4;
+		line-height: 1.45;
 		color: var(--mdf-muted-foreground);
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		overflow-wrap: anywhere;
 	}
 
-	.mdf-store-product-card__pricing {
-		margin-top: 0.55rem;
+	.mdf-store-product-card__resources {
+		color: var(--mdf-foreground);
 	}
 
 	.mdf-store-product-card__price {
-		margin: 0;
+		margin: auto 0 0;
+		padding-top: 0.75rem;
 		font-size: 1.05rem;
 		font-weight: 700;
 		letter-spacing: -0.02em;
 		color: var(--mdf-foreground);
-	}
-
-	.mdf-store-product-card__chevron {
-		margin-left: auto;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 2rem;
-		height: 2rem;
-		border-radius: 9999px;
-		color: var(--mdf-muted-foreground);
-		opacity: 0.5;
-		text-decoration: none;
-		transition: opacity 0.15s ease;
-	}
-
-	.mdf-store-product-card:hover .mdf-store-product-card__chevron,
-	.mdf-store-product-card:focus-within .mdf-store-product-card__chevron {
-		opacity: 1;
 	}
 </style>

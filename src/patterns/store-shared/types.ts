@@ -20,6 +20,10 @@ export type StoreProductCard = {
 	/** Formatted price, e.g. "$49.00" or "$9.00/mo" */
 	priceLabel: string;
 	salesLabel: string;
+	/** Product description shown under the title. */
+	description?: string;
+	/** Names of the Access resources this product unlocks. */
+	resourceNames?: string[];
 	imageUrl?: string;
 	coverTone?: number;
 };

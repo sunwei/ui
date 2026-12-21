@@ -1,6 +1,5 @@
 <script lang="ts">
 	import CheckIcon from '@lucide/svelte/icons/check';
-	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 	import { Button } from '../../primitives/button/index.js';
 	import { Badge } from '../../primitives/badge/index.js';
 	import { Input } from '../../primitives/input/index.js';
@@ -243,7 +242,6 @@
 			provider: PaymentProviderId;
 			credential: PaymentCredentialDraft;
 		}) => void | Promise<void>;
-		onSaveDraft?: () => void | Promise<void>;
 		onPublish?: () => void | Promise<void>;
 		onDone?: () => void;
 	}
@@ -269,7 +267,6 @@
 		onBack,
 		onDraftChange,
 		onVerifyPayment,
-		onSaveDraft,
 		onPublish,
 		onDone
 	}: Props = $props();
@@ -410,9 +407,11 @@
 				{labels.description}
 			</p>
 		</div>
-		<Badge variant="secondary" class="rounded-full px-2.5 font-medium">
-			{mode === 'done' ? labels.statusPublished : mode === 'publishing' ? labels.statusPublishing : labels.statusDraft}
-		</Badge>
+		{#if mode === 'done' || mode === 'publishing'}
+			<Badge variant="secondary" class="rounded-full px-2.5 font-medium">
+				{mode === 'done' ? labels.statusPublished : labels.statusPublishing}
+			</Badge>
+		{/if}
 	</header>
 
 	{#if error}
@@ -472,6 +471,7 @@
 						clearLabel={labels.coverClear}
 						emptyLabel={labels.noCoverSelected}
 						dialogTitle={labels.chooseCover}
+						shape="portrait"
 						copy={imagePickerCopy}
 						onChange={(path) => patch({ imagePath: path })}
 					/>
@@ -760,19 +760,6 @@
 		</div>
 
 		<div class="mdf-create-product__footer">
-			<Button
-				type="button"
-				variant="outline"
-				size="lg"
-				class="rounded-full font-semibold"
-				disabled={busy || !draft.name.trim()}
-				onclick={() => void onSaveDraft?.()}
-			>
-				{#if busy && mode === 'edit'}
-					<LoaderCircleIcon class="mdf-save-spinner size-4" aria-hidden="true" />
-				{/if}
-				{labels.saveDraft}
-			</Button>
 			<Button
 				type="button"
 				size="lg"

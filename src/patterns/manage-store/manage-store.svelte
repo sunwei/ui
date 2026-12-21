@@ -2,6 +2,8 @@
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import { SettingsSection } from '../settings-section/index.js';
 	import { Button } from '../../primitives/button/index.js';
+	import { StoreProductCard as ProductCard } from '../store-product-card/index.js';
+	import { Skeleton } from '../../primitives/skeleton/index.js';
 	import type { StoreProductCard } from '../store-shared/index.js';
 
 	export type ManageStoreProductItem = StoreProductCard & {
@@ -19,15 +21,6 @@
 		newProduct: string;
 		loading: string;
 		empty: string;
-		colProduct: string;
-		colPrice: string;
-		colResources: string;
-		colSales: string;
-		allResources: string;
-		resourcesOne: string;
-		resourcesMany: string;
-		subscription: string;
-		digitalProduct: string;
 	};
 
 	const DEFAULT_COPY: ManageStoreCopy = {
@@ -41,16 +34,7 @@
 			'Create products for this site. Each product unlocks selected Access resources after payment.',
 		newProduct: 'New product',
 		loading: 'Loading products…',
-		empty: 'No products yet. Create one to start selling.',
-		colProduct: 'Product',
-		colPrice: 'Price',
-		colResources: 'Resources',
-		colSales: 'Sales',
-		allResources: 'All resources',
-		resourcesOne: '1 resource',
-		resourcesMany: '{{count}} resources',
-		subscription: 'Subscription',
-		digitalProduct: 'Digital product'
+		empty: 'No products yet. Create one to start selling.'
 	};
 
 	interface Props {
@@ -74,13 +58,6 @@
 	}: Props = $props();
 
 	const labels = $derived({ ...DEFAULT_COPY, ...copy });
-
-	function resourceLabel(product: ManageStoreProductItem): string {
-		if (product.grantAll) return labels.allResources;
-		return product.resourceCount === 1
-			? labels.resourcesOne
-			: labels.resourcesMany.replace('{{count}}', String(product.resourceCount));
-	}
 </script>
 
 <div class="mdf-manage-store">
@@ -92,45 +69,38 @@
 				</Button>
 			{/snippet}
 
-			{#if loading}
-				<p class="mdf-store-status">{labels.loading}</p>
+			{#if loading && products.length === 0}
+				<div class="mdf-store-grid" aria-busy="true" aria-label={labels.loading}>
+					{#each { length: 4 } as _, i (i)}
+						<div class="mdf-store-skel">
+							<Skeleton class="mdf-store-skel__cover" />
+							<div class="mdf-store-skel__body">
+								<Skeleton class="h-4 w-3/4" />
+								<Skeleton class="h-3 w-full" />
+								<Skeleton class="h-3 w-1/2" />
+								<Skeleton class="h-4 w-1/3 mt-2" />
+							</div>
+						</div>
+					{/each}
+				</div>
 			{:else if products.length === 0}
 				<p class="mdf-store-status">{labels.empty}</p>
 			{:else}
-				<div class="mdf-store-table-wrap">
-					<table class="mdf-store-table">
-						<thead>
-							<tr>
-								<th>{labels.colProduct}</th>
-								<th>{labels.colPrice}</th>
-								<th>{labels.colResources}</th>
-								<th>{labels.colSales}</th>
-							</tr>
-						</thead>
-						<tbody>
-							{#each products as product (product.id)}
-								<tr
-									tabindex="0"
-									onclick={() => onSelect?.(product)}
-									onkeydown={(event) => {
-										if (event.key === 'Enter' || event.key === ' ') {
-											event.preventDefault();
-											onSelect?.(product);
-										}
-									}}
-								>
-									<td class="mdf-store-table__title">
-										<span>{product.name}</span>
-										<small>{product.kind === 'subscription' ? labels.subscription : labels.digitalProduct}</small>
-									</td>
-									<td>{product.priceLabel}</td>
-									<td>{resourceLabel(product)}</td>
-									<td>{product.salesLabel}</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
+				<ul class="mdf-store-grid">
+					{#each products as product (product.id)}
+						<li>
+							<ProductCard
+								name={product.name}
+								description={product.description ?? ''}
+								resourceNames={product.resourceNames ?? []}
+								priceLabel={product.priceLabel}
+								imageUrl={product.imageUrl}
+								coverTone={product.coverTone}
+								onOpen={() => onSelect?.(product)}
+							/>
+						</li>
+					{/each}
+				</ul>
 			{/if}
 		</SettingsSection>
 	
@@ -150,58 +120,38 @@
 		color: var(--mdf-muted-foreground);
 	}
 
-	.mdf-store-table-wrap {
-		overflow: auto;
+	.mdf-store-grid {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+		gap: 1.1rem;
+		align-items: stretch;
+	}
+
+	.mdf-store-grid > li {
+		min-width: 0;
+	}
+
+	.mdf-store-skel {
+		overflow: hidden;
 		border: 1px solid var(--mdf-border);
-		border-radius: 0.75rem;
+		border-radius: 0.85rem;
+		background: var(--mdf-surface);
 	}
 
-	.mdf-store-table {
+	.mdf-store-skel :global(.mdf-store-skel__cover) {
+		display: block;
 		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.8125rem;
+		aspect-ratio: 4 / 5;
+		border-radius: 0;
 	}
 
-	.mdf-store-table th,
-	.mdf-store-table td {
-		padding: 0.7rem 0.8rem;
-		border-bottom: 1px solid var(--mdf-border);
-		text-align: left;
-		vertical-align: middle;
-	}
-
-	.mdf-store-table th {
-		font-size: 0.72rem;
-		font-weight: 600;
-		color: var(--mdf-muted-foreground);
-		background: var(--mdf-muted);
-	}
-
-	.mdf-store-table tbody tr {
-		cursor: pointer;
-	}
-
-	.mdf-store-table tbody tr:hover,
-	.mdf-store-table tbody tr:focus-visible {
-		background: var(--mdf-muted);
-		outline: none;
-	}
-
-	.mdf-store-table tbody tr:last-child td {
-		border-bottom: 0;
-	}
-
-	.mdf-store-table__title {
+	.mdf-store-skel__body {
 		display: flex;
 		flex-direction: column;
-		gap: 0.1rem;
-		font-weight: 600;
-		color: var(--mdf-foreground);
-	}
-
-	.mdf-store-table__title small {
-		font-size: 0.72rem;
-		font-weight: 500;
-		color: var(--mdf-muted-foreground);
+		gap: 0.45rem;
+		padding: 0.9rem 1.1rem 1.1rem;
 	}
 </style>

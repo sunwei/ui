@@ -41,6 +41,8 @@
 		clearLabel?: string;
 		emptyLabel?: string;
 		dialogTitle?: string;
+		/** Preview shape. Product covers use the portrait 4:5 shape. */
+		shape?: 'circle' | 'portrait';
 		class?: string;
 		copy?: Partial<SettingsImagePickerCopy>;
 		onChange?: (path: string) => void;
@@ -55,6 +57,7 @@
 		clearLabel,
 		emptyLabel,
 		dialogTitle,
+		shape = 'circle',
 		class: className,
 		copy,
 		onChange
@@ -81,7 +84,11 @@
 </script>
 
 <div class={cn('mdf-settings-image-picker', className)} data-slot="settings-image-picker">
-	<div class="mdf-settings-image-picker__preview" class:is-empty={!src}>
+	<div
+		class="mdf-settings-image-picker__preview"
+		class:is-empty={!src}
+		class:is-portrait={shape === 'portrait'}
+	>
 		{#if src}
 			<img {src} alt="" />
 		{:else}
@@ -150,6 +157,13 @@
 		border-radius: 9999px;
 		border: 1px solid var(--mdf-border);
 		background: var(--mdf-muted);
+	}
+
+	.mdf-settings-image-picker__preview.is-portrait {
+		width: 6rem;
+		height: auto;
+		aspect-ratio: 4 / 5;
+		border-radius: 0.65rem;
 	}
 
 	.mdf-settings-image-picker__preview img {

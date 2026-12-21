@@ -212,6 +212,7 @@
 							clearLabel={labels.coverClear}
 							emptyLabel={labels.noCoverSelected}
 							dialogTitle={labels.chooseCover}
+							shape="portrait"
 							copy={imagePickerCopy}
 							onChange={(path) => {
 								const match = coverImages.find((i) => i.path === path);
