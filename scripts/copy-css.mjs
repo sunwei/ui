@@ -29,7 +29,8 @@ const files = [
 	['adapters/obsidian/colors.css', 'adapters/obsidian/colors.css'],
 	['adapters/obsidian/typography.css', 'adapters/obsidian/typography.css'],
 	['adapters/obsidian/components.css', 'adapters/obsidian/components.css'],
-	['adapters/obsidian/fallbacks.css', 'adapters/obsidian/fallbacks.css']
+	['adapters/obsidian/fallbacks.css', 'adapters/obsidian/fallbacks.css'],
+	['adapters/obsidian/sheets.css', 'adapters/obsidian/sheets.css']
 ];
 
 for (const [fromRel, toRel] of files) {

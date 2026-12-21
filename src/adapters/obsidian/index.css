@@ -5,6 +5,7 @@
 @import './typography.css';
 @import './components.css';
 @import './fallbacks.css';
+@import './sheets.css';
 
 .mdf-ui.mdf-theme-obsidian,
 .mdf-ui[data-theme='obsidian'] {

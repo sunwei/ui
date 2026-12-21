@@ -1,0 +1,98 @@
+/*
+ * Sheet presentation for the Obsidian host.
+ * The shared sheet component keeps its default behavior for other hosts.
+ * These rules apply only inside the Obsidian theme root.
+ */
+
+/* Keep sheets inside the Studio view, below Obsidian's tab bar and above its status bar. */
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'],
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-overlay'] {
+	position: absolute !important;
+}
+
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] {
+	gap: 0 !important;
+	overflow: hidden !important;
+}
+
+/* One width for every side sheet shown in Obsidian. */
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'][data-side='right'],
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'][data-side='left'] {
+	width: min(100%, 36rem) !important;
+	max-width: min(100%, 36rem) !important;
+}
+
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] [data-slot='sheet-header'] {
+	flex-shrink: 0 !important;
+	gap: 0.35rem !important;
+	padding: 1.15rem 3.25rem 1rem 1.5rem !important;
+	border-bottom: 1px solid var(--mdf-border) !important;
+	text-align: left !important;
+}
+
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] [data-slot='sheet-title'] {
+	margin: 0 !important;
+	color: var(--mdf-foreground) !important;
+	font-size: 1.05rem !important;
+	font-weight: 650 !important;
+	line-height: 1.4 !important;
+}
+
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] [data-slot='sheet-description'] {
+	margin: 0 !important;
+	color: var(--mdf-muted-foreground) !important;
+	font-size: 0.875rem !important;
+	line-height: 1.45 !important;
+}
+
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] > [data-slot='sheet-close'] {
+	top: 0.9rem !important;
+	right: 1rem !important;
+}
+
+/* Bottom action bar: separated from the content, actions in one row on the right. */
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] [data-slot='sheet-footer'],
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] .mdf-store-product-sheet__footer,
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] .mdf-ake__footer {
+	display: flex !important;
+	flex-direction: row !important;
+	flex-wrap: wrap !important;
+	justify-content: flex-end !important;
+	align-items: center !important;
+	gap: 0.5rem !important;
+	margin-top: auto !important;
+	padding: 0.85rem 1.5rem !important;
+	border-top: 1px solid var(--mdf-border) !important;
+	background: var(--mdf-popover-background, var(--mdf-surface)) !important;
+}
+
+/* Content areas fill the sheet so actions placed after the content stay at the bottom. */
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] .mdf-store-product-sheet__body,
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] .mdf-manage-access-sheet__body,
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] .mdf-ake-sheet__body,
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] .mdf-campaign-sheet__body,
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] .mdf-ake--panel,
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] .mdf-ake__issued {
+	display: flex !important;
+	flex-direction: column !important;
+	flex: 1 !important;
+	min-height: 0 !important;
+}
+
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] .mdf-store-product-sheet__footer,
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] .mdf-ake__footer {
+	position: sticky !important;
+	bottom: 0 !important;
+	margin-right: -1rem !important;
+	margin-left: -1rem !important;
+	z-index: 1 !important;
+}
+
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] [data-slot='sheet-footer'] > [data-slot='button'],
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] .mdf-store-product-sheet__footer [data-slot='button'],
+.mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] .mdf-ake__footer [data-slot='button'] {
+	width: auto !important;
+	min-width: 5.5rem !important;
+	border-radius: 9999px !important;
+	font-weight: 600 !important;
+}

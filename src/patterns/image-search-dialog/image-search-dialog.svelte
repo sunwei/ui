@@ -15,6 +15,8 @@
 
 	export type ImageSearchItem = {
 		path: string;
+		/** Text shown for the row. Defaults to `path`. */
+		displayPath?: string;
 		src: string;
 	};
 
@@ -160,7 +162,7 @@
 								<img src={item.src} alt="" />
 							{/if}
 						</span>
-						<span class="mdf-image-search__path">{item.path}</span>
+						<span class="mdf-image-search__path">{item.displayPath ?? item.path}</span>
 					</button>
 				{/each}
 			{/if}

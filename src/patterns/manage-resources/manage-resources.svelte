@@ -1,5 +1,6 @@
 <script lang="ts">
 	import CopyIcon from '@lucide/svelte/icons/copy';
+	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import { SettingsSection } from '../settings-section/index.js';
 	import { Button } from '../../primitives/button/index.js';
@@ -355,8 +356,12 @@
 				type="button"
 				class="rounded-full"
 				disabled={saving || !canSave}
+				aria-busy={saving}
 				onclick={() => void save()}
 			>
+				{#if saving}
+					<LoaderCircleIcon class="mdf-save-spinner size-4" aria-hidden="true" />
+				{/if}
 				{saving ? labels.saving : isEditing ? labels.save : labels.createResource}
 			</Button>
 		</SheetFooter>
@@ -364,6 +369,16 @@
 </Sheet>
 
 <style>
+	:global(.mdf-save-spinner) {
+		animation: mdf-save-spin 0.8s linear infinite;
+	}
+
+	@keyframes mdf-save-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
 	.mdf-manage-resources {
 		display: flex;
 		flex-direction: column;

@@ -185,7 +185,11 @@
 			{onFavorite}
 		/>
 
-		<SettingsSection title={labels.sectionTitle} description={labels.sectionDescription}>
+		<SettingsSection
+			class="mdf-manage-hub__section"
+			title={labels.sectionTitle}
+			description={labels.sectionDescription}
+		>
 			<div class="mdf-manage-hub__grid">
 				{#each items as card (card.id)}
 					<SettingsNavCard
@@ -207,6 +211,10 @@
 		flex-direction: column;
 		height: 100%;
 		min-height: 0;
+	}
+
+	.mdf-manage-hub :global(.mdf-manage-hub__section) {
+		margin-top: 2rem;
 	}
 
 	.mdf-manage-hub__grid {

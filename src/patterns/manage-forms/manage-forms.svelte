@@ -1,5 +1,6 @@
 <script lang="ts">
 	import CopyIcon from '@lucide/svelte/icons/copy';
+	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import { SettingsSection } from '../settings-section/index.js';
 	import { Button } from '../../primitives/button/index.js';
@@ -78,6 +79,8 @@
 		saving: string;
 		save: string;
 		createForm: string;
+		defaultTitle?: string;
+		defaultDescription?: string;
 	};
 
 	const DEFAULT_COPY: ManageFormsCopy = {
@@ -121,7 +124,9 @@
 		cancel: 'Cancel',
 		saving: 'Saving…',
 		save: 'Save',
-		createForm: 'Create form'
+		createForm: 'Create form',
+		defaultTitle: 'Subscribe to updates',
+		defaultDescription: 'Get new posts by email.'
 	};
 
 	interface Props {
@@ -154,7 +159,7 @@
 	let description = $state('');
 	let placement = $state<ManageFormPlacement>('below');
 	let scope = $state<ManageFormScope>('all');
-	let pagesText = $state('');
+	let storedPages = $state<string[]>([]);
 
 	const isEditing = $derived(Boolean(editingId));
 
@@ -163,27 +168,17 @@
 	}
 
 	function scopeLabel(form: ManageFormItem): string {
-		if (form.scope === 'pages') {
-			const count = form.pages.length;
-			return count === 1 ? labels.pagesOne : labels.pagesMany.replace('{{count}}', String(count));
-		}
+		if (form.scope === 'pages') return labels.specifiedPages;
 		return labels.allPages;
-	}
-
-	function pagesFromText(value: string): string[] {
-		return value
-			.split('\n')
-			.map((line) => line.trim())
-			.filter(Boolean);
 	}
 
 	function openCreate() {
 		editingId = null;
-		title = '';
-		description = '';
+		title = labels.defaultTitle ?? '';
+		description = labels.defaultDescription ?? '';
 		placement = 'below';
 		scope = 'all';
-		pagesText = '';
+		storedPages = [];
 		sheetOpen = true;
 	}
 
@@ -193,7 +188,7 @@
 		description = form.description;
 		placement = form.placement;
 		scope = form.scope;
-		pagesText = form.pages.join('\n');
+		storedPages = [...form.pages];
 		sheetOpen = true;
 	}
 
@@ -205,7 +200,7 @@
 			description: description.trim(),
 			placement,
 			scope,
-			pages: scope === 'pages' ? pagesFromText(pagesText) : []
+			pages: scope === 'pages' ? storedPages : []
 		});
 		if (ok === false) return;
 		sheetOpen = false;
@@ -342,15 +337,6 @@
 						{labels.specifiedPages}
 					</button>
 				</div>
-				{#if scope === 'pages'}
-					<Textarea
-						class="mt-2"
-						bind:value={pagesText}
-						rows={4}
-						placeholder={labels.pagesPlaceholder}
-						aria-label={labels.specifiedPagesAria}
-					/>
-				{/if}
 			</div>
 
 			<div class="mdf-form-field">
@@ -392,7 +378,16 @@
 			<Button type="button" variant="outline" class="rounded-full" onclick={() => (sheetOpen = false)}>
 				{labels.cancel}
 			</Button>
-			<Button type="button" class="rounded-full" disabled={saving || !title.trim()} onclick={() => void save()}>
+			<Button
+				type="button"
+				class="rounded-full"
+				disabled={saving || !title.trim()}
+				aria-busy={saving}
+				onclick={() => void save()}
+			>
+				{#if saving}
+					<LoaderCircleIcon class="mdf-save-spinner size-4" aria-hidden="true" />
+				{/if}
 				{saving ? labels.saving : isEditing ? labels.save : labels.createForm}
 			</Button>
 		</SheetFooter>
@@ -400,6 +395,16 @@
 </Sheet>
 
 <style>
+	:global(.mdf-save-spinner) {
+		animation: mdf-save-spin 0.8s linear infinite;
+	}
+
+	@keyframes mdf-save-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
 	.mdf-manage-forms {
 		display: flex;
 		flex-direction: column;

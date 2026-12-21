@@ -1,5 +1,6 @@
 <script lang="ts">
 	import CheckIcon from '@lucide/svelte/icons/check';
+	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 	import { Button } from '../../primitives/button/index.js';
 	import { Badge } from '../../primitives/badge/index.js';
 	import { Input } from '../../primitives/input/index.js';
@@ -767,6 +768,9 @@
 				disabled={busy || !draft.name.trim()}
 				onclick={() => void onSaveDraft?.()}
 			>
+				{#if busy && mode === 'edit'}
+					<LoaderCircleIcon class="mdf-save-spinner size-4" aria-hidden="true" />
+				{/if}
 				{labels.saveDraft}
 			</Button>
 			<Button
@@ -783,6 +787,16 @@
 </section>
 
 <style>
+	:global(.mdf-save-spinner) {
+		animation: mdf-save-spin 0.8s linear infinite;
+	}
+
+	@keyframes mdf-save-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
 	.mdf-create-product {
 		display: flex;
 		flex-direction: column;

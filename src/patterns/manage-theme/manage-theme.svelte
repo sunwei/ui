@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
 	import CheckIcon from '@lucide/svelte/icons/check';
+	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 	import { SettingsSection } from '../settings-section/index.js';
 	import { Button } from '../../primitives/button/index.js';
 	import { Badge } from '../../primitives/badge/index.js';
@@ -19,6 +20,8 @@
 		kinds?: string[];
 		tags?: string[];
 		entitled?: boolean;
+		/** Kept so the current theme can be shown when it is outside the listed themes. */
+		hiddenFromList?: boolean;
 	};
 
 	export type ManageThemeCopy = {
@@ -107,9 +110,11 @@
 		filters?.length ? filters : [{ id: 'all', label: labels.filterAll }]
 	);
 
+	const listedThemes = $derived(themes.filter((theme) => !theme.hiddenFromList));
+
 	const visibleThemes = $derived.by(() => {
-		if (activeFilter === 'all') return themes;
-		return themes.filter((theme) => matchesFilter(theme, activeFilter));
+		if (activeFilter === 'all') return listedThemes;
+		return listedThemes.filter((theme) => matchesFilter(theme, activeFilter));
 	});
 
 	function matchesFilter(theme: ManageThemeItem, filterId: string): boolean {
@@ -221,6 +226,9 @@
 											void choose(theme);
 										}}
 									/>
+									{#if applyingId === theme.id}
+										<LoaderCircleIcon class="mdf-save-spinner size-4" aria-hidden="true" />
+									{/if}
 									<span>{labels.useIt}</span>
 								</label>
 							</div>
@@ -233,6 +241,16 @@
 </div>
 
 <style>
+	:global(.mdf-save-spinner) {
+		animation: mdf-save-spin 0.8s linear infinite;
+	}
+
+	@keyframes mdf-save-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
 	.mdf-manage-theme {
 		display: flex;
 		flex-direction: column;
@@ -260,7 +278,8 @@
 		display: grid;
 		place-items: center;
 		width: 11.25rem;
-		height: 6.5rem;
+		aspect-ratio: 16 / 9;
+		height: auto;
 		flex-shrink: 0;
 		overflow: hidden;
 		border-radius: 0.45rem;
@@ -273,6 +292,7 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+		object-position: top center;
 	}
 
 	.mdf-theme-current__info {
@@ -350,7 +370,8 @@
 	}
 
 	.mdf-theme-card__media {
-		height: 11.5rem;
+		aspect-ratio: 16 / 9;
+		height: auto;
 		overflow: hidden;
 		border-bottom: 1px solid var(--mdf-border);
 		background: var(--mdf-muted);
@@ -427,7 +448,6 @@
 
 		.mdf-theme-current__thumb {
 			width: 7.25rem;
-			height: 5.25rem;
 		}
 
 		.mdf-theme-grid {

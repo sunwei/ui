@@ -6,6 +6,7 @@
 		SheetHeader,
 		SheetTitle
 	} from '../../primitives/sheet/index.js';
+	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 	import { Button } from '../../primitives/button/index.js';
 	import { Badge } from '../../primitives/badge/index.js';
 	import { Input } from '../../primitives/input/index.js';
@@ -381,6 +382,9 @@
 						disabled={busy || !draft.name.trim()}
 						onclick={() => void save()}
 					>
+						{#if busy}
+							<LoaderCircleIcon class="mdf-save-spinner size-4" aria-hidden="true" />
+						{/if}
 						{busy ? labels.saving : labels.saveChanges}
 					</Button>
 				</div>
@@ -392,6 +396,16 @@
 </Sheet>
 
 <style>
+	:global(.mdf-save-spinner) {
+		animation: mdf-save-spin 0.8s linear infinite;
+	}
+
+	@keyframes mdf-save-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
 	.mdf-store-product-sheet__body {
 		display: flex;
 		flex-direction: column;

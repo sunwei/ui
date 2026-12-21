@@ -7,6 +7,7 @@
 		SheetHeader,
 		SheetTitle
 	} from '../../primitives/sheet/index.js';
+	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 	import { Button } from '../../primitives/button/index.js';
 	import { Input } from '../../primitives/input/index.js';
 	import type { AudiencePersonDraft } from '../audience-shared/index.js';
@@ -130,6 +131,9 @@
 				disabled={saving || !canSave}
 				onclick={() => void save()}
 			>
+				{#if saving}
+					<LoaderCircleIcon class="mdf-save-spinner size-4" aria-hidden="true" />
+				{/if}
 				{saving ? labels.saving : labels.createPerson}
 			</Button>
 		</SheetFooter>
@@ -137,6 +141,16 @@
 </Sheet>
 
 <style>
+	:global(.mdf-save-spinner) {
+		animation: mdf-save-spin 0.8s linear infinite;
+	}
+
+	@keyframes mdf-save-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
 	.mdf-audience-create__body {
 		display: flex;
 		flex-direction: column;

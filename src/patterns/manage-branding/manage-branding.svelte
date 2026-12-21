@@ -27,6 +27,7 @@
 		cardTitle: string;
 		editLabel: string;
 		saveLabel: string;
+		savingLabel: string;
 		cancelLabel: string;
 		titleLabel: string;
 		logoLabel: string;
@@ -67,6 +68,7 @@
 		cardTitle: 'Branding',
 		editLabel: 'Edit settings',
 		saveLabel: 'Save',
+		savingLabel: 'Saving…',
 		cancelLabel: 'Cancel',
 		titleLabel: 'Title:',
 		logoLabel: 'Logo:',
@@ -186,6 +188,8 @@
 				saveLabel={labels.saveLabel}
 				cancelLabel={labels.cancelLabel}
 				bind:mode
+				{saving}
+				savingLabel={labels.savingLabel}
 				onEdit={beginEdit}
 				onSave={save}
 				onCancel={cancel}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 	import { Button } from '../../primitives/button/index.js';
 	import { cn } from '../../lib/utils.js';
 
@@ -12,6 +13,8 @@
 		mode?: 'view' | 'edit';
 		editLabel?: string;
 		saveLabel?: string;
+		savingLabel?: string;
+		saving?: boolean;
 		cancelLabel?: string;
 		class?: string;
 		/** Read-only presentation */
@@ -32,6 +35,8 @@
 		mode = $bindable<'view' | 'edit'>('view'),
 		editLabel = 'Edit',
 		saveLabel = 'Save',
+		savingLabel = 'Saving…',
+		saving = false,
 		cancelLabel = 'Cancel',
 		class: className,
 		view,
@@ -47,6 +52,7 @@
 	}
 
 	async function save() {
+		if (saving) return;
 		const ok = await onSave?.();
 		if (ok === false) return;
 		mode = 'view';
@@ -95,13 +101,25 @@
 				{editLabel}
 			</Button>
 		{:else}
-			<Button size="sm" class="rounded-full h-8 px-3.5 font-semibold" onclick={save}>
-				{saveLabel}
+			<Button
+				size="sm"
+				class="rounded-full h-8 px-3.5 font-semibold"
+				disabled={saving}
+				aria-busy={saving}
+				onclick={save}
+			>
+				{#if saving}
+					<LoaderCircleIcon class="mdf-save-spinner size-4" aria-hidden="true" />
+					{savingLabel}
+				{:else}
+					{saveLabel}
+				{/if}
 			</Button>
 			<Button
 				variant="secondary"
 				size="sm"
 				class="rounded-full h-8 px-3.5 font-semibold"
+				disabled={saving}
 				onclick={cancel}
 			>
 				{cancelLabel}
@@ -151,6 +169,16 @@
 		color: inherit;
 		text-decoration: underline;
 		text-underline-offset: 2px;
+	}
+
+	:global(.mdf-save-spinner) {
+		animation: mdf-save-spin 0.8s linear infinite;
+	}
+
+	@keyframes mdf-save-spin {
+		to {
+			transform: rotate(360deg);
+		}
 	}
 
 	.mdf-settings-card__footer {

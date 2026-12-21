@@ -1,5 +1,6 @@
 <script lang="ts">
 	import CheckIcon from '@lucide/svelte/icons/check';
+	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 	import CopyIcon from '@lucide/svelte/icons/copy';
 	import { Button } from '../../primitives/button/index.js';
 	import { Input } from '../../primitives/input/index.js';
@@ -759,6 +760,9 @@
 					disabled={!canSubmit}
 					onclick={() => void submit()}
 				>
+					{#if busy}
+						<LoaderCircleIcon class="mdf-save-spinner size-4" aria-hidden="true" />
+					{/if}
 					{submitLabel}
 				</Button>
 			</div>
@@ -781,6 +785,16 @@
 {/if}
 
 <style>
+	:global(.mdf-save-spinner) {
+		animation: mdf-save-spin 0.8s linear infinite;
+	}
+
+	@keyframes mdf-save-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
 	.mdf-ake {
 		display: flex;
 		flex-direction: column;
