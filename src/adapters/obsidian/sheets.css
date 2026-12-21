@@ -88,6 +88,24 @@
 	z-index: 1 !important;
 }
 
+/*
+ * Obsidian places the calendar icon of a date input on the left and reserves
+ * space for it with padding-left. The input utility padding overrides that
+ * space, so the date text overlaps the icon. Restore the reserved space.
+ */
+.mdf-ui.mdf-theme-obsidian input[type='date']:not([disabled='true']),
+.mdf-ui.mdf-theme-obsidian input[type='datetime-local']:not([disabled='true']) {
+	padding-left: calc(var(--size-4-6, 1.5rem) + 0.5rem) !important;
+}
+
+.mdf-ui.mdf-theme-obsidian:is(.mod-rtl, .is-rtl, .rtl) input[type='date']:not([disabled='true']),
+.mdf-ui.mdf-theme-obsidian:is(.mod-rtl, .is-rtl, .rtl) input[type='datetime-local']:not([disabled='true']),
+:is(.mod-rtl, .is-rtl, .rtl) .mdf-ui.mdf-theme-obsidian input[type='date']:not([disabled='true']),
+:is(.mod-rtl, .is-rtl, .rtl) .mdf-ui.mdf-theme-obsidian input[type='datetime-local']:not([disabled='true']) {
+	padding-left: 0.625rem !important;
+	padding-right: calc(var(--size-4-6, 1.5rem) + 0.5rem) !important;
+}
+
 .mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] [data-slot='sheet-footer'] > [data-slot='button'],
 .mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] .mdf-store-product-sheet__footer [data-slot='button'],
 .mdf-ui.mdf-theme-obsidian .mdf-ui-layer [data-slot='sheet-content'] .mdf-ake__footer [data-slot='button'] {
