@@ -83,6 +83,8 @@ export type ProductResourceChoice = {
 	pageCount: number;
 	/** true when scope is in this project's catalog */
 	inProject: boolean;
+	/** Title of the project that owns this resource, from its configuration (Manage / Branding). */
+	projectTitle?: string;
 };
 
 export type ProductPublishPhaseId =
@@ -209,12 +211,9 @@ export function productResourceMeta(
 		notInProject: 'Not in project',
 		...copy
 	};
-	const pages =
-		resource.pageCount === 1
-			? labels.pageOne
-			: labels.pageMany.replace('{{count}}', String(resource.pageCount));
-	const bound = resource.inProject ? labels.thisProject : labels.notInProject;
-	return `${resource.slug} · ${pages} · ${bound}`;
+	const bound =
+		resource.projectTitle?.trim() || (resource.inProject ? labels.thisProject : labels.notInProject);
+	return `${resource.slug} · ${bound}`;
 }
 
 export function productListingSyncLabel(

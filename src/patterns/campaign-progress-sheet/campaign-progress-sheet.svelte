@@ -24,6 +24,7 @@
 		from: string;
 		failed: string;
 		notFound: string;
+		loading: string;
 		statusSending: string;
 		statusDelivered: string;
 		statusFailed: string;
@@ -39,6 +40,7 @@
 		from: 'From',
 		failed: 'Campaign failed.',
 		notFound: 'Campaign not found.',
+		loading: 'Loading campaign…',
 		statusSending: 'Sending…',
 		statusDelivered: 'Delivered',
 		statusFailed: 'Failed',
@@ -49,6 +51,7 @@
 	interface Props {
 		open?: boolean;
 		job?: CampaignJobDetail | null;
+		loading?: boolean;
 		class?: string;
 		copy?: Partial<CampaignProgressSheetCopy>;
 		progressCopy?: Partial<CampaignSendProgressCopy>;
@@ -57,6 +60,7 @@
 	let {
 		open = $bindable(false),
 		job = null,
+		loading = false,
 		class: className,
 		copy,
 		progressCopy
@@ -105,6 +109,8 @@
 					error={job.status === 'failed' ? job.message || labels.failed : ''}
 					copy={progressCopy}
 				/>
+			{:else if loading}
+				<p class="mdf-campaign-sheet__empty" aria-busy="true">{labels.loading}</p>
 			{:else}
 				<p class="mdf-campaign-sheet__empty">{labels.notFound}</p>
 			{/if}

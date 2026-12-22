@@ -128,6 +128,8 @@ export type AccessResourceChoice = {
 	name: string;
 	pageCount: number;
 	inProject: boolean;
+	/** Title of the project that owns this resource, from its configuration (Manage / Branding). */
+	projectTitle?: string;
 };
 
 export type AccessPersonSuggestion = {
@@ -215,10 +217,8 @@ export function emptyGrantAccessDraft(): AccessKeyEditorDraft {
 
 /** Same meta line as create product resource checklist. */
 export function accessResourceMeta(resource: AccessResourceChoice): string {
-	const pages =
-		resource.pageCount === 1 ? '1 page' : `${resource.pageCount} pages`;
-	const bound = resource.inProject ? 'This project' : 'Not in project';
-	return `${resource.slug} · ${pages} · ${bound}`;
+	const bound = resource.projectTitle?.trim() || (resource.inProject ? 'This project' : 'Not in project');
+	return `${resource.slug} · ${bound}`;
 }
 
 export function accessKeyChoiceLabel(key: AccessKeyChoice): string {

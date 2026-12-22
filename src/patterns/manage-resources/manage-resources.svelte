@@ -161,12 +161,6 @@
 	const slugValid = $derived(SLUG_RE.test(slug.trim().toLowerCase()));
 	const canSave = $derived(isEditing ? Boolean(name.trim() || slug) : slugValid);
 
-	function pagesLabel(item: ManageResourceItem): string {
-		return item.pageCount === 1
-			? labels.pagesOne
-			: labels.pagesMany.replace('{{count}}', String(item.pageCount));
-	}
-
 	function bindingLabel(item: ManageResourceItem): string {
 		if (item.inProject === false) return labels.notInProject;
 		return labels.thisProject;
@@ -237,7 +231,6 @@
 							<tr>
 								<th>{labels.colName}</th>
 								<th>{labels.colId}</th>
-								<th>{labels.colPages}</th>
 								<th>{labels.colKeys}</th>
 								<th>{labels.colBinding}</th>
 							</tr>
@@ -270,7 +263,6 @@
 											</button>
 										</span>
 									</td>
-									<td>{pagesLabel(resource)}</td>
 									<td>
 										{resource.activeKeyCount == null
 											? labels.emptyKeys
