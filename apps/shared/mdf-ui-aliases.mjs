@@ -125,6 +125,8 @@ export function mdfUiSrcAliases() {
 		'@mdfriday/ui/settings-image-field': path.join(uiRoot, 'src/patterns/settings-image-field/index.ts'),
 		'@mdfriday/ui/settings-image-picker': path.join(uiRoot, 'src/patterns/settings-image-picker/index.ts'),
 		'@mdfriday/ui/image-search-dialog': path.join(uiRoot, 'src/patterns/image-search-dialog/index.ts'),
+		'@mdfriday/ui/profile-editor': path.join(uiRoot, 'src/patterns/profile-editor/index.ts'),
+		'@mdfriday/ui/confirm-dialog': path.join(uiRoot, 'src/patterns/confirm-dialog/index.ts'),
 		'@mdfriday/ui/manage-branding': path.join(uiRoot, 'src/patterns/manage-branding/index.ts'),
 		'@mdfriday/ui/manage-theme': path.join(uiRoot, 'src/patterns/manage-theme/index.ts'),
 		'@mdfriday/ui/manage-forms': path.join(uiRoot, 'src/patterns/manage-forms/index.ts'),

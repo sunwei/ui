@@ -202,7 +202,12 @@
 		{/snippet}
 
 		{#if previewMode === 'mobile'}
-			<div class="mdf-deploy-preview__device-bar">
+			<div
+				class="mdf-deploy-preview__mobile"
+				style={`--mdf-phone-width: ${frameWidth}px; --mdf-phone-ratio: ${activeDevice.width / activeDevice.height};`}
+				data-mobile-preview
+			>
+			<div class="mdf-deploy-preview__device-bar" data-placement="top-right">
 				<DropdownMenu>
 					<DropdownMenuTrigger>
 						{#snippet child({ props })}
@@ -253,6 +258,7 @@
 					src={previewSrc}
 				></iframe>
 			</PhoneFrame>
+			</div>
 		{:else}
 			<BrowserFrame addressLabel={displayUrl} frameLabel={labels.browserFrame}>
 				<iframe
@@ -291,13 +297,48 @@
 		margin-left: auto;
 	}
 
+	/*
+	 * Mobile simulator uses the full height of the stage.
+	 * The device picker sits at the top right, under the desktop/mobile switch,
+	 * so it does not take a row above the phone.
+	 * Width follows the selected device and shrinks with the aspect ratio only
+	 * when the available height requires it.
+	 */
+	.mdf-deploy-preview__mobile {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-start;
+		width: 100%;
+		height: 100%;
+		max-width: 100%;
+		min-height: 0;
+		flex: 1 1 auto;
+	}
+
 	.mdf-deploy-preview__device-bar {
+		position: absolute;
+		top: 0;
+		right: 0;
+		z-index: 2;
 		display: flex;
 		justify-content: flex-end;
-		width: 100%;
-		max-width: min(100%, 28rem);
+		width: auto;
 		flex-shrink: 0;
-		margin-bottom: 0.75rem;
+		margin: 0;
+	}
+
+	.mdf-deploy-preview__mobile :global(.mdf-phone-frame) {
+		width: min(
+			var(--mdf-phone-width, 402px),
+			100%,
+			calc(100cqh * var(--mdf-phone-ratio, 0.46))
+		) !important;
+		height: auto;
+		max-height: 100%;
+		flex: 0 1 auto;
+		min-height: 0;
 	}
 
 	.mdf-deploy-preview__device-dim,

@@ -225,6 +225,12 @@
 		justify-content: flex-start;
 		gap: 0.7rem;
 		width: 100%;
+		/* Keep each row at its content height. The list is a column flex container,
+		   and buttons inside .mdf-ui have min-height: 0, so rows otherwise shrink
+		   and their thumbnails overlap the next row. */
+		height: auto;
+		min-height: 3.05rem;
+		flex: 0 0 auto;
 		margin: 0;
 		padding: 0.4rem 0.45rem;
 		border: 0;

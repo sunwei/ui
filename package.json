@@ -313,6 +313,14 @@
       "types": "./dist/patterns/deployment-history/index.d.ts",
       "svelte": "./dist/patterns/deployment-history/index.js"
     },
+    "./profile-editor": {
+      "types": "./dist/patterns/profile-editor/index.d.ts",
+      "svelte": "./dist/patterns/profile-editor/index.js"
+    },
+    "./confirm-dialog": {
+      "types": "./dist/patterns/confirm-dialog/index.d.ts",
+      "svelte": "./dist/patterns/confirm-dialog/index.js"
+    },
     "./image-search-dialog": {
       "types": "./dist/patterns/image-search-dialog/index.d.ts",
       "svelte": "./dist/patterns/image-search-dialog/index.js"

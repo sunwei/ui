@@ -85,7 +85,10 @@
 
 	.mdf-studio-canvas--center .mdf-studio-canvas__stage {
 		align-items: center;
-		width: auto;
+		justify-content: flex-start;
+		width: 100%;
 		max-width: 100%;
+		container-type: size;
+		overflow: hidden;
 	}
 </style>
