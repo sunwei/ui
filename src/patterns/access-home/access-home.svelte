@@ -1,7 +1,17 @@
 <script lang="ts">
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
+	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
+	import CopyIcon from '@lucide/svelte/icons/copy';
 	import { Button } from '../../primitives/button/index.js';
+	import {
+		Dialog,
+		DialogContent,
+		DialogDescription,
+		DialogFooter,
+		DialogHeader,
+		DialogTitle
+	} from '../../primitives/dialog/index.js';
 	import { Badge } from '../../primitives/badge/index.js';
 	import { Input } from '../../primitives/input/index.js';
 	import { Skeleton } from '../../primitives/skeleton/index.js';
@@ -67,6 +77,7 @@
 		editGrants: string;
 		never: string;
 		pause: string;
+		suspend: string;
 		resume: string;
 		extend: string;
 		reissue: string;
@@ -76,6 +87,32 @@
 		keysMany: string;
 		openGrant: string;
 		more: string;
+		extendTitle: string;
+		extendDescription: string;
+		expiresOn: string;
+		extendConfirm: string;
+		extendDateInvalid: string;
+		reissueTitle: string;
+		reissueDescription: string;
+		reissueConfirm: string;
+		revokeTitle: string;
+		revokeDescription: string;
+		revokeConfirm: string;
+		issuedTitle: string;
+		issuedDescription: string;
+		copyKey: string;
+		copied: string;
+		done: string;
+		cancel: string;
+		working: string;
+		actionFailed: string;
+		copyFailed: string;
+		statusActive: string;
+		statusPending: string;
+		statusExpired: string;
+		statusRevoked: string;
+		statusExpiring: string;
+		statusPaused: string;
 	};
 
 	const DEFAULT_COPY: AccessHomeCopy = {
@@ -118,15 +155,43 @@
 		editGrants: 'Edit grants',
 		never: 'Never',
 		pause: 'Pause',
+		suspend: 'Suspend',
 		resume: 'Resume',
-		extend: 'Extend +30 days',
+		extend: 'Extend',
 		reissue: 'Reissue',
 		assign: 'Assign person',
 		revoke: 'Revoke',
 		keysOne: '1 key',
 		keysMany: '{{count}} keys',
 		openGrant: 'Open grant for {{name}}',
-		more: 'More actions for {{name}}'
+		more: 'More actions for {{name}}',
+		extendTitle: 'Extend expiry',
+		extendDescription: 'Choose the new expiration date for {{name}}.',
+		expiresOn: 'Expires on',
+		extendConfirm: 'Extend',
+		extendDateInvalid: 'Choose today or a later date.',
+		reissueTitle: 'Reissue key?',
+		reissueDescription:
+			'The current key stops working immediately and is replaced by a new key. Resources and assignment stay the same.',
+		reissueConfirm: 'Reissue',
+		revokeTitle: 'Revoke key?',
+		revokeDescription: 'This cannot be undone. {{name}} will no longer unlock its resources.',
+		revokeConfirm: 'Revoke',
+		issuedTitle: 'New key issued',
+		issuedDescription: 'Copy the new key now.',
+		copyKey: 'Copy key',
+		copied: 'Copied',
+		done: 'Done',
+		cancel: 'Cancel',
+		working: 'Working…',
+		actionFailed: 'The action could not be completed.',
+		copyFailed: 'Could not copy the key.',
+		statusActive: 'Active',
+		statusPending: 'Pending',
+		statusExpired: 'Expired',
+		statusRevoked: 'Revoked',
+		statusExpiring: 'Expiring soon',
+		statusPaused: 'Paused'
 	};
 
 	interface Props {
@@ -142,8 +207,19 @@
 		onGrantAccess?: () => void;
 		onSelectGrant?: (grant: AccessGrantRow) => void;
 		onSelectKey?: (key: AccessKeyRow) => void;
-		onKeyAction?: (action: AccessKeyAction, key: AccessKeyRow) => void;
+		onKeyAction?: (action: AccessKeyAction, key: AccessKeyRow) => void | Promise<unknown>;
+		onExtendKey?: (
+			key: AccessKeyRow,
+			expiresOn: string
+		) => Promise<AccessKeyActionResult> | AccessKeyActionResult;
+		onReissueKey?: (key: AccessKeyRow) => Promise<AccessKeyReissueResult> | AccessKeyReissueResult;
+		onRevokeKey?: (key: AccessKeyRow) => Promise<AccessKeyActionResult> | AccessKeyActionResult;
 	}
+
+	export type AccessKeyActionResult = { ok: true } | { ok: false; message?: string };
+	export type AccessKeyReissueResult =
+		| { ok: true; secret?: string; secretGrouped?: string }
+		| { ok: false; message?: string };
 
 	let {
 		metrics = [],
@@ -158,10 +234,21 @@
 		onGrantAccess,
 		onSelectGrant,
 		onSelectKey,
-		onKeyAction
+		onKeyAction,
+		onExtendKey,
+		onReissueKey,
+		onRevokeKey
 	}: Props = $props();
 
 	const labels = $derived({ ...DEFAULT_COPY, ...copy });
+	const statusCopy = $derived({
+		active: labels.statusActive,
+		pending: labels.statusPending,
+		expired: labels.statusExpired,
+		revoked: labels.statusRevoked,
+		expiring_soon: labels.statusExpiring,
+		paused: labels.statusPaused
+	});
 
 	let grantQuery = $state('');
 	let keyQuery = $state('');
@@ -199,7 +286,116 @@
 	function keyAction(action: AccessKeyAction, key: AccessKeyRow, e?: Event) {
 		e?.preventDefault();
 		e?.stopPropagation();
-		onKeyAction?.(action, key);
+		void onKeyAction?.(action, key);
+	}
+
+	let dialogAction = $state<'extend' | 'reissue' | 'revoke' | 'issued' | null>(null);
+	let dialogKey = $state<AccessKeyRow | null>(null);
+	let extendDate = $state('');
+	let actionBusy = $state(false);
+	let actionError = $state('');
+	let issuedSecret = $state('');
+	let issuedGrouped = $state('');
+	let issuedCopied = $state(false);
+	let dialogOpen = $state(false);
+
+	const today = $derived.by(() => {
+		const now = new Date();
+		const month = String(now.getMonth() + 1).padStart(2, '0');
+		const day = String(now.getDate()).padStart(2, '0');
+		return `${now.getFullYear()}-${month}-${day}`;
+	});
+
+	function dateInputValue(timestamp?: number | null): string {
+		if (!timestamp) return '';
+		const date = new Date(timestamp);
+		if (Number.isNaN(date.getTime())) return '';
+		const month = String(date.getMonth() + 1).padStart(2, '0');
+		const day = String(date.getDate()).padStart(2, '0');
+		return `${date.getFullYear()}-${month}-${day}`;
+	}
+
+	function openAction(action: 'extend' | 'reissue' | 'revoke', key: AccessKeyRow) {
+		dialogAction = action;
+		dialogKey = key;
+		actionError = '';
+		issuedSecret = '';
+		issuedGrouped = '';
+		issuedCopied = false;
+		if (action === 'extend') {
+			const current = dateInputValue(key.expiresAt);
+			if (current && current >= today) {
+				extendDate = current;
+			} else {
+				const next = new Date();
+				next.setDate(next.getDate() + 30);
+				extendDate = dateInputValue(next.getTime());
+			}
+		}
+		dialogOpen = true;
+	}
+
+	function closeDialog() {
+		if (actionBusy) return;
+		dialogOpen = false;
+		dialogAction = null;
+		dialogKey = null;
+	}
+
+	async function confirmDialog() {
+		const key = dialogKey;
+		const action = dialogAction;
+		if (!key || !action || actionBusy) return;
+		if (action === 'extend' && (!extendDate || extendDate < today)) {
+			actionError = labels.extendDateInvalid;
+			return;
+		}
+		actionBusy = true;
+		actionError = '';
+		try {
+			if (action === 'extend') {
+				const result = await onExtendKey?.(key, extendDate);
+				if (result && result.ok === false) {
+					actionError = result.message || labels.actionFailed;
+					return;
+				}
+				dialogOpen = false;
+			} else if (action === 'reissue') {
+				const result = await onReissueKey?.(key);
+				if (result && result.ok === false) {
+					actionError = result.message || labels.actionFailed;
+					return;
+				}
+				if (result && result.ok && result.secret) {
+					issuedSecret = result.secret;
+					issuedGrouped = result.secretGrouped || result.secret;
+					dialogAction = 'issued';
+					return;
+				}
+				dialogOpen = false;
+			} else if (action === 'revoke') {
+				const result = await onRevokeKey?.(key);
+				if (result && result.ok === false) {
+					actionError = result.message || labels.actionFailed;
+					return;
+				}
+				dialogOpen = false;
+			}
+		} catch (error) {
+			actionError = error instanceof Error ? error.message : labels.actionFailed;
+		} finally {
+			actionBusy = false;
+		}
+	}
+
+	async function copyIssued() {
+		if (!issuedSecret) return;
+		try {
+			await navigator.clipboard.writeText(issuedSecret);
+			issuedCopied = true;
+		} catch {
+			actionError = labels.copyFailed;
+		}
 	}
 </script>
 
@@ -310,7 +506,7 @@
 													'mdf-access__badge--bad'
 											)}
 										>
-											{accessGrantStatusLabel(grant.status)}
+											{accessGrantStatusLabel(grant.status, statusCopy)}
 										</Badge>
 									</th>
 									<td>
@@ -426,7 +622,7 @@
 												key.status === 'revoked' && 'mdf-access__badge--bad'
 											)}
 										>
-											{accessKeyStatusLabel(key.status)}
+											{accessKeyStatusLabel(key.status, statusCopy)}
 										</Badge>
 									</td>
 									<td class="mdf-access__muted">
@@ -439,23 +635,13 @@
 										<div class="mdf-access__key-actions">
 											<Button
 												type="button"
-												variant="outline"
+												variant="secondary"
 												size="sm"
-												class="rounded-full h-8 px-3 font-semibold"
-												disabled={key.status === 'revoked'}
+												class="mdf-access__action-button rounded-full h-8 px-3 font-semibold"
+												disabled={key.status === 'revoked' || actionBusy}
 												onclick={(e) => keyAction('copy', key, e)}
 											>
 												{labels.copy}
-											</Button>
-											<Button
-												type="button"
-												variant="outline"
-												size="sm"
-												class="rounded-full h-8 px-3 font-semibold"
-												disabled={key.status === 'revoked'}
-												onclick={(e) => keyAction('edit-grants', key, e)}
-											>
-												{labels.editGrants}
 											</Button>
 											<DropdownMenu>
 												<DropdownMenuTrigger>
@@ -463,9 +649,10 @@
 														<Button
 															{...props}
 															type="button"
-															variant="outline"
+															variant="secondary"
 															size="icon-sm"
-															class="rounded-full size-8"
+															class="mdf-access__action-button rounded-full size-8"
+															disabled={key.status === 'revoked' || actionBusy}
 															aria-label={labels.more.replace('{{name}}', key.label)}
 															onclick={(e) => e.stopPropagation()}
 														>
@@ -474,44 +661,35 @@
 													{/snippet}
 												</DropdownMenuTrigger>
 												<DropdownMenuContent align="end" class="w-44 p-1.5">
-													{#if key.status === 'active'}
-														<DropdownMenuItem
-															onclick={() => keyAction('pause', key)}
-														>
-															{labels.pause}
-														</DropdownMenuItem>
-													{:else if key.status === 'paused'}
-														<DropdownMenuItem
-															onclick={() => keyAction('resume', key)}
-														>
-															{labels.resume}
-														</DropdownMenuItem>
-													{/if}
 													<DropdownMenuItem
 														disabled={key.status === 'revoked'}
-														onclick={() => keyAction('extend', key)}
+														onclick={() => openAction('extend', key)}
 													>
 														{labels.extend}
 													</DropdownMenuItem>
+													{#if key.status === 'paused'}
+														<DropdownMenuItem onclick={() => keyAction('resume', key)}>
+															{labels.resume}
+														</DropdownMenuItem>
+													{:else}
+														<DropdownMenuItem
+															disabled={key.status === 'revoked'}
+															onclick={() => keyAction('pause', key)}
+														>
+															{labels.suspend}
+														</DropdownMenuItem>
+													{/if}
 													<DropdownMenuItem
 														disabled={key.status === 'revoked'}
-														onclick={() => keyAction('reissue', key)}
+														onclick={() => openAction('reissue', key)}
 													>
 														{labels.reissue}
 													</DropdownMenuItem>
-													{#if !assigned}
-														<DropdownMenuItem
-															disabled={key.status === 'revoked'}
-															onclick={() => keyAction('assign', key)}
-														>
-															{labels.assign}
-														</DropdownMenuItem>
-													{/if}
 													<DropdownMenuSeparator />
 													<DropdownMenuItem
 														variant="destructive"
 														disabled={key.status === 'revoked'}
-														onclick={() => keyAction('revoke', key)}
+														onclick={() => openAction('revoke', key)}
 													>
 														{labels.revoke}
 													</DropdownMenuItem>
@@ -533,6 +711,111 @@
 			</div>
 		</SettingsSection>
 	{/if}
+
+	<Dialog
+		bind:open={dialogOpen}
+		onOpenChange={(next) => {
+			if (!next && actionBusy) {
+				dialogOpen = true;
+				return;
+			}
+			if (!next) {
+				dialogAction = null;
+				dialogKey = null;
+			}
+		}}
+	>
+		<DialogContent class="mdf-access-dialog" showCloseButton={!actionBusy}>
+			{#if dialogAction === 'extend'}
+				<DialogHeader>
+					<DialogTitle>{labels.extendTitle}</DialogTitle>
+					<DialogDescription>
+						{labels.extendDescription.replace('{{name}}', dialogKey?.label ?? '')}
+					</DialogDescription>
+				</DialogHeader>
+				<label class="mdf-access-dialog__field">
+					<span>{labels.expiresOn}</span>
+					<Input
+						class="h-10 rounded-full w-full"
+						type="date"
+						min={today}
+						value={extendDate}
+						disabled={actionBusy}
+						oninput={(e) => (extendDate = e.currentTarget.value)}
+					/>
+				</label>
+			{:else if dialogAction === 'reissue'}
+				<DialogHeader>
+					<DialogTitle>{labels.reissueTitle}</DialogTitle>
+					<DialogDescription>{labels.reissueDescription}</DialogDescription>
+				</DialogHeader>
+			{:else if dialogAction === 'revoke'}
+				<DialogHeader>
+					<DialogTitle>{labels.revokeTitle}</DialogTitle>
+					<DialogDescription>
+						{labels.revokeDescription.replace('{{name}}', dialogKey?.label ?? '')}
+					</DialogDescription>
+				</DialogHeader>
+			{:else if dialogAction === 'issued'}
+				<DialogHeader>
+					<DialogTitle>{labels.issuedTitle}</DialogTitle>
+					<DialogDescription>{labels.issuedDescription}</DialogDescription>
+				</DialogHeader>
+				<div class="mdf-access-dialog__secret">
+					<code>{issuedGrouped}</code>
+					<Button
+						type="button"
+						variant="secondary"
+						size="sm"
+						class="rounded-full"
+						onclick={() => void copyIssued()}
+					>
+						<CopyIcon class="size-4" aria-hidden="true" />
+						{issuedCopied ? labels.copied : labels.copyKey}
+					</Button>
+				</div>
+			{/if}
+			{#if actionError}
+				<p class="mdf-access-dialog__error" role="alert">{actionError}</p>
+			{/if}
+			<DialogFooter class="mdf-access-dialog__footer">
+				{#if dialogAction === 'issued'}
+					<Button type="button" class="rounded-full" onclick={() => (dialogOpen = false)}>
+						{labels.done}
+					</Button>
+				{:else}
+					<Button
+						type="button"
+						variant="secondary"
+						class="rounded-full"
+						disabled={actionBusy}
+						onclick={closeDialog}
+					>
+						{labels.cancel}
+					</Button>
+					<Button
+						type="button"
+						variant={dialogAction === 'revoke' ? 'destructive' : 'default'}
+						class="rounded-full"
+						disabled={actionBusy || (dialogAction === 'extend' && !extendDate)}
+						aria-busy={actionBusy}
+						onclick={() => void confirmDialog()}
+					>
+						{#if actionBusy}
+							<LoaderCircleIcon class="mdf-access-dialog__spinner size-4" aria-hidden="true" />
+							{labels.working}
+						{:else if dialogAction === 'extend'}
+							{labels.extendConfirm}
+						{:else if dialogAction === 'reissue'}
+							{labels.reissueConfirm}
+						{:else}
+							{labels.revokeConfirm}
+						{/if}
+					</Button>
+				{/if}
+			</DialogFooter>
+		</DialogContent>
+	</Dialog>
 </section>
 
 <style>
@@ -704,6 +987,77 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.4rem;
+	}
+
+	.mdf-access__key-actions :global(.mdf-access__action-button) {
+		background-color: var(--mdf-surface-secondary) !important;
+		color: var(--mdf-foreground) !important;
+		border-color: var(--mdf-border) !important;
+		box-shadow: none !important;
+	}
+
+	.mdf-access__key-actions :global(.mdf-access__action-button:hover),
+	.mdf-access__key-actions :global(.mdf-access__action-button[aria-expanded='true']) {
+		background-color: var(--mdf-hover-background, var(--mdf-surface-secondary)) !important;
+		color: var(--mdf-foreground) !important;
+	}
+
+	.mdf-access-dialog__field {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		color: var(--mdf-foreground);
+		font-size: 0.875rem;
+	}
+
+	.mdf-access-dialog__secret {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.75rem 0.9rem;
+		border: 1px solid var(--mdf-border);
+		border-radius: 0.75rem;
+		background: var(--mdf-surface-secondary);
+	}
+
+	.mdf-access-dialog__secret code {
+		min-width: 0;
+		overflow-wrap: anywhere;
+		font-size: 0.9rem;
+		color: var(--mdf-foreground);
+		background: transparent;
+	}
+
+	.mdf-access-dialog__error {
+		margin: 0;
+		color: var(--mdf-danger, var(--mdf-destructive));
+		font-size: 0.875rem;
+	}
+
+	:global(.mdf-access-dialog__footer) {
+		flex-direction: row;
+		justify-content: flex-end;
+		gap: 0.5rem;
+	}
+
+	:global(.mdf-access-dialog__spinner) {
+		animation: mdf-access-dialog-spin 0.8s linear infinite;
+	}
+
+	@keyframes mdf-access-dialog-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	:global(.mdf-access-dialog [data-slot='dialog-close']),
+	:global(.mdf-access-dialog [data-slot='dialog-close']:focus),
+	:global(.mdf-access-dialog [data-slot='dialog-close']:focus-visible) {
+		background-color: transparent;
+		background-image: none;
+		box-shadow: none;
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-access__empty {

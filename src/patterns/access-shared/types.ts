@@ -50,6 +50,8 @@ export type AccessKeyRow = {
 	assignedEmail?: string | null;
 	grantsSummary: string[];
 	expiresAtLabel?: string | null;
+	/** Expiration timestamp, used to prefill the extend dialog. */
+	expiresAt?: number | null;
 	createdAtLabel?: string;
 };
 
