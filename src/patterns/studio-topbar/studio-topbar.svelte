@@ -75,6 +75,8 @@
 	interface Props {
 		brandName?: string;
 		brandSrc?: string;
+		/** Inline SVG markup. Preferred over brandSrc so the mark can use currentColor. */
+		brandSvg?: string;
 		/** Show wordmark next to logo (shell); project workspace often icon-only */
 		showBrandName?: boolean;
 		/** Compact padding / logo for project workspace */
@@ -119,6 +121,7 @@
 	let {
 		brandName = 'MDFriday',
 		brandSrc = 'https://mdfriday.com/assets/mdfriday.svg',
+		brandSvg,
 		showBrandName = true,
 		dense = false,
 		activeNav = 'apps',
@@ -187,7 +190,15 @@
 			aria-label={labels.brandHome.replace('{name}', brandName).replace('{{name}}', brandName)}
 			onclick={brandClick}
 		>
-			{#if brandSrc}
+			{#if brandSvg}
+				<span
+					class="brand__logo"
+					class:brand__logo--dense={dense}
+					aria-hidden="true"
+				>
+					{@html brandSvg}
+				</span>
+			{:else if brandSrc}
 				<img
 					class="brand__logo"
 					class:brand__logo--dense={dense}
@@ -397,6 +408,13 @@
 		display: block;
 		width: 1.75rem;
 		height: 1.75rem;
+		color: inherit;
+	}
+
+	.brand__logo :global(svg) {
+		display: block;
+		width: 100%;
+		height: 100%;
 	}
 
 	.brand__logo--dense {
