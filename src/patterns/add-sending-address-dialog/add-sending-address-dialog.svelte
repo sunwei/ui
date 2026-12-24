@@ -20,7 +20,12 @@
 		type CampaignSenderOption
 	} from '../campaigns-shared/index.js';
 	import type { BuildProgressCopy } from '../build-progress/index.js';
-	import type { DomainAutoPhase, DomainDnsRecord } from '../domains-shared/index.js';
+	import type {
+		DomainAutoPhase,
+		DomainCredentialDraft,
+		DomainDnsProvider,
+		DomainDnsRecord
+	} from '../domains-shared/index.js';
 	import { cn } from '../../lib/utils.js';
 
 	export type AddSendingAddressDialogCopy = {
@@ -61,6 +66,7 @@
 		copy?: Partial<AddSendingAddressDialogCopy>;
 		addDomainCopy?: Partial<AddDomainFlowCopy>;
 		progressCopy?: Partial<BuildProgressCopy>;
+		savedCredentials?: Partial<Record<DomainDnsProvider, DomainCredentialDraft>>;
 		/** Fake/real domain setup state — host page drives these */
 		domainStage?: AddDomainStage;
 		hostname?: string;
@@ -87,6 +93,7 @@
 		copy,
 		addDomainCopy,
 		progressCopy,
+		savedCredentials = {},
 		domainStage = $bindable<'choose' | 'configure' | 'done'>('choose'),
 		hostname = $bindable(''),
 		ownershipRecords = [],
@@ -169,6 +176,7 @@
 				lockedPurpose="email"
 				copy={addDomainCopy}
 				{progressCopy}
+				{savedCredentials}
 				bind:stage={domainStage}
 				bind:hostname
 				{ownershipRecords}

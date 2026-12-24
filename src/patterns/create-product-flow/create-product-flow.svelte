@@ -224,6 +224,7 @@
 		coverImages?: ImageSearchItem[];
 		coverSrc?: string | null;
 		paymentConnection?: PaymentConnectionSummary | null;
+		savedPaymentCredential?: PaymentCredentialDraft | null;
 		mode?: CreateProductMode;
 		publishPercentage?: number;
 		publishMessage?: string;
@@ -252,6 +253,7 @@
 		coverImages = [],
 		coverSrc = null,
 		paymentConnection = null,
+		savedPaymentCredential = null,
 		mode = 'edit',
 		publishPercentage = 0,
 		publishMessage = '',
@@ -276,6 +278,16 @@
 	let paymentProvider = $state<PaymentProviderId>('creem');
 	let paymentCredential = $state<PaymentCredentialDraft>(emptyPaymentCredentialDraft('creem'));
 	let paymentVerified = $state(false);
+	let paymentTouched = $state(false);
+
+	$effect(() => {
+		if (paymentTouched || !savedPaymentCredential) return;
+		if ((paymentCredential.values.apiKey ?? '').trim()) return;
+		paymentCredential = {
+			label: savedPaymentCredential.label,
+			values: { ...savedPaymentCredential.values }
+		};
+	});
 
 	const paymentFields = $derived(
 		paymentCredentialFieldsFor(paymentProvider).map((field) => {
@@ -370,7 +382,10 @@
 
 	function selectPaymentProvider(id: PaymentProviderId) {
 		paymentProvider = id;
-		paymentCredential = emptyPaymentCredentialDraft(id);
+		paymentTouched = false;
+		paymentCredential = savedPaymentCredential
+			? { label: savedPaymentCredential.label, values: { ...savedPaymentCredential.values } }
+			: emptyPaymentCredentialDraft(id);
 		paymentVerified = false;
 	}
 
@@ -682,6 +697,7 @@
 															label: e.currentTarget.value
 														};
 														paymentVerified = false;
+														paymentTouched = true;
 													}}
 												/>
 											</label>
@@ -701,6 +717,7 @@
 																	}
 																};
 																paymentVerified = false;
+																paymentTouched = true;
 															}}
 														>
 															{#each field.options ?? [] as option (option.value)}
@@ -723,6 +740,7 @@
 																	}
 																};
 																paymentVerified = false;
+																paymentTouched = true;
 															}}
 														/>
 													{/if}

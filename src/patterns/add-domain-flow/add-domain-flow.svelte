@@ -269,6 +269,8 @@
 		error?: string;
 		copy?: Partial<AddDomainFlowCopy>;
 		progressCopy?: Partial<BuildProgressCopy>;
+		/** Credentials previously saved on this device, keyed by provider. */
+		savedCredentials?: Partial<Record<DomainDnsProvider, DomainCredentialDraft>>;
 		onBack?: () => void;
 		onVerifyCredential?: (choice: AddDomainChoice) => void | Promise<void>;
 		onContinue?: (choice: AddDomainChoice) => void;
@@ -293,6 +295,7 @@
 		error = '',
 		copy,
 		progressCopy,
+		savedCredentials = {},
 		onBack,
 		onVerifyCredential,
 		onContinue,
@@ -309,6 +312,7 @@
 	let provider = $state<DomainDnsProvider>('cloudflare');
 	let credential = $state<DomainCredentialDraft>(emptyCredentialDraft());
 	let credentialVerified = $state(false);
+	let credentialTouched = $state(false);
 	let configureStep = $state(0);
 	let copiedKey = $state('');
 	let purposeSeeded = $state(false);
@@ -427,10 +431,26 @@
 		}
 	});
 
+	function applySavedCredential(next: DomainDnsProvider) {
+		const saved = savedCredentials[next];
+		credential = saved
+			? { label: saved.label, values: { ...saved.values } }
+			: emptyCredentialDraft();
+		credentialVerified = false;
+		credentialTouched = false;
+	}
+
+	$effect(() => {
+		if (credentialTouched) return;
+		const saved = savedCredentials[provider];
+		if (!saved) return;
+		if (credentialsComplete(provider, credential)) return;
+		credential = { label: saved.label, values: { ...saved.values } };
+	});
+
 	function selectProvider(next: DomainDnsProvider) {
 		provider = next;
-		credential = emptyCredentialDraft();
-		credentialVerified = false;
+		applySavedCredential(next);
 	}
 
 	function selectMethod(next: DomainSetupMethod) {
@@ -586,6 +606,7 @@
 								oninput={(e) => {
 									credential = { ...credential, label: e.currentTarget.value };
 									credentialVerified = false;
+									credentialTouched = true;
 								}}
 								placeholder={providerCopyLabel(provider)}
 							/>
@@ -605,6 +626,7 @@
 											values: { ...credential.values, [field.key]: e.currentTarget.value }
 										};
 										credentialVerified = false;
+										credentialTouched = true;
 									}}
 								/>
 							</label>

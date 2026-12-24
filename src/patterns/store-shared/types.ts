@@ -142,6 +142,8 @@ export type CreateProductOptions = {
 	resources: ProductResourceChoice[];
 	/** Existing account-level payment connection, if any. */
 	paymentConnection: PaymentConnectionSummary | null;
+	/** Creem fields previously saved on this device. */
+	savedPaymentCredential: PaymentCredentialDraft | null;
 	/** Vault images available for cover picker */
 	coverImages: Array<{ path: string; src: string }>;
 };
