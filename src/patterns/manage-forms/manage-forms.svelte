@@ -152,6 +152,9 @@
 	}: Props = $props();
 
 	const labels = $derived({ ...DEFAULT_COPY, ...copy });
+	/** Keep specified-page and sidebar placement markup for the later release. */
+	const showSpecifiedPages = false;
+	const showSidebarPlacement = false;
 
 	let sheetOpen = $state(false);
 	let editingId = $state<string | null>(null);
@@ -194,13 +197,15 @@
 
 	async function save() {
 		if (saving) return;
+		const nextScope = showSpecifiedPages ? scope : editingId ? scope : 'all';
+		const nextPlacement = showSidebarPlacement ? placement : editingId ? placement : 'below';
 		const ok = await onSave?.({
 			id: editingId ?? undefined,
 			title: title.trim(),
 			description: description.trim(),
-			placement,
-			scope,
-			pages: scope === 'pages' ? storedPages : []
+			placement: nextPlacement,
+			scope: nextScope,
+			pages: nextScope === 'pages' ? storedPages : []
 		});
 		if (ok === false) return;
 		sheetOpen = false;
@@ -319,33 +324,35 @@
 
 			<div class="mdf-form-field">
 				<p class="mdf-form-field__label">{labels.pagesLabel}</p>
-				<div class="mdf-form-choices">
+				<div class="mdf-form-choices" class:is-single={!showSpecifiedPages}>
 					<button
 						type="button"
 						class="mdf-form-choice"
-						class:is-selected={scope === 'all'}
+						class:is-selected={scope === 'all' || !showSpecifiedPages}
 						onclick={() => (scope = 'all')}
 					>
 						{labels.allPages}
 					</button>
-					<button
-						type="button"
-						class="mdf-form-choice"
-						class:is-selected={scope === 'pages'}
-						onclick={() => (scope = 'pages')}
-					>
-						{labels.specifiedPages}
-					</button>
+					{#if showSpecifiedPages}
+						<button
+							type="button"
+							class="mdf-form-choice"
+							class:is-selected={scope === 'pages'}
+							onclick={() => (scope = 'pages')}
+						>
+							{labels.specifiedPages}
+						</button>
+					{/if}
 				</div>
 			</div>
 
 			<div class="mdf-form-field">
 				<p class="mdf-form-field__label">{labels.placementLabel}</p>
-				<div class="mdf-form-placements">
+				<div class="mdf-form-placements" class:is-single={!showSidebarPlacement}>
 					<button
 						type="button"
 						class="mdf-form-placement"
-						class:is-selected={placement === 'below'}
+						class:is-selected={placement === 'below' || !showSidebarPlacement}
 						onclick={() => (placement = 'below')}
 					>
 						<span class="mdf-form-sketch" aria-hidden="true">
@@ -356,20 +363,22 @@
 						</span>
 						<span>{labels.placementBelow}</span>
 					</button>
-					<button
-						type="button"
-						class="mdf-form-placement"
-						class:is-selected={placement === 'sidebar'}
-						onclick={() => (placement = 'sidebar')}
-					>
-						<span class="mdf-form-sketch" aria-hidden="true">
-							<span class="mdf-form-sketch__page mdf-form-sketch__page--side">
-								<span class="mdf-form-sketch__block"></span>
-								<span class="mdf-form-sketch__form mdf-form-sketch__form--side"></span>
+					{#if showSidebarPlacement}
+						<button
+							type="button"
+							class="mdf-form-placement"
+							class:is-selected={placement === 'sidebar'}
+							onclick={() => (placement = 'sidebar')}
+						>
+							<span class="mdf-form-sketch" aria-hidden="true">
+								<span class="mdf-form-sketch__page mdf-form-sketch__page--side">
+									<span class="mdf-form-sketch__block"></span>
+									<span class="mdf-form-sketch__form mdf-form-sketch__form--side"></span>
+								</span>
 							</span>
-						</span>
-						<span>{labels.placementSidebar}</span>
-					</button>
+							<span>{labels.placementSidebar}</span>
+						</button>
+					{/if}
 				</div>
 			</div>
 		</div>
@@ -532,6 +541,11 @@
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 0.6rem;
+	}
+
+	.mdf-form-choices.is-single,
+	.mdf-form-placements.is-single {
+		grid-template-columns: 1fr;
 	}
 
 	.mdf-form-choice,
