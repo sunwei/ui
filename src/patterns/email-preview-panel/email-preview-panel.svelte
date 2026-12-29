@@ -117,7 +117,7 @@
 	.mdf-email-preview {
 		display: flex;
 		flex-direction: column;
-		min-height: 28rem;
+		min-height: 0;
 		height: 100%;
 		border: 1px solid var(--mdf-border);
 		border-radius: 0.875rem;
@@ -171,13 +171,14 @@
 
 	.mdf-email-preview__body {
 		flex: 1;
-		min-height: 16rem;
+		min-height: 0;
 		background: var(--mdf-muted);
 		display: flex;
 		flex-direction: column;
 	}
 
 	.mdf-email-preview__build {
+		overflow-y: auto;
 		padding: 1.25rem 1rem;
 	}
 
@@ -185,7 +186,7 @@
 		display: block;
 		width: 100%;
 		height: 100%;
-		min-height: 18rem;
+		min-height: 0;
 		border: 0;
 		background: var(--mdf-background);
 		flex: 1;

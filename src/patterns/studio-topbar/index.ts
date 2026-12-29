@@ -5,4 +5,4 @@ export type {
 	StudioTopbarNav,
 	StudioTopbarCopy
 } from './studio-topbar.svelte';
-export type { ProfileMenuCopy, ProfileMenuItemSpec } from '../profile-menu/index.js';
+export type { ProfileMenuCopy, ProfileMenuGroupSpec, ProfileMenuItemSpec } from '../profile-menu/index.js';

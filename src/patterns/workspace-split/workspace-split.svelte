@@ -168,7 +168,7 @@
 		</section>
 
 		<!-- separator is the ARIA pattern for a draggable split gutter -->
-		<!-- svelte-ignore a11y_no_noninteractive_element_interactions a11y_no_noninteractive_tabindex -->
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_no_noninteractive_tabindex -->
 		<div
 			role="separator"
 			tabindex="0"

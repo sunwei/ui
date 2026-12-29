@@ -40,6 +40,9 @@ export type CampaignFormOption = {
 	subscriberCount: number;
 	/** Optional site / project context */
 	siteLabel?: string;
+	/** Default site name and public URL for emails sent to this audience. */
+	siteName?: string;
+	siteUrl?: string;
 };
 
 export type CampaignThemeOption = {
@@ -120,6 +123,15 @@ export type CampaignDraft = {
 	senderLocalPart: string;
 	replyTo: string;
 	testEmail: string;
+	/** Email header and footer details. Empty optional values are hidden in the email. */
+	siteName?: string;
+	siteUrl?: string;
+	description?: string;
+	authorName?: string;
+	authorAvatar?: string;
+	/** `YYYY-MM-DD` */
+	date?: string;
+	address?: string;
 };
 
 export function campaignSendPhases(): CampaignSendPhase[] {

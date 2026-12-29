@@ -73,7 +73,6 @@ export function mdfUiSrcAliases() {
 			'src/patterns/campaign-progress-sheet/index.ts'
 		),
 		'@mdfriday/ui/list-search-dialog': path.join(uiRoot, 'src/patterns/list-search-dialog/index.ts'),
-		'@mdfriday/ui/sheet': path.join(uiRoot, 'src/primitives/sheet/index.ts'),
 		'@mdfriday/ui/email-preview-panel': path.join(uiRoot, 'src/patterns/email-preview-panel/index.ts'),
 		'@mdfriday/ui/add-sending-address-dialog': path.join(
 			uiRoot,
@@ -111,8 +110,6 @@ export function mdfUiSrcAliases() {
 			uiRoot,
 			'src/patterns/product-resource-checklist/index.ts'
 		),
-		'@mdfriday/ui/badge': path.join(uiRoot, 'src/primitives/badge/index.ts'),
-		'@mdfriday/ui/avatar': path.join(uiRoot, 'src/primitives/avatar/index.ts'),
 		'@mdfriday/ui/manage-panel': path.join(uiRoot, 'src/patterns/manage-panel/index.ts'),
 		'@mdfriday/ui/manage-hub': path.join(uiRoot, 'src/patterns/manage-hub/index.ts'),
 		'@mdfriday/ui/project-management': path.join(uiRoot, 'src/patterns/project-management/index.ts'),

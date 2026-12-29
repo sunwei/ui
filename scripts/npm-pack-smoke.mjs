@@ -58,6 +58,7 @@ try {
 				},
 				devDependencies: {
 					'@sveltejs/vite-plugin-svelte': pkg.devDependencies['@sveltejs/vite-plugin-svelte'],
+					'@tailwindcss/vite': pkg.devDependencies['@tailwindcss/vite'],
 					vite: pkg.devDependencies.vite,
 					typescript: pkg.devDependencies.typescript
 				}
@@ -71,9 +72,10 @@ try {
 		join(tempDir, 'vite.config.ts'),
 		`import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  plugins: [svelte()],
+  plugins: [tailwindcss(), svelte()],
   resolve: { conditions: ['svelte', 'browser', 'import', 'module', 'default'] },
   optimizeDeps: { exclude: ['@mdfriday/ui'] }
 });

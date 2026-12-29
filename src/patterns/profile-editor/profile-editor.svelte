@@ -20,6 +20,8 @@
 		displayName: string;
 		bio: string;
 		avatar: string;
+		/** Postal address for email footers. The field is shown only when defined. */
+		postalAddress?: string;
 		/** Editable suffix for each social platform, keyed by platform id. */
 		socials: Record<string, string>;
 	};
@@ -32,6 +34,9 @@
 		displayNamePlaceholder: string;
 		bio: string;
 		bioPlaceholder: string;
+		postalAddress: string;
+		postalAddressPlaceholder: string;
+		postalAddressHint: string;
 		avatar: string;
 		addPhoto: string;
 		replacePhoto: string;
@@ -55,6 +60,9 @@
 		displayNamePlaceholder: 'Your name',
 		bio: 'Bio',
 		bioPlaceholder: 'A short line about you',
+		postalAddress: 'Postal address',
+		postalAddressPlaceholder: 'Street, city, postal code',
+		postalAddressHint: 'Optional. Shown only in the footer of your campaign emails.',
 		avatar: 'Avatar',
 		addPhoto: 'Add photo',
 		replacePhoto: 'Replace photo',
@@ -159,6 +167,18 @@
 					oninput={(event) => patch({ bio: event.currentTarget.value })}
 				/>
 			</label>
+			{#if value.postalAddress !== undefined}
+				<label class="mdf-profile-editor__field">
+					<span class="mdf-profile-editor__field-label">{labels.postalAddress}</span>
+					<Input
+						value={value.postalAddress}
+						placeholder={labels.postalAddressPlaceholder}
+						aria-label={labels.postalAddress}
+						oninput={(event) => patch({ postalAddress: event.currentTarget.value })}
+					/>
+					<span class="mdf-profile-editor__hint">{labels.postalAddressHint}</span>
+				</label>
+			{/if}
 		</section>
 
 		{#if platforms.length > 0}
@@ -276,6 +296,11 @@
 		font-size: 0.8rem;
 		font-weight: 600;
 		color: var(--mdf-foreground);
+	}
+
+	.mdf-profile-editor__hint {
+		font-size: 0.75rem;
+		color: var(--mdf-muted-foreground);
 	}
 
 	.mdf-profile-editor__socials {

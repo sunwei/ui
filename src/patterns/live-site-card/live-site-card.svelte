@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DownloadIcon from '@lucide/svelte/icons/download';
 	import GlobeIcon from '@lucide/svelte/icons/globe';
 	import LinkIcon from '@lucide/svelte/icons/link';
 	import { onDestroy } from 'svelte';
@@ -25,12 +26,17 @@
 		class?: string;
 		onVisit?: () => void;
 		onCopyLink?: () => void | boolean | Promise<void | boolean>;
+		/** Optional third action, shown after a successful preview. */
+		onExport?: () => void | Promise<void>;
+		exporting?: boolean;
 		onChangeVisibility?: () => void;
 		onLabel?: string;
 		servedLabel?: string;
 		visitLabel?: string;
 		copyLabel?: string;
 		copiedLabel?: string;
+		exportLabel?: string;
+		exportingLabel?: string;
 		whoLabel?: string;
 		changeLabel?: string;
 		changeAriaLabel?: string;
@@ -52,12 +58,16 @@
 		class: className,
 		onVisit,
 		onCopyLink,
+		onExport,
+		exporting = false,
 		onChangeVisibility,
 		onLabel = 'On',
 		servedLabel = ', served with global CDN',
 		visitLabel = 'Visit app',
 		copyLabel = 'Copy link',
 		copiedLabel = 'Copied',
+		exportLabel = 'Export',
+		exportingLabel = 'Exporting…',
 		whoLabel = 'Who can see it',
 		changeLabel = 'Change',
 		changeAriaLabel = 'Change who can see it'
@@ -190,6 +200,18 @@
 				<LinkIcon class="size-3.5" aria-hidden="true" />
 				{copied ? copiedLabel : copyLabel}
 			</Button>
+			{#if onExport}
+				<Button
+					variant="outline"
+					size="sm"
+					class="rounded-full h-[30px] gap-[7px] px-3 font-semibold"
+					disabled={exporting}
+					onclick={() => void onExport()}
+				>
+					<DownloadIcon class="size-3.5" aria-hidden="true" />
+					{exporting ? exportingLabel : exportLabel}
+				</Button>
+			{/if}
 		</CardContent>
 	{:else}
 		<div class="pb-3.5"></div>

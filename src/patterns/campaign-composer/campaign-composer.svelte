@@ -22,6 +22,11 @@
 		type CampaignThemeOption,
 		formatCampaignFromAddress
 	} from '../campaigns-shared/index.js';
+	import {
+		SettingsImagePicker,
+		type SettingsImagePickerCopy
+	} from '../settings-image-picker/index.js';
+	import type { ImageSearchItem } from '../image-search-dialog/index.js';
 	import { cn } from '../../lib/utils.js';
 
 	export type CampaignComposerMode = 'edit' | 'sending' | 'done';
@@ -44,13 +49,23 @@
 		campaignNamePlaceholder: string;
 		emailSubject: string;
 		emailSubjectPlaceholder: string;
-		recipientsTitle: string;
-		recipientsDescription: string;
+		metaTitle: string;
+		metaDescription: string;
+		siteName: string;
+		siteNamePlaceholder: string;
+		siteUrl: string;
+		siteUrlPlaceholder: string;
+		siteUrlInvalid: string;
+		emailDescription: string;
+		emailDescriptionPlaceholder: string;
+		authorName: string;
+		authorNamePlaceholder: string;
+		emailDate: string;
+		address: string;
+		addressPlaceholder: string;
 		audienceForm: string;
 		selectForm: string;
 		recipientsFrom: string;
-		contentTitle: string;
-		contentDescription: string;
 		markdownNote: string;
 		noNoteSelected: string;
 		chooseNote: string;
@@ -93,7 +108,7 @@
 		titleSending: 'Sending campaign',
 		titleDone: 'Campaign sent',
 		descriptionEdit:
-			'Fill in the left panel. Note + theme builds like Agent preview; subject syncs to the simulator title.',
+			'Choose your recipients and a note. We fill in the email details for you to review.',
 		descriptionSending:
 			'Delivery is a long-running queue. You can return to the list and reopen progress anytime.',
 		descriptionDone:
@@ -102,24 +117,34 @@
 		continueInBackground: 'Continue in background',
 		backToCampaigns: 'Back to Campaigns',
 		detailsTitle: '1. Campaign details',
-		detailsDescription: 'Internal name and the subject line subscribers see.',
+		detailsDescription: 'Name the campaign, then choose recipients and content. Counts are active subscribers.',
 		campaignName: 'Campaign name',
 		campaignNamePlaceholder: 'April issue',
 		emailSubject: 'Email subject',
 		emailSubjectPlaceholder: 'What’s new this week',
-		recipientsTitle: '2. Recipients',
-		recipientsDescription: 'One subscribe form from Manage → Forms. Counts are active subscribers.',
+		metaTitle: '2. Email details',
+		metaDescription: 'Filled in from your site, note, and profile. Changes apply to this campaign only.',
+		siteName: 'Site name',
+		siteNamePlaceholder: 'Your site',
+		siteUrl: 'Site URL',
+		siteUrlPlaceholder: 'https://example.com',
+		siteUrlInvalid: 'Enter a full URL starting with https://',
+		emailDescription: 'Description',
+		emailDescriptionPlaceholder: 'Optional subtitle under the subject',
+		authorName: 'Author name',
+		authorNamePlaceholder: 'Optional',
+		emailDate: 'Date',
+		address: 'Postal address',
+		addressPlaceholder: 'Optional, shown in the footer',
 		audienceForm: 'Audience form',
 		selectForm: 'Select a form…',
 		recipientsFrom: '{{count}} recipients from',
-		contentTitle: '3. Content',
-		contentDescription: 'Pick a vault Markdown note and a newsletter theme for rendering.',
 		markdownNote: 'Markdown note',
 		noNoteSelected: 'No note selected',
 		chooseNote: 'Choose note',
 		theme: 'Theme',
 		selectTheme: 'Select a theme…',
-		identityTitle: '4. Sending identity',
+		identityTitle: '3. Sending identity',
 		identityDescription: 'From address uses a verified email domain. Reply-to reaches your inbox.',
 		fromAddress: 'From address',
 		emailDomain: 'Email domain',
@@ -129,7 +154,7 @@
 		addEmailDomain: '+ Add email domain',
 		replyTo: 'Reply-to',
 		replyToPlaceholder: 'you@company.com',
-		testSendTitle: '5. Test & send',
+		testSendTitle: '4. Test & send',
 		testSendDescription: 'Send yourself a real test, then dispatch to the form audience.',
 		testEmail: 'Test email',
 		testEmailPlaceholder: 'you@example.com',
@@ -156,6 +181,10 @@
 		themes?: CampaignThemeOption[];
 		files?: CampaignFileOption[];
 		emailDomains?: CampaignEmailDomainOption[];
+		/** Resolved image URL for `draft.authorAvatar`. */
+		avatarSrc?: string | null;
+		avatarImages?: ImageSearchItem[];
+		avatarCopy?: Partial<SettingsImagePickerCopy>;
 		/** Local preview URL after note+theme build (Agent-style). */
 		previewSrc?: string;
 		previewBuilding?: boolean;
@@ -201,6 +230,9 @@
 		themes = [],
 		files = [],
 		emailDomains = [],
+		avatarSrc = null,
+		avatarImages = [],
+		avatarCopy,
 		previewSrc = '',
 		previewBuilding = false,
 		previewPercentage = 0,
@@ -252,8 +284,20 @@
 			}))
 	);
 
+	const siteUrlInvalid = $derived.by(() => {
+		const raw = (draft.siteUrl ?? '').trim();
+		if (!raw) return false;
+		if (!/^https?:\/\//i.test(raw)) return true;
+		try {
+			return !new URL(raw).hostname;
+		} catch {
+			return true;
+		}
+	});
+
 	const canSend = $derived(
-		Boolean(
+		!siteUrlInvalid &&
+			Boolean(
 			draft.name.trim() &&
 				draft.subject.trim() &&
 				draft.formId &&
@@ -273,6 +317,44 @@
 		draft = { ...draft, ...partial };
 		onDraftChange?.(draft);
 	}
+
+	let previewPane = $state<HTMLElement | null>(null);
+	let previewHeight = $state<number | null>(null);
+
+	/** Sizes the preview to 85% of the visible scroll area, keeping it fully on screen while stuck. */
+	$effect(() => {
+		const pane = previewPane;
+		const view = pane?.ownerDocument.defaultView;
+		if (!pane || !view) return;
+
+		let scroller: HTMLElement | null = pane.parentElement;
+		while (scroller && scroller !== pane.ownerDocument.body) {
+			if (/auto|scroll|overlay/.test(view.getComputedStyle(scroller).overflowY)) break;
+			scroller = scroller.parentElement;
+		}
+		if (scroller === pane.ownerDocument.body) scroller = null;
+
+		const measure = () => {
+			const visible = scroller ? scroller.clientHeight : view.innerHeight;
+			if (!visible) return;
+			const rem = parseFloat(view.getComputedStyle(pane.ownerDocument.documentElement).fontSize) || 16;
+			const style = scroller ? view.getComputedStyle(scroller) : null;
+			const inset = style
+				? (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0)
+				: 0;
+			const limit = visible - inset - rem;
+			previewHeight = Math.round(Math.min(limit, Math.max(28 * rem, visible * 0.85)));
+		};
+
+		measure();
+		const observer = new ResizeObserver(measure);
+		if (scroller) observer.observe(scroller);
+		view.addEventListener('resize', measure);
+		return () => {
+			observer.disconnect();
+			view.removeEventListener('resize', measure);
+		};
+	});
 
 	function onPickFile(item: ListSearchItem) {
 		patch({ fileId: item.id });
@@ -355,22 +437,6 @@
 						/>
 					</label>
 					<label class="mdf-campaign-composer__field">
-						<span>{labels.emailSubject}</span>
-						<Input
-							class="h-9"
-							placeholder={labels.emailSubjectPlaceholder}
-							value={draft.subject}
-							oninput={(e) => patch({ subject: e.currentTarget.value })}
-						/>
-					</label>
-				</SettingsSection>
-
-				<SettingsSection
-					title={labels.recipientsTitle}
-					description={labels.recipientsDescription}
-					gap="0.85rem"
-				>
-					<label class="mdf-campaign-composer__field">
 						<span>{labels.audienceForm}</span>
 						<select
 							class="mdf-campaign-composer__select"
@@ -386,7 +452,6 @@
 								</option>
 							{/each}
 						</select>
-					</label>
 					{#if selectedForm}
 						<p class="mdf-campaign-composer__hint">
 							{labels.recipientsFrom.replace(
@@ -396,13 +461,7 @@
 							<strong>{selectedForm.title}</strong>
 						</p>
 					{/if}
-				</SettingsSection>
-
-				<SettingsSection
-					title={labels.contentTitle}
-					description={labels.contentDescription}
-					gap="0.85rem"
-				>
+					</label>
 					<div class="mdf-campaign-composer__field">
 						<span>{labels.markdownNote}</span>
 						<div class="mdf-campaign-composer__file-row">
@@ -436,6 +495,88 @@
 								<option value={theme.id}>{theme.label}</option>
 							{/each}
 						</select>
+					</label>
+				</SettingsSection>
+
+				<SettingsSection
+					title={labels.metaTitle}
+					description={labels.metaDescription}
+					gap="0.85rem"
+				>
+					<label class="mdf-campaign-composer__field">
+						<span>{labels.siteName}</span>
+						<Input
+							class="h-9"
+							placeholder={labels.siteNamePlaceholder}
+							value={draft.siteName ?? ''}
+							oninput={(e) => patch({ siteName: e.currentTarget.value })}
+						/>
+					</label>
+					<label class="mdf-campaign-composer__field">
+						<span>{labels.siteUrl}</span>
+						<Input
+							class="h-9"
+							type="url"
+							placeholder={labels.siteUrlPlaceholder}
+							aria-invalid={siteUrlInvalid}
+							value={draft.siteUrl ?? ''}
+							oninput={(e) => patch({ siteUrl: e.currentTarget.value })}
+						/>
+						{#if siteUrlInvalid}
+							<span class="mdf-campaign-composer__invalid" role="alert">{labels.siteUrlInvalid}</span>
+						{/if}
+					</label>
+					<label class="mdf-campaign-composer__field">
+						<span>{labels.emailSubject}</span>
+						<Input
+							class="h-9"
+							placeholder={labels.emailSubjectPlaceholder}
+							value={draft.subject}
+							oninput={(e) => patch({ subject: e.currentTarget.value })}
+						/>
+					</label>
+					<label class="mdf-campaign-composer__field">
+						<span>{labels.emailDescription}</span>
+						<Input
+							class="h-9"
+							placeholder={labels.emailDescriptionPlaceholder}
+							value={draft.description ?? ''}
+							oninput={(e) => patch({ description: e.currentTarget.value })}
+						/>
+					</label>
+					<label class="mdf-campaign-composer__field">
+						<span>{labels.authorName}</span>
+						<Input
+							class="h-9"
+							placeholder={labels.authorNamePlaceholder}
+							value={draft.authorName ?? ''}
+							oninput={(e) => patch({ authorName: e.currentTarget.value })}
+						/>
+					</label>
+					<SettingsImagePicker
+						path={draft.authorAvatar ?? ''}
+						src={avatarSrc}
+						images={avatarImages}
+						copy={avatarCopy}
+						onChange={(path) => patch({ authorAvatar: path })}
+					/>
+					<label class="mdf-campaign-composer__field">
+						<span>{labels.emailDate}</span>
+						<Input
+							class="h-9"
+							type="date"
+							value={draft.date ?? ''}
+							oninput={(e) => patch({ date: e.currentTarget.value })}
+						/>
+					</label>
+					<label class="mdf-campaign-composer__field">
+						<span>{labels.address}</span>
+						<Input
+							class="h-9"
+							placeholder={labels.addressPlaceholder}
+							value={draft.address ?? ''}
+							oninput={(e) => patch({ address: e.currentTarget.value })}
+						/>
 					</label>
 				</SettingsSection>
 
@@ -543,7 +684,11 @@
 				</SettingsSection>
 			</div>
 
-			<div class="mdf-campaign-composer__preview">
+			<div
+				class="mdf-campaign-composer__preview"
+				bind:this={previewPane}
+				style:height={previewHeight ? `${previewHeight}px` : undefined}
+			>
 				<EmailPreviewPanel
 					fromLabel={composedFrom || labels.previewFromFallback}
 					toLabel={draft.testEmail.trim() || labels.previewToFallback}
@@ -639,7 +784,7 @@
 		position: sticky;
 		top: 0.5rem;
 		min-width: 0;
-		min-height: 28rem;
+		height: max(28rem, 75vh);
 	}
 
 	.mdf-campaign-composer__field {
@@ -693,6 +838,12 @@
 		font-size: 0.8125rem;
 		font-weight: 500;
 		color: var(--mdf-muted-foreground);
+	}
+
+	.mdf-campaign-composer__invalid {
+		font-size: 0.8125rem;
+		font-weight: 500;
+		color: var(--mdf-danger);
 	}
 
 	.mdf-campaign-composer__file-row,

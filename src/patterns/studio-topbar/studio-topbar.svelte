@@ -18,6 +18,7 @@
 		ProfileMenu,
 		type ProfileAppearance,
 		type ProfileMenuCopy,
+		type ProfileMenuGroupSpec,
 		type ProfileMenuItemSpec
 	} from '../profile-menu/index.js';
 	import { cn } from '../../lib/utils.js';
@@ -94,6 +95,7 @@
 		onLogin?: () => void;
 		onLogout?: () => void;
 		onUserSettings?: () => void;
+		onBilling?: () => void;
 		onDocs?: () => void;
 		onSupport?: () => void;
 		onAppearanceChange?: (value: ProfileAppearance) => void;
@@ -101,6 +103,8 @@
 		onActivity?: () => void;
 		/** Override profile dropdown items. Default: User settings, then Docs and Support. */
 		profileItems?: ProfileMenuItemSpec[];
+		/** Grouped profile items. Ignored when `profileItems` is set. */
+		profileGroups?: ProfileMenuGroupSpec[];
 		showProfileAppearance?: boolean;
 		showProfileLogout?: boolean;
 		/**
@@ -137,12 +141,14 @@
 		onLogin,
 		onLogout,
 		onUserSettings,
+		onBilling,
 		onDocs,
 		onSupport,
 		onAppearanceChange,
 		onSearch,
 		onActivity,
 		profileItems,
+		profileGroups,
 		showProfileAppearance,
 		showProfileLogout,
 		start,
@@ -349,14 +355,16 @@
 						{userEmail}
 						{userInitials}
 						items={profileItems}
+						groups={profileGroups}
 						showAppearance={resolvedShowAppearance}
 						showLogout={resolvedShowLogout}
 						bind:appearance
 						copy={profileCopy}
 						onAppearanceChange={onAppearanceChange}
 						onUserSettings={onUserSettings}
+						onBilling={onBilling}
 						onDocs={() => (onDocs ? onDocs() : openProfileLink('https://help.mdfriday.com'))}
-						onSupport={() => (onSupport ? onSupport() : openProfileLink('https://t.me/sunweixyz'))}
+						onSupport={() => (onSupport ? onSupport() : openProfileLink('https://mdfriday.com/support/'))}
 						onLogout={onLogout}
 					>
 						{#snippet extra()}
