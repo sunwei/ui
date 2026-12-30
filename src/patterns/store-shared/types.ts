@@ -122,6 +122,10 @@ export type PaymentConnectionSummary = {
 	providerId: PaymentProviderId;
 	providerLabel: string;
 	modeLabel: string;
+	/** Callback URL registered at the payment provider. */
+	webhookUrl?: string;
+	/** True when this device holds the credentials and webhook secret for this connection. */
+	ready?: boolean;
 };
 
 export type CreateProductDraft = {

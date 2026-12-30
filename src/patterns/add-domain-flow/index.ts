@@ -3,5 +3,6 @@ export type {
 	AddDomainChoice,
 	AddDomainFlowCopy,
 	AddDomainResult,
-	AddDomainStage
+	AddDomainStage,
+	AddDomainStepOutcome
 } from './add-domain-flow.svelte';

@@ -30,6 +30,12 @@
 
 	export type AddDomainStage = 'choose' | 'configure' | 'done';
 
+	/**
+	 * Outcome of a manual step. `false` (or a rejection) stays on the step, `'ready'` jumps to
+	 * the final step, anything else advances one step.
+	 */
+	export type AddDomainStepOutcome = boolean | 'ready' | void;
+
 	export type AddDomainChoice = {
 		purpose: DomainPurpose;
 		method: DomainSetupMethod;
@@ -84,14 +90,9 @@
 		verifyOwnershipAfter: string;
 		sslDns: string;
 		sslDnsHint: string;
-		issuing: string;
-		issueCertificate: string;
-		certificate: string;
-		certificateWaitingBefore: string;
-		certificateWaitingAfter: string;
-		issuingSsl: string;
-		issuingSslDescription: string;
-		markAsReady: string;
+		sslNoRecords: string;
+		checking: string;
+		checkCertificate: string;
 		ready: string;
 		readyBefore: string;
 		readyAfter: string;
@@ -130,7 +131,6 @@
 		stepEnterDomain: string;
 		stepVerifyOwnership: string;
 		stepSslDns: string;
-		stepCertificate: string;
 		stepReady: string;
 		phaseRegister: string;
 		phaseRecords: string;
@@ -189,15 +189,11 @@
 		verifyOwnershipBefore: 'Add these records at your DNS provider for',
 		verifyOwnershipAfter: ', then verify.',
 		sslDns: 'SSL DNS',
-		sslDnsHint: 'Add these certificate validation records, then request the certificate.',
-		issuing: 'Issuing…',
-		issueCertificate: 'Issue certificate',
-		certificate: 'Certificate',
-		certificateWaitingBefore: 'Waiting for the certificate to become active for',
-		certificateWaitingAfter: '.',
-		issuingSsl: 'Issuing SSL certificate',
-		issuingSslDescription: 'Certificate authority is validating DNS…',
-		markAsReady: 'Mark as ready',
+		sslDnsHint: 'Add these certificate validation records, then check the certificate.',
+		sslNoRecords:
+			'Certificate validation records are not available yet. Wait a moment, then check again.',
+		checking: 'Checking…',
+		checkCertificate: 'Check certificate',
 		ready: 'Ready',
 		readyBefore: '',
 		readyAfter: ' is ready to use as a {{purpose}} domain.',
@@ -237,7 +233,6 @@
 		stepEnterDomain: 'Enter domain',
 		stepVerifyOwnership: 'Verify ownership',
 		stepSslDns: 'SSL DNS',
-		stepCertificate: 'Certificate',
 		stepReady: 'Ready',
 		phaseRegister: 'Register domain',
 		phaseRecords: 'Prepare DNS records',
@@ -274,9 +269,12 @@
 		onBack?: () => void;
 		onVerifyCredential?: (choice: AddDomainChoice) => void | Promise<void>;
 		onContinue?: (choice: AddDomainChoice) => void;
-		onRegisterDomain?: (hostname: string, choice: AddDomainChoice) => void | Promise<void>;
-		onVerifyOwnership?: () => void | Promise<void>;
-		onIssueCertificate?: () => void | Promise<void>;
+		onRegisterDomain?: (
+			hostname: string,
+			choice: AddDomainChoice
+		) => AddDomainStepOutcome | Promise<AddDomainStepOutcome>;
+		onVerifyOwnership?: () => AddDomainStepOutcome | Promise<AddDomainStepOutcome>;
+		onIssueCertificate?: () => AddDomainStepOutcome | Promise<AddDomainStepOutcome>;
 		onDone?: (result: AddDomainResult) => void;
 	}
 
@@ -363,7 +361,6 @@
 		if (id === 'domain') return labels.stepEnterDomain;
 		if (id === 'ownership') return labels.stepVerifyOwnership;
 		if (id === 'ssl') return labels.stepSslDns;
-		if (id === 'cert') return labels.stepCertificate;
 		if (id === 'ready') return labels.stepReady;
 		return fallback;
 	}
@@ -480,20 +477,35 @@
 		hostname = normalizedHost;
 		// Automatic: enter progress immediately. Manual: advance after records arrive.
 		if (method === 'automatic') configureStep = Math.max(configureStep, 1);
-		await onRegisterDomain?.(normalizedHost, currentChoice);
-		if (method === 'manual') configureStep = Math.max(configureStep, 1);
+		if (method === 'automatic') {
+			await onRegisterDomain?.(normalizedHost, currentChoice);
+			return;
+		}
+		await runManualStep(1, () => onRegisterDomain?.(normalizedHost, currentChoice));
+	}
+
+	async function runManualStep(
+		next: number,
+		check: () => AddDomainStepOutcome | Promise<AddDomainStepOutcome>
+	) {
+		let outcome: AddDomainStepOutcome;
+		try {
+			outcome = await check();
+		} catch {
+			return;
+		}
+		if (outcome === false) return;
+		configureStep = outcome === 'ready' ? manualSteps.length - 1 : Math.max(configureStep, next);
 	}
 
 	async function verifyOwnership() {
 		if (busy) return;
-		await onVerifyOwnership?.();
-		configureStep = purpose === 'website' ? Math.max(configureStep, 2) : Math.max(configureStep, 2);
+		await runManualStep(2, () => onVerifyOwnership?.());
 	}
 
 	async function issueCertificate() {
 		if (busy) return;
-		await onIssueCertificate?.();
-		configureStep = Math.max(configureStep, 3);
+		await runManualStep(3, () => onIssueCertificate?.());
 	}
 
 	function finish() {
@@ -719,7 +731,11 @@
 					<p class="mdf-add-domain__muted">
 						{labels.sslDnsHint}
 					</p>
-					{@render recordsTable(sslRecords, 'ssl')}
+					{#if sslRecords.length === 0}
+						<p class="mdf-add-domain__muted">{labels.sslNoRecords}</p>
+					{:else}
+						{@render recordsTable(sslRecords, 'ssl')}
+					{/if}
 					<div class="mdf-add-domain__footer">
 						<Button
 							type="button"
@@ -728,26 +744,7 @@
 							disabled={busy}
 							onclick={() => void issueCertificate()}
 						>
-							{busy ? labels.issuing : labels.issueCertificate}
-						</Button>
-					</div>
-				</section>
-			{:else if purpose === 'website' && configureStep === 3}
-				<section class="mdf-add-domain__block">
-					<h2 class="mdf-add-domain__h2">{labels.certificate}</h2>
-					<p class="mdf-add-domain__muted">
-						{labels.certificateWaitingBefore} <strong>{normalizedHost}</strong>{labels.certificateWaitingAfter}
-					</p>
-					<BuildProgress
-						kind="publish"
-						title={labels.issuingSsl}
-						description={labels.issuingSslDescription}
-						percentage={Math.max(autoPercentage, 72)}
-						copy={progressCopy}
-					/>
-					<div class="mdf-add-domain__footer">
-						<Button type="button" size="lg" class="rounded-full font-semibold" onclick={finish}>
-							{labels.markAsReady}
+							{busy ? labels.checking : labels.checkCertificate}
 						</Button>
 					</div>
 				</section>

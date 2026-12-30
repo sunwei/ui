@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import { Button } from '../../primitives/button/index.js';
 	import { Badge } from '../../primitives/badge/index.js';
@@ -120,6 +121,8 @@
 		paymentModeLive: string;
 		paymentApiKey: string;
 		paymentWebhookSecret: string;
+		paymentWebhookHint: string;
+		paymentWebhookUrl: string;
 		statusComplete: string;
 		statusSkipped: string;
 		statusRunning: string;
@@ -184,7 +187,7 @@
 		paymentProviderSync: 'Payment provider sync',
 		connectProvider: 'Connect provider',
 		connectProviderDescription:
-			'Enter provider credentials, then Verify — same pattern as automatic DNS setup.',
+			'Your last settings are filled in. Change them here whenever you need to.',
 		nameOptional: 'Name (optional)',
 		verifying: 'Verifying…',
 		verified: 'Verified',
@@ -211,6 +214,8 @@
 		paymentModeLive: 'Live',
 		paymentApiKey: 'API key',
 		paymentWebhookSecret: 'Webhook secret',
+		paymentWebhookHint: 'Leave empty to set up the webhook in Creem automatically.',
+		paymentWebhookUrl: 'Webhook URL',
 		statusComplete: 'Complete',
 		statusSkipped: 'Skipped',
 		statusRunning: 'Running',
@@ -242,7 +247,7 @@
 		onVerifyPayment?: (input: {
 			provider: PaymentProviderId;
 			credential: PaymentCredentialDraft;
-		}) => void | Promise<void>;
+		}) => void | Promise<void | PaymentCredentialDraft | null>;
 		onPublish?: () => void | Promise<void>;
 		onDone?: () => void;
 	}
@@ -281,12 +286,11 @@
 	let paymentTouched = $state(false);
 
 	$effect(() => {
-		if (paymentTouched || !savedPaymentCredential) return;
-		if ((paymentCredential.values.apiKey ?? '').trim()) return;
-		paymentCredential = {
-			label: savedPaymentCredential.label,
-			values: { ...savedPaymentCredential.values }
-		};
+		const saved = savedPaymentCredential;
+		if (paymentTouched || !saved) return;
+		untrack(() => {
+			paymentCredential = { label: saved.label, values: { ...saved.values } };
+		});
 	});
 
 	const paymentFields = $derived(
@@ -320,13 +324,12 @@
 		return provider === 'creem' ? labels.paymentCreemHint : paymentProviderHint(provider);
 	}
 	const needsPayment = $derived(draft.billing !== 'free');
-	const hasPayment = $derived(Boolean(paymentConnection) || paymentVerified);
-	const canVerifyPayment = $derived(
-		needsPayment &&
-			!paymentConnection &&
-			paymentCredentialsComplete(paymentProvider, paymentCredential) &&
-			!verifyingPayment
+	const paymentComplete = $derived(paymentCredentialsComplete(paymentProvider, paymentCredential));
+	const paymentReady = $derived(
+		paymentVerified ||
+			(!paymentTouched && Boolean(paymentConnection) && paymentConnection?.ready !== false && paymentComplete)
 	);
+	const canVerifyPayment = $derived(needsPayment && paymentComplete && !verifyingPayment);
 
 	const canPublish = $derived.by(() => {
 		if (busy || mode !== 'edit') return false;
@@ -335,7 +338,7 @@
 		if (needsPayment) {
 			const major = Number(draft.amount);
 			if (!Number.isFinite(major) || major < 1) return false;
-			if (!hasPayment) return false;
+			if (!paymentComplete || verifyingPayment) return false;
 		}
 		return true;
 	});
@@ -389,20 +392,44 @@
 		paymentVerified = false;
 	}
 
-	async function verifyPayment() {
-		if (!canVerifyPayment) return;
+	function setPaymentValue(key: string, value: string) {
+		const values = { ...paymentCredential.values, [key]: value };
+		// A webhook secret belongs to one Creem account and mode.
+		const saved = savedPaymentCredential?.values;
+		const savedSecret = saved?.webhookSecret ?? '';
+		if (key !== 'webhookSecret' && saved && savedSecret) {
+			const sameAccount =
+				values.mode === saved.mode && (values.apiKey ?? '').trim() === (saved.apiKey ?? '').trim();
+			if (!sameAccount && values.webhookSecret === savedSecret) values.webhookSecret = '';
+			else if (sameAccount && !values.webhookSecret) values.webhookSecret = savedSecret;
+		}
+		paymentCredential = { ...paymentCredential, values };
+		paymentVerified = false;
+		paymentTouched = true;
+	}
+
+	async function verifyPayment(): Promise<boolean> {
+		if (!canVerifyPayment) return false;
 		try {
-			await onVerifyPayment?.({
+			const saved = await onVerifyPayment?.({
 				provider: paymentProvider,
 				credential: {
 					label: paymentCredential.label,
 					values: { ...paymentCredential.values }
 				}
 			});
+			if (saved) paymentCredential = { label: saved.label, values: { ...saved.values } };
 			paymentVerified = true;
+			return true;
 		} catch {
 			paymentVerified = false;
+			return false;
 		}
+	}
+
+	async function publish() {
+		if (needsPayment && !paymentReady && !(await verifyPayment())) return;
+		await onPublish?.();
 	}
 </script>
 
@@ -659,7 +686,8 @@
 						<p class="mdf-create-product__hint">
 							{labels.paymentFreeHint}
 						</p>
-					{:else if paymentConnection}
+					{:else}
+						{#if paymentConnection && paymentReady}
 						<div class="mdf-create-product__payment-connected">
 							<div>
 								<p class="mdf-create-product__access-title">{labels.paymentProviderName}</p>
@@ -669,7 +697,7 @@
 							</div>
 							<strong>{paymentConnection.providerLabel}</strong>
 						</div>
-					{:else}
+						{/if}
 						<ChecklistGroup ariaLabel={labels.paymentProviderSync}>
 							<ChecklistSection
 								label={labels.connectProvider}
@@ -709,15 +737,7 @@
 															class="mdf-create-product__select"
 															value={paymentCredential.values[field.key] ?? ''}
 															onchange={(e) => {
-																paymentCredential = {
-																	...paymentCredential,
-																	values: {
-																		...paymentCredential.values,
-																		[field.key]: e.currentTarget.value
-																	}
-																};
-																paymentVerified = false;
-																paymentTouched = true;
+																setPaymentValue(field.key, e.currentTarget.value);
 															}}
 														>
 															{#each field.options ?? [] as option (option.value)}
@@ -732,20 +752,19 @@
 															spellcheck={false}
 															value={paymentCredential.values[field.key] ?? ''}
 															oninput={(e) => {
-																paymentCredential = {
-																	...paymentCredential,
-																	values: {
-																		...paymentCredential.values,
-																		[field.key]: e.currentTarget.value
-																	}
-																};
-																paymentVerified = false;
-																paymentTouched = true;
+																setPaymentValue(field.key, e.currentTarget.value);
 															}}
 														/>
 													{/if}
 												</label>
 											{/each}
+											<p class="mdf-create-product__hint">{labels.paymentWebhookHint}</p>
+											{#if paymentConnection?.webhookUrl}
+												<label class="mdf-create-product__field">
+													<span>{labels.paymentWebhookUrl}</span>
+													<Input class="h-9 w-full" readonly value={paymentConnection.webhookUrl} />
+												</label>
+											{/if}
 										</div>
 										<div class="mdf-create-product__inline-actions">
 											<Button
@@ -757,11 +776,11 @@
 											>
 												{verifyingPayment
 													? labels.verifying
-													: paymentVerified
+													: paymentReady
 														? labels.verified
 														: labels.verify}
 											</Button>
-											{#if paymentVerified}
+											{#if paymentReady}
 												<span class="mdf-create-product__ok">
 													<CheckIcon class="size-3.5" aria-hidden="true" />
 													{labels.credentialsValid}
@@ -783,7 +802,7 @@
 				size="lg"
 				class="rounded-full font-semibold"
 				disabled={!canPublish}
-				onclick={() => void onPublish?.()}
+				onclick={() => void publish()}
 			>
 				{labels.publishProduct}
 			</Button>

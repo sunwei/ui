@@ -13,7 +13,8 @@
 		type AddDomainChoice,
 		type AddDomainFlowCopy,
 		type AddDomainResult,
-		type AddDomainStage
+		type AddDomainStage,
+		type AddDomainStepOutcome
 	} from '../add-domain-flow/index.js';
 	import {
 		formatCampaignFromAddress,
@@ -79,8 +80,11 @@
 		error?: string;
 		onVerifyCredential?: (choice: AddDomainChoice) => void | Promise<void>;
 		onContinue?: (choice: AddDomainChoice) => void;
-		onRegisterDomain?: (hostname: string, choice: AddDomainChoice) => void | Promise<void>;
-		onVerifyOwnership?: () => void | Promise<void>;
+		onRegisterDomain?: (
+			hostname: string,
+			choice: AddDomainChoice
+		) => AddDomainStepOutcome | Promise<AddDomainStepOutcome>;
+		onVerifyOwnership?: () => AddDomainStepOutcome | Promise<AddDomainStepOutcome>;
 		onDomainDone?: (result: AddDomainResult) => void;
 		onComplete?: (sender: CampaignSenderOption) => void;
 		/** Close after domain setup; mailbox is chosen on the campaign form. */

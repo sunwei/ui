@@ -137,7 +137,6 @@ export function manualStepsFor(purpose: DomainPurpose): Array<{ id: string; labe
 		{ id: 'domain', label: 'Enter domain' },
 		{ id: 'ownership', label: 'Verify ownership' },
 		{ id: 'ssl', label: 'SSL DNS' },
-		{ id: 'cert', label: 'Certificate' },
 		{ id: 'ready', label: 'Ready' }
 	];
 }
